@@ -52,6 +52,14 @@ The "Room draft" tab of the same artifact (`app/room.js`, `app/room.css`).
   small; print-quality sources are still to find.
 - `app/art/warblers-poster.jpg` is published with the artifact but kept out
   of this repository (see `.gitignore`), since it is a copyrighted print.
+- A rendered view of the same wall. `render/scene.py` builds the room in
+  Blender (the `bpy` Python module, Cycles) from the sketch's dimensions and
+  path-traces it:
+  `python render/scene.py --tex <textures> --out room.png --sofa leather --wall sage`.
+  The texture folder holds the poster, the three Cajal scans and seven
+  stand-in photos (`ph1.jpg` to `ph7.jpg`). The four sofa and wall
+  combinations are published as `app/render/<sofa>-<wall>.jpg`; they show the
+  poster, so they are not committed.
 
 Next: read the verdicts, then turn approved pieces into real products with
 prices, sized to the room, and add a floor plan once dimensions are known.

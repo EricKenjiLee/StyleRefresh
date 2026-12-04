@@ -2,3 +2,8 @@
 __pycache__/
 # The poster image is the owner's copy of a copyrighted print: published privately, never committed.
 app/art/warblers-poster.jpg
+
+# Renders show the poster, so they are published with the artifact but not committed either
+render/*.png
+render/*.jpg
+app/render/

@@ -243,6 +243,9 @@ const commentBox = (key, label, placeholder) => h('textarea', { id: 'c-' + key, 
 function applyChoices() {
   const c = get('choices'), s = document.getElementById('sketch'); if (!s) return;
   const leather = c.sofa === 'leather';
+  const shot = document.getElementById('render-img');
+  if (shot) { shot.src = 'render/' + (leather ? 'leather' : 'moss') + '-' + (c.wall === 'sage' ? 'sage' : 'white') + '.jpg';
+    shot.alt = 'Rendered view of the sofa wall: ' + (leather ? 'cognac leather' : 'moss green') + ' sofa against a ' + (c.wall === 'sage' ? 'pale sage' : 'warm white') + ' wall'; }
   const set = (k, v) => s.style.setProperty(k, v);
   set('--wall', c.wall === 'sage' ? '#b9c7ae' : '#f2ede2');
   set('--sofa', leather ? '#b5683a' : '#6f8250'); set('--sofa-dk', leather ? '#9a5630' : '#5c6e42'); set('--sofa-lt', leather ? '#c0744a' : '#7b8f5a');
@@ -289,6 +292,8 @@ function build() {
       h('div', null, h('h4', null, 'Staying away from'), h('p', null, 'Dark walls and moody light. Cabins, castles and anything Japanese-inspired. Shag, macramé, antlers, pipe shelving. Crowds of plants. Bare minimal rooms.'))),
     h('h3', { class: 'sec' }, 'The sofa wall'),
     h('div', { class: 'controls' }, toggle('sofa', SOFAS, 'Sofa'), toggle('wall', WALLS, 'Walls')),
+    h('figure', { class: 'render' }, h('img', { id: 'render-img', width: 1920, height: 1200 }),
+      h('figcaption', { class: 'cap' }, 'A 3D model of this layout, lit by an assumed window on the left with afternoon sun. It follows the two switches above. Furniture shapes are simplified, and the small landscapes in the oak frames stand in for your own photos.')),
     holder,
     h('p', { class: 'cap' }, 'A flat front view, drawn to scale at an assumed 15-foot wall. Numbers match the cards below; click one to jump to it. A floor plan comes once I know the room’s size.'),
     h('ul', { class: 'swatches' }, sw('#f2ede2', 'Warm white'), sw('#8a5a3c', 'Walnut'), sw('#b5683a', 'Cognac'), sw('#6f8250', 'Moss'), sw('#172019', 'Poster black-green'), sw('#dcae3c', 'Warbler yellow'), sw('#5d7482', 'Slate blue'), sw('#c35f3a', 'Rust')),
