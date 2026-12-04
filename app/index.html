@@ -151,6 +151,7 @@ td.u { color: var(--leaf); } td.d { color: var(--rust); }
   .vote, .chip, .tab, .card { transition: border-color .12s, background-color .12s, color .12s; }
 }
 </style>
+<link rel="stylesheet" href="room.css">
 </head>
 <body>
 <div class="app">
@@ -160,6 +161,7 @@ td.u { color: var(--leaf); } td.d { color: var(--rust); }
       <button class="tab" id="tab-rate" data-view="rate">Rate rooms</button>
       <button class="tab" id="tab-rated" data-view="rated">Rated</button>
       <button class="tab" id="tab-taste" data-view="taste">Taste profile</button>
+      <button class="tab" id="tab-room" data-view="room">Room draft</button>
     </nav>
     <div class="status" id="status" data-state="loading" role="status"><span class="dot"></span><span id="status-text">Loading your votes</span></div>
   </header>
@@ -206,6 +208,7 @@ td.u { color: var(--leaf); } td.d { color: var(--rust); }
     </section>
     <section class="view page" id="view-rated" hidden></section>
     <section class="view page" id="view-taste" hidden></section>
+    <section class="view page" id="view-room" hidden></section>
   </main>
 </div>
 
@@ -282,7 +285,7 @@ function persistSoon(id) { clearTimeout(noteTimer); saveLocal(); noteTimer = set
 async function connect() {
   let db = null;
   try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
-  if (!db) { state.dbState = 'local'; renderStatus(); return; }
+  if (!db) { state.dbState = 'local'; renderStatus(); return null; }
   const timer = setTimeout(() => { if (state.dbState === 'loading') { state.dbState = 'slow'; renderStatus(); } }, 10000);
   try {
     const snap = await db.collection('ratings').limit(1000).get();
@@ -300,9 +303,11 @@ async function connect() {
     }
     if (!state.moved) state.index = firstUnseen();
     render();
+    return db;
   } catch (err) {
     clearTimeout(timer);
     state.dbState = 'local'; state.dbError = (err && err.code) || 'unavailable'; renderStatus();
+    return null;
   }
 }
 function firstUnseen() {
@@ -486,12 +491,12 @@ function renderTaste() {
 }
 
 /* ---------- shell ---------- */
-const VIEWS = ['rate', 'rated', 'taste'];
+const VIEWS = ['rate', 'rated', 'taste', 'room'];
 let view = 'rate';
 function show(v) { if (location.hash !== '#' + v) location.hash = v; else route(); }
 function route() {
   const v = location.hash.slice(1);
-  view = VIEWS.includes(v) ? v : 'rate';
+  view = VIEWS.includes(v) ? v : 'room';
   if (view !== 'rate') closePin();
   render();
 }
@@ -514,7 +519,8 @@ function renderStatus() {
 function render() {
   for (const v of VIEWS) { $('view-' + v).hidden = v !== view; $('tab-' + v).setAttribute('aria-current', v === view ? 'page' : 'false'); }
   renderCounts(); renderStatus();
-  if (view === 'rate') renderRate(); else if (view === 'rated') renderRated(); else renderTaste();
+  if (view === 'rate') renderRate(); else if (view === 'rated') renderRated(); else if (view === 'taste') renderTaste();
+  else if (window.RoomDraft) window.RoomDraft.mount($('view-room'));
 }
 
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
@@ -540,9 +546,11 @@ const local = loadLocal();
 for (const [id, r] of Object.entries(local)) { const c = byId.has(id) ? clean(r) : null; if (c) state.ratings[id] = c; }
 try { $('auto').checked = localStorage.getItem('stylerefresh.auto') !== '0'; } catch (e) { /* ignore */ }
 state.index = firstUnseen();
+window.SR = { h, dbReady: connect() };
 route();
-connect();
 })();
 </script>
+<script src="room.js"></script>
+<script>if (window.RoomDraft && !document.getElementById('view-room').hidden) window.RoomDraft.mount(document.getElementById('view-room'));</script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 
 Working out a style for a new home, in two phases.
 
-## Phase 1: rate rooms (done, in use)
+## Phase 1: rate rooms (in use)
 
 `app/` is a single-page rating tool, published as a private Claude artifact
 ("StyleRefresh Room Plates", slug `37b94919-0560-4563-bf79-c8d3ce2199e0`).
@@ -33,15 +33,25 @@ requests from the cloud environment this was built in. The photos are instead
 free photos from Unsplash search results (never Unsplash+), used under the
 Unsplash License. Each one is credited and linked in the page.
 
-## Phase 2: design the room (next)
+## Phase 2: design the room (draft 1 published)
 
-Once enough rooms are rated, Claude reads the ratings and drafts a room: a
-layout, a palette and specific furniture, each piece open to comment.
+The "Room draft" tab of the same artifact (`app/room.js`, `app/room.css`).
 
-Brief so far:
+- Direction: "Daylight naturalist". Bright mid-century room; the warbler
+  poster is the one dark object and the focal point. Based on the first 57
+  votes: mid-century, cognac leather or moss sofas and orderly gallery walls
+  were upvoted; dark, ornate, cabin and plant-heavy rooms were downvoted.
+- A scaled front-view sketch of the sofa wall with numbered pieces, and
+  switches for sofa (cognac leather / moss) and wall (warm white / pale sage).
+- One card per piece with a Yes / Not sure / No verdict and a comment box,
+  plus questions about the room. Answers are stored under `design/<key>`
+  (`overall`, `choices`, `brief`, and one key per piece).
+- Wall art: the poster plus three Cajal drawings from Wikimedia Commons
+  (public domain): Purkinje cells of the pigeon cerebellum (1899), cells of
+  the chick cerebellum (1905) and the hippocampus. The Commons scans are
+  small; print-quality sources are still to find.
+- `app/art/warblers-poster.jpg` is published with the artifact but kept out
+  of this repository (see `.gitignore`), since it is a copyrighted print.
 
-- A naturalist's room. Birds and neurobiology are the two subjects.
-- Focal point: a "Warblers of North America" poster (59 numbered species on
-  a near-black green ground, white border, portrait format).
-- Scientific art alongside it, in particular Santiago Ramón y Cajal's
-  drawings of neurons.
+Next: read the verdicts, then turn approved pieces into real products with
+prices, sized to the room, and add a floor plan once dimensions are known.
