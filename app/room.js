@@ -293,7 +293,7 @@ function bedPlan() {
 /* ---------- the two rooms ---------- */
 const WALK = 'https://claude.ai/artifact/FWLSbBs6fcMZpkB6W5CfWZ';
 // Bedroom stills that are published. A combination not listed here shows the first one, with a note.
-const BED_SHOTS = ['wood-rust'];
+const BED_SHOTS = ['wood-rust', 'wood-none', 'cream-rust', 'cream-none'];
 const ROOMS = {
   living: {
     name: 'Living room', pre: '', pieces: PIECES, brief: BRIEF, evidence: EVIDENCE, sketch,
