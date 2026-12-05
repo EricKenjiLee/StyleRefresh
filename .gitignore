@@ -7,3 +7,6 @@ app/art/warblers-poster.jpg
 render/*.png
 render/*.jpg
 app/render/
+
+# Viewer frames show the poster too
+viewer/frames/

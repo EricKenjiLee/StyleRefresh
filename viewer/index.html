@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daylight Naturalist Walkaround</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* One dark room-at-dusk theme, by choice, so the bright render is the only light thing on the page.
+   Layout: the picture takes the width; the angle control sits directly under it; plan and notes follow. */
+:root {
+  color-scheme: dark;
+  --ground: #161f19;
+  --panel: #1e2921;
+  --line: #3b4b3f;
+  --ink: #ece8da;
+  --muted: #a4ae9f;
+  --warbler: #e8c23f;
+  --sage: #b3c2a6;
+  --display: "Fraunces", Georgia, serif;
+  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--ground); color: var(--ink); font: 400 16px/1.5 var(--body); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 22px 20px 40px; display: flex; flex-direction: column; gap: 16px; }
+header { display: flex; flex-direction: column; gap: 4px; }
+.eyebrow { font: 600 12px/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--warbler); margin: 0; }
+h1 { font: 400 34px/1.1 var(--display); margin: 0; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); max-width: 65ch; }
+
+.stage { position: relative; border-radius: 10px; overflow: hidden; background: var(--panel); box-shadow: 0 0 0 1px var(--line), 0 20px 44px rgba(0, 0, 0, .45); }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; cursor: grab; touch-action: pan-y; }
+canvas.dragging { cursor: grabbing; }
+.badge { position: absolute; left: 12px; bottom: 12px; padding: 5px 11px; border-radius: 999px; background: rgba(22, 31, 25, .78); font: 500 13px/1.3 var(--body); font-variant-numeric: tabular-nums; pointer-events: none; }
+.loading { position: absolute; right: 12px; bottom: 12px; padding: 5px 11px; border-radius: 999px; background: rgba(22, 31, 25, .78); font: 500 13px/1.3 var(--body); color: var(--muted); font-variant-numeric: tabular-nums; pointer-events: none; }
+
+.control { display: flex; flex-direction: column; gap: 6px; }
+.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.row label { font-size: 14px; color: var(--muted); }
+input[type="range"] { flex: 1 1 260px; min-width: 0; accent-color: var(--warbler); height: 28px; }
+.ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+button { font: 500 14px/1 var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 9px 15px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button[aria-pressed="true"] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--warbler); outline-offset: 2px; }
+
+.below { display: grid; grid-template-columns: minmax(200px, 280px) 1fr; gap: 24px; align-items: start; margin-top: 8px; }
+.plan { margin: 0; }
+.plan svg { display: block; width: 100%; height: auto; }
+.plan figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.notes h2 { font: 400 22px/1.2 var(--display); margin: 0 0 8px; }
+.notes p { margin: 0 0 10px; color: var(--muted); max-width: 65ch; }
+.notes p strong { color: var(--ink); font-weight: 500; }
+@media (max-width: 640px) { h1 { font-size: 28px; } .below { grid-template-columns: 1fr; } .plan { max-width: 280px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">StyleRefresh, room draft 1</p>
+    <h1>Daylight naturalist</h1>
+    <p class="lede">Walk around the sofa wall. Drag the picture sideways, move the slider, or press the left and right arrow keys.</p>
+  </header>
+
+  <div class="stage">
+    <canvas id="view" width="1280" height="800" role="img" aria-label="Rendered view of the room, straight on"></canvas>
+    <div class="badge" id="badge">Straight on</div>
+    <div class="loading" id="loading">Loading views</div>
+  </div>
+
+  <div class="control">
+    <div class="row">
+      <label for="angle">View angle</label>
+      <input type="range" id="angle" min="0" max="24" step="1" value="12" aria-describedby="badge">
+      <button type="button" id="centre">Straight on</button>
+      <button type="button" id="sweep" aria-pressed="false">Sweep</button>
+    </div>
+    <div class="ends" aria-hidden="true"><span>From the window side</span><span>From the bookcase side</span></div>
+  </div>
+
+  <div class="below">
+    <figure class="plan">
+      <svg viewBox="-36 -14 210 180" role="img" aria-label="Plan of the room from above, with the camera position on its arc">
+        <rect x="0" y="0" width="140.1" height="156" fill="#1e2921" stroke="#3b4b3f" stroke-width="1.5"/>
+        <line x1="0" y1="0" x2="140.1" y2="0" stroke="#b3c2a6" stroke-width="4"/>
+        <line x1="0" y1="30" x2="0" y2="105" stroke="#8fb6d9" stroke-width="4"/>
+        <rect x="18.3" y="21.2" width="82.2" height="54.9" fill="none" stroke="#5a6a5d" stroke-width="1" stroke-dasharray="3 3"/>
+        <rect x="27.5" y="1.5" width="64" height="26" rx="3" fill="#8a4a26"/>
+        <rect x="41.9" y="40.2" width="36.6" height="16.8" rx="1.5" fill="#6b4630"/>
+        <rect x="105.9" y="0.5" width="27.4" height="9" fill="#6b4630"/>
+        <rect x="-11" y="-11" width="22" height="22" rx="4" transform="translate(117.6 51.6) rotate(62)" fill="#b98a2f"/>
+        <circle cx="12.9" cy="13.2" r="7.5" fill="#3f7a44"/>
+        <circle cx="98.7" cy="12.6" r="4" fill="#101010"/>
+        <path id="arc" d="" fill="none" stroke="#a4ae9f" stroke-width="1" stroke-dasharray="2 3"/>
+        <line id="sight" x1="69" y1="151.5" x2="69" y2="28.5" stroke="#e8c23f" stroke-width="1" opacity=".55"/>
+        <circle id="cam" cx="69" cy="151.5" r="5" fill="#e8c23f" stroke="#161f19" stroke-width="1.5"/>
+      </svg>
+      <figcaption>The room from above. The yellow dot is where you are standing. Sage line: the sofa wall. Blue line: the window.</figcaption>
+    </figure>
+    <div class="notes">
+      <h2>What you are looking at</h2>
+      <p><strong>25 rendered views</strong> on a 96° arc, 4.1 m from the middle of the room, at eye height for someone seated.</p>
+      <p>The arc is wider than the room. When the camera stands behind a side wall, that wall is hidden so you can see in. The light does not change.</p>
+      <p>The sofa, chair, books and shelf objects are free library models close to each spec, not the exact products. The monstera albo was built for this scene. The window and afternoon sun are assumed, and the landscapes in the oak frames stand in for personal photos.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var N = 25, SPAN = 96, W = 1280, H = 800;
+  var canvas = document.getElementById('view'), ctx = canvas.getContext('2d');
+  var slider = document.getElementById('angle'), badge = document.getElementById('badge');
+  var loading = document.getElementById('loading'), sweepBtn = document.getElementById('sweep');
+  var imgs = [], ready = [], loaded = 0;
+  var pos = 12;                 // fractional frame index, 0 = far window side, 24 = far bookcase side
+  var anim = 0, sweeping = false, sweepDir = 1;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function nearestReady(i) {
+    for (var d = 0; d < N; d++) {
+      if (i - d >= 0 && ready[i - d]) return i - d;
+      if (i + d < N && ready[i + d]) return i + d;
+    }
+    return -1;
+  }
+  function draw() {
+    var i = Math.floor(pos), f = pos - i;
+    if (i >= N - 1) { i = N - 1; f = 0; }
+    var a = ready[i] ? i : nearestReady(i);
+    if (a < 0) return;
+    ctx.globalAlpha = 1;
+    ctx.drawImage(imgs[a], 0, 0, W, H);
+    if (f > 0.01 && ready[i] && ready[i + 1]) { ctx.globalAlpha = f; ctx.drawImage(imgs[i + 1], 0, 0, W, H); ctx.globalAlpha = 1; }
+  }
+  function describe(deg) {
+    if (deg === 0) return 'Straight on';
+    return Math.abs(deg) + '° toward the ' + (deg < 0 ? 'window' : 'bookcase') + ' side';
+  }
+  function updateUi() {
+    var idx = Math.round(pos), deg = Math.round(-SPAN / 2 + SPAN * idx / (N - 1));
+    var text = describe(deg);
+    badge.textContent = text;
+    slider.value = idx;
+    slider.setAttribute('aria-valuetext', text);
+    canvas.setAttribute('aria-label', 'Rendered view of the room, ' + text.charAt(0).toLowerCase() + text.slice(1));
+    // plan: 30 units per metre, y down. Camera circles the point (2.30, -0.95) at 4.1 m.
+    var th = (-SPAN / 2 + SPAN * pos / (N - 1)) * Math.PI / 180;
+    var cx = (2.30 + 4.1 * Math.sin(th)) * 30, cy = (0.95 + 4.1 * Math.cos(th)) * 30;
+    var cam = document.getElementById('cam'), sight = document.getElementById('sight');
+    cam.setAttribute('cx', cx.toFixed(1)); cam.setAttribute('cy', cy.toFixed(1));
+    sight.setAttribute('x1', cx.toFixed(1)); sight.setAttribute('y1', cy.toFixed(1));
+  }
+  function set(p) { pos = Math.max(0, Math.min(N - 1, p)); draw(); updateUi(); }
+  function glideTo(target) {
+    cancelAnimationFrame(anim);
+    if (reduce) { set(target); return; }
+    var from = pos, t0 = performance.now(), dur = Math.min(600, 120 + 60 * Math.abs(target - from));
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      set(from + (target - from) * e);
+      if (k < 1) anim = requestAnimationFrame(step);
+    })(t0);
+  }
+  function stopSweep() { sweeping = false; sweepBtn.setAttribute('aria-pressed', 'false'); }
+  function sweepStep() {
+    if (!sweeping) return;
+    var next = pos + sweepDir * 0.06;
+    if (next >= N - 1) { next = N - 1; sweepDir = -1; }
+    if (next <= 0) { next = 0; sweepDir = 1; }
+    set(next);
+    anim = requestAnimationFrame(sweepStep);
+  }
+
+  // arc on the plan
+  (function () {
+    var d = '';
+    for (var i = 0; i < N; i++) {
+      var th = (-SPAN / 2 + SPAN * i / (N - 1)) * Math.PI / 180;
+      d += (i ? 'L' : 'M') + ((2.30 + 4.1 * Math.sin(th)) * 30).toFixed(1) + ' ' + ((0.95 + 4.1 * Math.cos(th)) * 30).toFixed(1);
+    }
+    document.getElementById('arc').setAttribute('d', d);
+  })();
+
+  // load the straight-on view first, then outward
+  var order = [12];
+  for (var k = 1; k <= 12; k++) { order.push(12 - k); order.push(12 + k); }
+  order.forEach(function (i) {
+    var im = new Image();
+    im.onload = function () {
+      ready[i] = true; loaded++;
+      loading.textContent = 'Loading views ' + loaded + ' of ' + N;
+      if (loaded === N) loading.hidden = true;
+      draw();
+    };
+    im.onerror = function () { loading.textContent = 'Some views did not load. Reload the page to try again.'; };
+    im.src = 'frames/v' + (i < 10 ? '0' : '') + i + '.jpg';
+    imgs[i] = im;
+  });
+
+  // drag: pulling the picture to the right walks you to the left, as if turning the room by hand
+  var dragX = null, dragPos = 0;
+  canvas.addEventListener('pointerdown', function (e) {
+    stopSweep(); cancelAnimationFrame(anim);
+    dragX = e.clientX; dragPos = pos;
+    canvas.setPointerCapture(e.pointerId); canvas.classList.add('dragging');
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (dragX === null) return;
+    var perFrame = canvas.clientWidth / (N * 0.8);
+    set(dragPos - (e.clientX - dragX) / perFrame);
+  });
+  function endDrag() {
+    if (dragX === null) return;
+    dragX = null; canvas.classList.remove('dragging');
+    glideTo(Math.round(pos));
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  slider.addEventListener('input', function () { stopSweep(); cancelAnimationFrame(anim); set(Number(slider.value)); });
+  document.getElementById('centre').addEventListener('click', function () { stopSweep(); glideTo(12); });
+  sweepBtn.addEventListener('click', function () {
+    cancelAnimationFrame(anim);
+    sweeping = !sweeping;
+    sweepBtn.setAttribute('aria-pressed', String(sweeping));
+    if (sweeping) sweepStep(); else glideTo(Math.round(pos));
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.target === slider || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    e.preventDefault(); stopSweep();
+    glideTo(Math.round(pos) + (e.key === 'ArrowRight' ? 1 : -1));
+  });
+  updateUi();
+})();
+</script>
+</body>
+</html>

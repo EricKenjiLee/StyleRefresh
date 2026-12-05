@@ -25,12 +25,17 @@ from mathutils import Euler, Matrix, Vector
 ap = argparse.ArgumentParser()
 ap.add_argument("--assets", required=True)
 ap.add_argument("--tex", required=True)
-ap.add_argument("--out", required=True)
+ap.add_argument("--out", default="")
 ap.add_argument("--width", type=int, default=1920)
 ap.add_argument("--samples", type=int, default=400)
 ap.add_argument("--sofa", default="leather")
 ap.add_argument("--wall", default="sage")
 ap.add_argument("--save-blend", default="")
+ap.add_argument("--orbit-dir", default="", help="also render a sweep of views around the room into this folder")
+ap.add_argument("--orbit-frames", type=int, default=25)
+ap.add_argument("--orbit-span", type=float, default=96.0, help="degrees swept, centred on the straight-on view")
+ap.add_argument("--orbit-width", type=int, default=1280)
+ap.add_argument("--orbit-samples", type=int, default=96)
 args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
 
 IN = 0.0254
@@ -720,21 +725,113 @@ def chair():
     place(objs, 3.92, -1.72, 0.0, rot=R(-62))
 
 
-def plant():
+def leaf_material(k):
+    d = os.path.join(A, "monstera")
+    m, nt, p = new_mat("monstera leaf %d" % k)
+
+    def tex(kind, data):
+        n = nt.nodes.new("ShaderNodeTexImage")
+        n.image = load_image(os.path.join(d, "leaf%d_%s.png" % (k, kind)), data)
+        n.extension = "CLIP"
+        return n
+
+    c, a, b = tex("color", False), tex("alpha", True), tex("bump", True)
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.5
+    bump.inputs["Distance"].default_value = 0.004
+    nt.links.new(c.outputs["Color"], p.inputs["Base Color"])
+    nt.links.new(a.outputs["Color"], p.inputs["Alpha"])
+    nt.links.new(b.outputs["Color"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], p.inputs["Normal"])
+    p.inputs["Roughness"].default_value = 0.32
+    p.inputs["Coat Weight"].default_value = 0.25
+    p.inputs["Coat Roughness"].default_value = 0.15
+    return m
+
+
+def leaf_blade(length, mat, fold, droop):
+    """One blade as a bent sheet. Local frame: origin where the petiole joins, +y to the tip, +z the upper face.
+
+    The numbers match monstera_tex.py: the texture spans x -17..17 and y -14.5..19.5 leaf units, 22 units base to tip.
+    """
+    n, unit = 16, length / 22
+    verts, faces, uvs = [], [], []
+    for j in range(n + 1):
+        for i in range(n + 1):
+            x, y = (-17 + 34 * i / n) * unit, (-14.5 + 34 * j / n + 5) * unit
+            z = fold * abs(x) - 0.45 * x * x / length - (droop if y > 0 else 0.5) * y * y / length
+            z += 0.006 * math.sin(x * 40) * math.sin(y * 31)
+            verts.append((x, y, z))
+            uvs.append((i / n, j / n))
+    for j in range(n):
+        for i in range(n):
+            v = j * (n + 1) + i
+            faces.append((v, v + 1, v + n + 2, v + n + 1))
+    me = bpy.data.meshes.new("monstera leaf")
+    me.from_pydata(verts, [], faces)
+    uv = me.uv_layers.new(name="UVMap")
+    for loop in me.loops:
+        uv.data[loop.index].uv = uvs[loop.vertex_index]
+    me.update()
+    o = bpy.data.objects.new("monstera leaf", me)
+    col.objects.link(o)
+    finish(o, mat)
+    sub = o.modifiers.new("sub", "SUBSURF")
+    sub.levels = sub.render_levels = 2
+    return o
+
+
+def monstera():
+    """A Monstera deliciosa 'Albo Variegata' on a moss pole, in the terracotta pot from the Poly Haven plant."""
     x, y = 17.0 * IN, -0.44
-    stand_h = 0.32
-    cyl("stand ring", 0.18, 0.18, 0.03, (x, y, stand_h - 0.015), M["walnut_obj"], verts=64)
-    for k in range(4):
-        a = R(45 + 90 * k)
-        leg = cyl("stand leg", 0.011, 0.016, stand_h, (x + 0.18 * math.cos(a), y + 0.18 * math.sin(a), stand_h / 2), M["walnut_obj"])
-        leg.rotation_euler = (R(6) * math.sin(a), -R(6) * math.cos(a), 0)
-    objs = ph_model("potted_plant_02")
-    for o in objs:      # the model's pot is wide and its plant short: shrink the pot, grow the leaves from the soil line
-        if "leaves" in o.name:
-            o.matrix_world = Matrix.Translation((0, 0, 0.255)) @ Matrix.Scale(1.7, 4) @ Matrix.Translation((0, 0, -0.30)) @ o.matrix_world
-        else:
-            o.matrix_world = Matrix.Scale(0.85, 4) @ o.matrix_world
-    place(objs, x, y, stand_h, rot=R(200))
+    objs = [o for o in ph_model("potted_plant_02")]
+    for o in [o for o in objs if "leaves" in o.name]:
+        objs.remove(o)
+        bpy.data.objects.remove(o)
+    lo, hi = place(objs, x, y, 0.0, rot=R(200), scale=0.92)
+    soil = hi.z - 0.03
+    coir, nt, p = new_mat("moss pole")
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 260
+    noise.inputs["Detail"].default_value = 6
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = lin("#2f2114")
+    ramp.color_ramp.elements[1].color = lin("#7a5a36")
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 1.0
+    bump.inputs["Distance"].default_value = 0.01
+    nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], p.inputs["Base Color"])
+    nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], p.inputs["Normal"])
+    p.inputs["Roughness"].default_value = 1.0
+    pole_top = 1.3
+    cyl("moss pole", 0.034, 0.03, pole_top - soil + 0.1, (x, y + 0.02, (pole_top + soil - 0.1) / 2), coir, verts=24)
+    stem_mat = flat("monstera stem", "#3f6a35", 0.45)
+    front = R(-70)
+    spine = [(x + 0.05 * math.cos(front + 0.5 * math.sin(h * 9)), y + 0.02 + 0.05 * math.sin(front + 0.5 * math.sin(h * 9)), h)
+             for h in np.linspace(soil - 0.02, pole_top + 0.03, 12)]
+    curve_tube("monstera stem", spine, 0.012, stem_mat)
+    mats = [leaf_material(k) for k in range(5)]
+    # node height, azimuth (0 = toward the sofa, -90 = into the room), blade length, texture, petiole length, tilt below level
+    leaves = [(0.42, -100, 0.21, 3, 0.20, 62), (0.52, -52, 0.23, 1, 0.24, 58), (0.66, -128, 0.25, 0, 0.26, 55),
+              (0.78, -20, 0.27, 2, 0.30, 50), (0.90, -80, 0.30, 4, 0.33, 52), (1.02, 12, 0.30, 1, 0.33, 46),
+              (1.12, -112, 0.32, 2, 0.34, 48), (1.21, -42, 0.34, 0, 0.36, 44), (1.29, -75, 0.27, 3, 0.26, 30)]
+    for h, az, length, k, lp, tilt in leaves:
+        az, t = R(az + rnd.uniform(-6, 6)), R(tilt + rnd.uniform(-5, 5))
+        out = Vector((math.cos(az), math.sin(az), 0))
+        p0 = Vector((x, y + 0.02, h)) + out * 0.04
+        el = R(rnd.uniform(38, 55))
+        p1 = p0 + (out * math.cos(el) + Vector((0, 0, math.sin(el)))) * lp
+        mid = p0 + (out * math.cos(el) * 0.35 + Vector((0, 0, math.sin(el) * 0.7))) * lp
+        tip_dir = out * math.cos(t) - Vector((0, 0, math.sin(t)))
+        normal = out * math.sin(t) + Vector((0, 0, math.cos(t)))
+        side = tip_dir.cross(normal)
+        curve_tube("petiole", [tuple(p0), tuple(mid), tuple(p1 - tip_dir * 0.03), tuple(p1 + tip_dir * 0.02)], 0.0055, stem_mat)
+        blade = leaf_blade(length, mats[k], fold=rnd.uniform(0.05, 0.16), droop=rnd.uniform(0.25, 0.5))
+        roll = Matrix.Rotation(R(rnd.uniform(-14, 14)), 4, "Y")
+        frame = Matrix((side, tip_dir, normal)).transposed().to_4x4()
+        blade.matrix_world = Matrix.Translation(p1) @ frame @ roll
 
 
 # ---------------------------------------------------------------- light, camera, render
@@ -761,6 +858,7 @@ def lights(win):
     po = bpy.data.objects.new("window light", portal)
     po.location = (-0.12, (y0 + y1) / 2, (z0 + z1) / 2)
     po.rotation_euler = Vector((1, 0, 0)).to_track_quat("-Z", "Y").to_euler()
+    po.visible_camera = False
     col.objects.link(po)
     fill = bpy.data.lights.new("room fill", "AREA")
     fill.shape = "RECTANGLE"
@@ -770,6 +868,7 @@ def lights(win):
     fo = bpy.data.objects.new("room fill", fill)
     fo.location = (ROOM_W / 2, -ROOM_D + 0.05, 1.5)
     fo.rotation_euler = Vector((0, 1, -0.1)).to_track_quat("-Z", "Y").to_euler()
+    fo.visible_camera = False
     col.objects.link(fo)
 
 
@@ -788,11 +887,10 @@ def camera():
     scene.camera = co
 
 
-def render():
+def render_setup():
     scene.render.engine = "CYCLES"
     cy = scene.cycles
     cy.device = "CPU"
-    cy.samples = args.samples
     cy.use_adaptive_sampling = True
     cy.adaptive_threshold = 0.015
     cy.use_denoising = True
@@ -801,11 +899,7 @@ def render():
     cy.glossy_bounces = 4
     cy.caustics_reflective = False
     cy.caustics_refractive = False
-    scene.render.resolution_x = args.width
-    scene.render.resolution_y = int(args.width * 10 / 16)
     scene.render.resolution_percentage = 100
-    scene.render.image_settings.file_format = "PNG"
-    scene.render.filepath = os.path.abspath(args.out)
     for vt in ("AgX", "Filmic", "Standard"):
         try:
             scene.view_settings.view_transform = vt
@@ -817,9 +911,48 @@ def render():
     except TypeError:
         pass
     scene.view_settings.exposure = 0.0
-    if args.save_blend:
-        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.save_blend))
+
+
+def render_to(path, width, samples, fmt="PNG"):
+    scene.cycles.samples = samples
+    scene.render.resolution_x = width
+    scene.render.resolution_y = int(width * 10 / 16)
+    scene.render.image_settings.file_format = fmt
+    if fmt == "JPEG":
+        scene.render.image_settings.quality = 88
+    scene.render.filepath = os.path.abspath(path)
     bpy.ops.render.render(write_still=True)
+
+
+def orbit():
+    """Views from an arc around the middle of the room, for the drag-to-rotate page.
+
+    The arc is wider than the room, so a side or front wall is hidden from the camera
+    (it still blocks and bounces light) whenever the camera is behind it.
+    """
+    cam = scene.camera
+    target, radius, height = Vector((2.30, -0.95, 0.95)), 4.1, 1.25
+    cam.data.dof.focus_distance = radius
+    groups = {
+        "right": [o for o in scene.objects if o.name in ("right wall", "base right")],
+        "left": [o for o in scene.objects if o.name.startswith(("lw ", "win ")) or o.name == "base left"],
+        "front": [o for o in scene.objects if o.name == "front wall"],
+    }
+    n = args.orbit_frames
+    os.makedirs(args.orbit_dir, exist_ok=True)
+    for i in range(n):
+        dest = os.path.join(args.orbit_dir, "v%02d.jpg" % i)
+        if os.path.exists(dest):
+            continue
+        th = R(-args.orbit_span / 2 + args.orbit_span * i / (n - 1))
+        cam.location = (target.x + radius * math.sin(th), target.y - radius * math.cos(th), height)
+        cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
+        behind = {"right": cam.location.x > ROOM_W - 0.2, "left": cam.location.x < 0.2, "front": cam.location.y < -ROOM_D + 0.2}
+        for key, objs in groups.items():
+            for o in objs:
+                o.visible_camera = not behind[key]
+        render_to(dest, args.orbit_width, args.orbit_samples, "JPEG")
+        print("orbit frame", i, "of", n, flush=True)
 
 
 win = shell()
@@ -834,8 +967,14 @@ for leftover in book_objs:
     bpy.data.objects.remove(leftover)
 lamp()
 chair()
-plant()
+monstera()
 lights(win)
 camera()
-render()
-print("wrote", args.out)
+render_setup()
+if args.save_blend:
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.save_blend))
+if args.out:
+    render_to(args.out, args.width, args.samples)
+    print("wrote", args.out, flush=True)
+if args.orbit_dir:
+    orbit()

@@ -5,7 +5,8 @@
 Everything comes from Poly Haven (polyhaven.com) and ShareTextures
 (sharetextures.com), both CC0. Nothing downloaded here is committed.
 
-<asset dir> receives the models and texture sets. <art dir> receives
+<asset dir> receives the models and texture sets, plus the monstera leaf
+textures that monstera_tex.py paints. <art dir> receives
 ph1.jpg .. ph7.jpg, landscape crops used as stand-ins for personal photos;
 add poster.jpg, purkinje.jpg, chick.jpg and hippo.jpg to it yourself.
 """
@@ -18,7 +19,8 @@ import zipfile
 
 UA = "stylerefresh-render/1.0 (personal project)"
 MODELS = {  # Poly Haven model id: texture resolution
-    "modern_arm_chair_01": "2k", "potted_plant_02": "2k", "potted_plant_04": "1k", "vintage_microscope": "1k",
+    "modern_arm_chair_01": "2k", "potted_plant_02": "2k",  # the plant model supplies the terracotta pot
+    "potted_plant_04": "1k", "vintage_microscope": "1k",
     "vintage_binocular": "1k", "decorative_book_set_01": "2k", "ceramic_vase_01": "1k", "ceramic_vase_02": "1k",
     "wooden_bowl_01": "1k",
 }
@@ -93,6 +95,9 @@ def main(root, art):
         crop.thumbnail((1000, 1000))
         crop.save(os.path.join(art, name + ".jpg"), quality=90)
     print("photos")
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import monstera_tex
+    monstera_tex.main(root)
 
 
 if __name__ == "__main__":

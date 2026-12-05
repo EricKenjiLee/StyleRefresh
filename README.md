@@ -59,9 +59,14 @@ The "Room draft" tab of the same artifact (`app/room.js`, `app/room.css`).
     binoculars, vases and plants from Poly Haven) and uses photographed
     wood, plaster, linen and leather textures. The sofa's leather is
     retinted to cognac or moss, and the pillows are inflated with a short
-    cloth simulation. `render/fetch_assets.py <assets> <art>` downloads
+    cloth simulation. The corner plant is a Monstera albo built in the
+    script, with leaf textures painted by `render/monstera_tex.py`. `render/fetch_assets.py <assets> <art>` downloads
     everything it needs, about 500 MB, none of it committed. Then
     `python render/scene_real.py --assets <assets> --tex <art> --out room.png --sofa leather --wall sage`.
+  - `--orbit-dir <folder>` also renders 25 views on a 96 degree arc around
+    the room. `viewer/index.html` is a second artifact that shows them as a
+    drag-to-rotate walkaround; its frames go in `viewer/frames/` and are not
+    committed.
   - `render/scene.py` is the first version, with simple hand-built shapes
     and no downloads.
   - The art folder holds the poster, the three Cajal scans and seven
