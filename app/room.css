@@ -1,5 +1,7 @@
 /* Room draft view. Uses the tokens defined in index.html. */
 .room { max-width: 1120px; }
+.roomswitch { display: inline-flex; margin: 0 0 22px; }
+.roomswitch button { padding: 8px 18px; font-size: 15px; }
 .room .eyebrow { font: 600 12px/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--warbler); margin: 0 0 6px; }
 .room .title { font: 400 40px/1.05 var(--display); letter-spacing: -.01em; text-transform: none; color: var(--ink); margin: 0 0 12px; text-wrap: balance; }
 .room .lead { font-size: 17px; line-height: 1.55; max-width: 66ch; margin: 0 0 10px; }

@@ -7,13 +7,16 @@ Everything comes from Poly Haven (polyhaven.com) and ShareTextures
 
 <asset dir> receives the models and texture sets, plus the monstera leaf
 textures that monstera_tex.py paints. <art dir> receives
-ph1.jpg .. ph7.jpg, landscape crops used as stand-ins for personal photos;
-add poster.jpg, purkinje.jpg, chick.jpg and hippo.jpg to it yourself.
+ph1.jpg .. ph7.jpg and note0.jpg .. note7.jpg, landscape crops used as
+stand-ins for personal photos, and the bedroom's public-domain art (two
+Audubon plates and a Cajal drawing from Wikimedia Commons); add poster.jpg,
+purkinje.jpg, chick.jpg and hippo.jpg to it yourself.
 """
 import io
 import json
 import os
 import sys
+import time
 import urllib.request
 import zipfile
 
@@ -23,6 +26,7 @@ MODELS = {  # Poly Haven model id: texture resolution
     "potted_plant_04": "1k", "vintage_microscope": "1k",
     "vintage_binocular": "1k", "decorative_book_set_01": "2k", "ceramic_vase_01": "1k", "ceramic_vase_02": "1k",
     "wooden_bowl_01": "1k",
+    "alarm_clock_01": "1k", "wicker_basket_02": "1k",   # bedroom
 }
 TEXTURES = ["laminate_floor_02", "walnut_veneer", "oak_veneer_01", "rough_linen", "velour_velvet", "knitted_fleece",
             "painted_plaster_wall"]
@@ -33,6 +37,21 @@ PHOTOS = {
     "ph3": ("cannon", 0.55, 0.50, 0.17, 130 / 95), "ph4": ("goegap", 0.42, 0.50, 0.14, 160 / 175),
     "ph5": ("kiara_1_dawn", 0.45, 0.50, 0.11, 100 / 120), "ph6": ("spiaggia_di_mondello", 0.55, 0.49, 0.11, 100 / 120),
     "ph7": ("golden_gate_hills", 0.55, 0.50, 0.24, 225 / 100),
+}
+
+
+# small prints for the bedroom's taped strip, cropped from the same panoramas
+NOTES = [("cape_hill", 0.30, 0.50, 0.10, 1.5), ("umhlanga_sunrise", 0.20, 0.52, 0.09, 0.67), ("cannon", 0.15, 0.50, 0.12, 1.5),
+         ("goegap", 0.80, 0.50, 0.10, 1.5), ("kiara_1_dawn", 0.80, 0.50, 0.08, 0.67), ("spiaggia_di_mondello", 0.20, 0.50, 0.10, 1.5),
+         ("golden_gate_hills", 0.20, 0.50, 0.10, 1.5), ("golden_gate_hills", 0.85, 0.50, 0.08, 0.67)]
+# bedroom art, public domain, from Wikimedia Commons (File:425_Columbian_Humming_Bird.jpg,
+# File:395_I._Audubon's_Warbler_-_2._Hermit_Warbler_-_3._Black-throated_gray_Warbler.jpg, File:SparrowTectum.jpg)
+COMMONS = "https://upload.wikimedia.org/wikipedia/commons/"
+ART = {
+    "audubon425_sheet.jpg": COMMONS + "thumb/1/15/425_Columbian_Humming_Bird.jpg/1280px-425_Columbian_Humming_Bird.jpg",
+    "audubon395_sheet.jpg": COMMONS + "thumb/a/a3/395_I._Audubon%27s_Warbler_-_2._Hermit_Warbler_-_3._Black-throated_gray_Warbler.jpg/"
+                                "1280px-395_I._Audubon%27s_Warbler_-_2._Hermit_Warbler_-_3._Black-throated_gray_Warbler.jpg",
+    "tectum_scan.jpg": COMMONS + "thumb/0/09/SparrowTectum.jpg/330px-SparrowTectum.jpg",   # the whole scan is 323 px wide
 }
 
 
@@ -80,12 +99,14 @@ def main(root, art):
                     with open(dest, "wb") as f:
                         f.write(z.read(name))
     print("sofa")
-    from PIL import Image
+    from PIL import Image, ImageChops
     Image.MAX_IMAGE_PIXELS = None
     os.makedirs(art, exist_ok=True)
-    for name, (pano, cx, cy, fw, aspect) in PHOTOS.items():
+    crops = list(PHOTOS.items()) + [("note%d" % i, spec) for i, spec in enumerate(NOTES)]
+    for name, (pano, cx, cy, fw, aspect) in crops:
         src = os.path.join(root, "pano", pano + ".jpg")
-        get(files(pano)["tonemapped"]["url"], src)
+        if not os.path.exists(src):
+            get(files(pano)["tonemapped"]["url"], src)
         im = Image.open(src).convert("RGB")
         W, H = im.size
         w = int(W * fw)
@@ -95,9 +116,27 @@ def main(root, art):
         crop.thumbnail((1000, 1000))
         crop.save(os.path.join(art, name + ".jpg"), quality=90)
     print("photos")
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import monstera_tex
-    monstera_tex.main(root)
+    for name, url in ART.items():
+        if not os.path.exists(os.path.join(art, name)):
+            get(url, os.path.join(art, name))
+            time.sleep(10)                      # Wikimedia asks automated clients to go slowly
+    # the sparrow drawing is a small scan: set it on a sheet of cream paper so it fills its frame like a print
+    # the Audubon scans show the whole sheet: keep the printed plate in the middle
+    for name, (x0, y0, x1, y1) in {"audubon425": (0.275, 0.25, 0.755, 0.745), "audubon395": (0.245, 0.245, 0.725, 0.74)}.items():
+        im = Image.open(os.path.join(art, name + "_sheet.jpg")).convert("RGB")
+        im.crop((int(im.width * x0), int(im.height * y0), int(im.width * x1), int(im.height * y1))).save(os.path.join(art, name + ".jpg"), quality=92)
+    scan = Image.open(os.path.join(art, "tectum_scan.jpg")).convert("RGB")
+    sheet = Image.new("RGB", (900, 1400), (240, 233, 216))
+    w = 760
+    scan = scan.resize((w, int(scan.height * w / scan.width)), Image.LANCZOS)
+    scan = ImageChops.multiply(scan, Image.new("RGB", scan.size, (240, 233, 216)))   # white paper becomes the sheet colour
+    sheet.paste(scan, ((900 - w) // 2, (1400 - scan.height) // 2 - 40))
+    sheet.save(os.path.join(art, "tectum.jpg"), quality=92)
+    print("bedroom art")
+    if not os.path.isdir(os.path.join(root, "monstera")):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import monstera_tex
+        monstera_tex.main(root)
 
 
 if __name__ == "__main__":

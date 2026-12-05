@@ -76,5 +76,29 @@ The "Room draft" tab of the same artifact (`app/room.js`, `app/room.css`).
     combinations are published as `app/render/<sofa>-<wall>.jpg`; they show
     the poster, so they are not committed.
 
+### Bedroom draft
+
+The Room drafts tab has a switch between the living room and a bedroom in
+the same direction.
+
+- A walnut platform bed with ivory or moss linen bedding, two nightstands
+  with ceramic lamps, linen curtains, a dresser on the side wall with a
+  taped strip of small prints above it, one plant. Switches for bedding
+  (ivory / moss) and wall (warm white / pale sage). Answers are stored
+  under `design/bed-<key>`.
+- Over the bed, three public-domain prints from Wikimedia Commons:
+  Audubon's plate 425 ("Columbian Humming Bird"), plate 395 (Audubon's,
+  Hermit and Black-throated Gray warblers), and Cajal's section through the
+  optic tectum of a sparrow (1905). The Cajal scan is 323 px wide; a
+  print-quality source is still to find.
+- `render/scene_bedroom.py` renders it with the helpers, materials and light
+  of `scene_real.py`. The furniture is built in the script and the bedding
+  is draped with a cloth simulation; the alarm clock, basket, plant, vase
+  and books are Poly Haven models. Same arguments as `scene_real.py`, with
+  `--bedding ivory|moss` in place of `--sofa`. Stills are published as
+  `app/render/bed-<bedding>-<wall>.jpg` and walkaround frames go in
+  `viewer/frames-bed-<bedding>-<wall>/`; neither is committed.
+- The walkaround artifact has a room switch as well.
+
 Next: read the verdicts, then turn approved pieces into real products with
 prices, sized to the room, and add a floor plan once dimensions are known.

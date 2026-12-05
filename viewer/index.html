@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* One dark room-at-dusk theme, by choice, so the bright render is the only light thing on the page.
-   Layout: sofa and wall switches above the picture; the picture takes the width; the angle control sits
-   directly under it; plan and notes follow. */
+   Layout: room, then that room's two switches, above the picture; the picture takes the width; the angle
+   control sits directly under it; plan and notes follow. */
 :root {
   color-scheme: dark;
   --ground: #161f19;
@@ -57,6 +57,7 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
 .below { display: grid; grid-template-columns: minmax(200px, 280px) 1fr; gap: 24px; align-items: start; margin-top: 8px; }
 .plan { margin: 0; }
 .plan svg { display: block; width: 100%; height: auto; }
+.plan svg [hidden] { display: none; }
 .plan figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
 .notes h2 { font: 400 22px/1.2 var(--display); margin: 0 0 8px; }
 .notes p { margin: 0 0 10px; color: var(--muted); max-width: 65ch; }
@@ -69,20 +70,13 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
   <header>
     <p class="eyebrow">StyleRefresh, room draft 1</p>
     <h1>Daylight naturalist</h1>
-    <p class="lede">Walk around the sofa wall. Drag the picture sideways, move the slider, or press the left and right arrow keys. The two switches change the sofa and the wall colour and keep your place.</p>
+    <p class="lede">Walk around each room. Drag the picture sideways, move the slider, or press the left and right arrow keys. The switches change the room, its main fabric and the wall colour, and the last two keep your place.</p>
   </header>
 
   <div class="versions">
-    <div class="group" role="group" aria-label="Sofa">
-      <span class="glabel">Sofa</span>
-      <button type="button" data-sofa="leather" aria-pressed="true">Cognac leather</button>
-      <button type="button" data-sofa="moss" aria-pressed="false">Moss fabric</button>
-    </div>
-    <div class="group" role="group" aria-label="Wall colour">
-      <span class="glabel">Wall</span>
-      <button type="button" data-wall="sage" aria-pressed="true">Sage</button>
-      <button type="button" data-wall="white" aria-pressed="false">Warm white</button>
-    </div>
+    <div class="group" role="group" aria-label="Room" id="g-room"><span class="glabel">Room</span></div>
+    <div class="group" role="group" id="g-a"><span class="glabel"></span></div>
+    <div class="group" role="group" id="g-b"><span class="glabel"></span></div>
     <p class="pending" id="pending" hidden></p>
   </div>
 
@@ -99,33 +93,49 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
       <button type="button" id="centre">Straight on</button>
       <button type="button" id="sweep" aria-pressed="false">Sweep</button>
     </div>
-    <div class="ends" aria-hidden="true"><span>From the window side</span><span>From the bookcase side</span></div>
+    <div class="ends" aria-hidden="true"><span>From the window side</span><span id="end-right">From the bookcase side</span></div>
   </div>
 
   <div class="below">
     <figure class="plan">
       <svg viewBox="-36 -14 210 180" role="img" aria-label="Plan of the room from above, with the camera position on its arc">
-        <rect x="0" y="0" width="140.1" height="156" fill="#1e2921" stroke="#3b4b3f" stroke-width="1.5"/>
-        <line id="plan-wall" x1="0" y1="0" x2="140.1" y2="0" stroke="#b3c2a6" stroke-width="4"/>
-        <line x1="0" y1="30" x2="0" y2="105" stroke="#8fb6d9" stroke-width="4"/>
-        <rect x="18.3" y="21.2" width="82.2" height="54.9" fill="none" stroke="#5a6a5d" stroke-width="1" stroke-dasharray="3 3"/>
-        <rect id="plan-sofa" x="27.5" y="1.5" width="64" height="26" rx="3" fill="#8a4a26"/>
-        <rect x="41.9" y="40.2" width="36.6" height="16.8" rx="1.5" fill="#6b4630"/>
-        <rect x="105.9" y="0.5" width="27.4" height="9" fill="#6b4630"/>
-        <rect x="-11" y="-11" width="22" height="22" rx="4" transform="translate(117.6 51.6) rotate(62)" fill="#b98a2f"/>
-        <circle cx="12.9" cy="13.2" r="7.5" fill="#3f7a44"/>
-        <circle cx="98.7" cy="12.6" r="4" fill="#101010"/>
+        <g id="plan-living">
+          <rect x="0" y="0" width="140.1" height="156" fill="#1e2921" stroke="#3b4b3f" stroke-width="1.5"/>
+          <line class="plan-wall" x1="0" y1="0" x2="140.1" y2="0" stroke="#b3c2a6" stroke-width="4"/>
+          <line x1="0" y1="30" x2="0" y2="105" stroke="#8fb6d9" stroke-width="4"/>
+          <rect x="18.3" y="21.2" width="82.2" height="54.9" fill="none" stroke="#5a6a5d" stroke-width="1" stroke-dasharray="3 3"/>
+          <rect class="plan-main" x="27.5" y="1.5" width="64" height="26" rx="3" fill="#8a4a26"/>
+          <rect x="41.9" y="40.2" width="36.6" height="16.8" rx="1.5" fill="#6b4630"/>
+          <rect x="105.9" y="0.5" width="27.4" height="9" fill="#6b4630"/>
+          <rect x="-11" y="-11" width="22" height="22" rx="4" transform="translate(117.6 51.6) rotate(62)" fill="#b98a2f"/>
+          <circle cx="12.9" cy="13.2" r="7.5" fill="#3f7a44"/>
+          <circle cx="98.7" cy="12.6" r="4" fill="#101010"/>
+        </g>
+        <g id="plan-bedroom" hidden>
+          <rect x="0" y="0" width="118.9" height="114" fill="#1e2921" stroke="#3b4b3f" stroke-width="1.5"/>
+          <line class="plan-wall" x1="0" y1="0" x2="118.9" y2="0" stroke="#b3c2a6" stroke-width="4"/>
+          <line x1="0" y1="30" x2="0" y2="105" stroke="#8fb6d9" stroke-width="4"/>
+          <rect x="20.4" y="25.5" width="78" height="69" fill="none" stroke="#5a6a5d" stroke-width="1" stroke-dasharray="3 3"/>
+          <rect x="34" y="0.6" width="50.9" height="1.6" fill="#6b4630"/>
+          <rect class="plan-main" x="36.6" y="2.2" width="45.7" height="61" rx="2" fill="#d8cfbc"/>
+          <rect x="38.6" y="4" width="19" height="11" rx="3" fill="#f1ecdf"/><rect x="61.3" y="4" width="19" height="11" rx="3" fill="#f1ecdf"/>
+          <rect x="36.2" y="47" width="46.5" height="12" fill="#4f6676"/>
+          <rect x="19.8" y="1" width="15" height="12" fill="#6b4630"/><rect x="84.1" y="1" width="15" height="12" fill="#6b4630"/>
+          <rect x="104.6" y="39" width="13.8" height="42" fill="#6b4630"/>
+          <circle cx="111.6" cy="47.4" r="5" fill="#3f7a44"/>
+          <circle cx="12.6" cy="12.6" r="5.6" fill="#b98d54"/>
+        </g>
         <path id="arc" d="" fill="none" stroke="#a4ae9f" stroke-width="1" stroke-dasharray="2 3"/>
         <line id="sight" x1="69" y1="151.5" x2="69" y2="28.5" stroke="#e8c23f" stroke-width="1" opacity=".55"/>
         <circle id="cam" cx="69" cy="151.5" r="5" fill="#e8c23f" stroke="#161f19" stroke-width="1.5"/>
       </svg>
-      <figcaption>The room from above. The yellow dot is where you are standing. The thick line along the top is the sofa wall, and the blue line is the window.</figcaption>
+      <figcaption id="plan-cap"></figcaption>
     </figure>
     <div class="notes">
       <h2>What you are looking at</h2>
-      <p><strong>25 rendered views of each version</strong> on a 96° arc, 4.1 m from the middle of the room, at eye height for someone seated.</p>
-      <p>The arc is wider than the room. When the camera stands behind a side wall, that wall is hidden so you can see in. The light does not change.</p>
-      <p>The sofa, chair, books and shelf objects are free library models close to each spec, not the exact products. The monstera albo was built for this scene. The window and afternoon sun are assumed, and the landscapes in the oak frames stand in for personal photos.</p>
+      <p id="note-views"></p>
+      <p>The arc is wider than the room. When the camera stands behind a wall, that wall is hidden so you can see in. The light does not change.</p>
+      <p id="note-models"></p>
     </div>
   </div>
 </div>
@@ -133,19 +143,45 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
 <script>
 (function () {
   var N = 25, SPAN = 96, W = 1280, H = 800;
+  // Each room has two switches (a and b) and one folder of 25 frames per combination.
+  // ready lists the combinations that have been rendered and uploaded.
+  var ROOMS = {
+    living: {
+      name: 'Living room', right: 'bookcase', centre: [2.30, 0.95], radius: 4.1,
+      a: { label: 'Sofa', opts: { leather: ['Cognac leather', 'cognac leather sofa', '#8a4a26'], moss: ['Moss fabric', 'moss fabric sofa', '#566a3c'] } },
+      b: { label: 'Wall', opts: { sage: ['Sage', 'sage wall', '#b3c2a6'], white: ['Warm white', 'warm white wall', '#f1ece1'] } },
+      dir: function (a, b) { return a === 'leather' && b === 'sage' ? 'frames/' : 'frames-' + a + '-' + b + '/'; },
+      ready: { 'leather-sage': true, 'moss-sage': false, 'leather-white': false, 'moss-white': false },
+      cap: 'The living room from above. The yellow dot is where you are standing. The thick line along the top is the sofa wall, and the blue line is the window.',
+      views: ' on a 96° arc, 4.1 m from the middle of the room, at eye height for someone seated.',
+      models: 'The sofa, chair, books and shelf objects are free library models close to each spec, not the exact products. The monstera albo was built for this scene. The window and afternoon sun are assumed, and the landscapes in the oak frames stand in for personal photos.'
+    },
+    bedroom: {
+      name: 'Bedroom', right: 'dresser', centre: [1.98, 1.15], radius: 3.7,
+      a: { label: 'Bedding', opts: { ivory: ['Ivory linen', 'ivory bedding', '#d8cfbc'], moss: ['Moss linen', 'moss green bedding', '#566a3c'] } },
+      b: { label: 'Wall', opts: { sage: ['Sage', 'sage wall', '#b3c2a6'], white: ['Warm white', 'warm white wall', '#f1ece1'] } },
+      dir: function (a, b) { return 'frames-bed-' + a + '-' + b + '/'; },
+      ready: { 'ivory-sage': false, 'ivory-white': false, 'moss-sage': false, 'moss-white': false },
+      cap: 'The bedroom from above. The yellow dot is where you are standing. The thick line along the top is the bed wall, and the blue line is the window.',
+      views: ' on a 96° arc, 3.7 m from the middle of the bed, at standing eye height.',
+      models: 'The bed, nightstands, dresser, lamps and curtains were modelled for this draft, and the small objects are free library models, so none are the exact products. The bedding was draped with a cloth simulation. The window and afternoon sun are assumed, and the prints taped above the dresser stand in for personal photos.'
+    }
+  };
   var canvas = document.getElementById('view'), ctx = canvas.getContext('2d');
   var slider = document.getElementById('angle'), badge = document.getElementById('badge');
   var loading = document.getElementById('loading'), sweepBtn = document.getElementById('sweep');
-  // One folder of 25 frames per version. READY marks the versions that have been rendered and uploaded.
-  var DIRS = { 'leather-sage': 'frames/', 'moss-sage': 'frames-moss-sage/', 'leather-white': 'frames-leather-white/', 'moss-white': 'frames-moss-white/' };
-  var READY = { 'leather-sage': true, 'moss-sage': false, 'leather-white': false, 'moss-white': false };
-  var SOFA = { leather: ['cognac leather sofa', '#8a4a26'], moss: ['moss fabric sofa', '#566a3c'] };
-  var WALL = { sage: ['sage wall', '#b3c2a6'], white: ['warm white wall', '#f1ece1'] };
-  var sofa = 'leather', wall = 'sage', store = {}, failed = false;
+  var room = 'living', pick = {}, store = {}, failed = false;
   var imgs = [], ready = [];   // frames of the version on show
-  var pos = 12;                 // fractional frame index, 0 = far window side, 24 = far bookcase side
+  var pos = 12;                 // fractional frame index, 0 = far window side, 24 = far side opposite the window
   var anim = 0, sweeping = false, sweepDir = 1;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function isReady(r) { return Object.keys(ROOMS[r].ready).some(function (k) { return ROOMS[r].ready[k]; }); }
+  Object.keys(ROOMS).forEach(function (r) {            // each room starts on its first finished version
+    var first = Object.keys(ROOMS[r].ready).filter(function (k) { return ROOMS[r].ready[k]; })[0] || Object.keys(ROOMS[r].ready)[0];
+    pick[r] = first.split('-');
+  });
+  function key() { return room + ':' + pick[room][0] + '-' + pick[room][1]; }
 
   function nearestReady(i) {
     for (var d = 0; d < N; d++) {
@@ -165,21 +201,24 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
   }
   function describe(deg) {
     if (deg === 0) return 'Straight on';
-    return Math.abs(deg) + '° toward the ' + (deg < 0 ? 'window' : 'bookcase') + ' side';
+    return Math.abs(deg) + '° toward the ' + (deg < 0 ? 'window' : ROOMS[room].right) + ' side';
+  }
+  function camAt(p) {      // plan position: 30 units per metre, y down
+    var R = ROOMS[room], th = (-SPAN / 2 + SPAN * p / (N - 1)) * Math.PI / 180;
+    return [(R.centre[0] + R.radius * Math.sin(th)) * 30, (R.centre[1] + R.radius * Math.cos(th)) * 30];
   }
   function updateUi() {
-    var idx = Math.round(pos), deg = Math.round(-SPAN / 2 + SPAN * idx / (N - 1));
+    var R = ROOMS[room], idx = Math.round(pos), deg = Math.round(-SPAN / 2 + SPAN * idx / (N - 1));
     var text = describe(deg);
     badge.textContent = text;
     slider.value = idx;
     slider.setAttribute('aria-valuetext', text);
-    canvas.setAttribute('aria-label', 'Rendered view of the room with the ' + SOFA[sofa][0] + ' and ' + WALL[wall][0] + ', ' + text.charAt(0).toLowerCase() + text.slice(1));
-    // plan: 30 units per metre, y down. Camera circles the point (2.30, -0.95) at 4.1 m.
-    var th = (-SPAN / 2 + SPAN * pos / (N - 1)) * Math.PI / 180;
-    var cx = (2.30 + 4.1 * Math.sin(th)) * 30, cy = (0.95 + 4.1 * Math.cos(th)) * 30;
-    var cam = document.getElementById('cam'), sight = document.getElementById('sight');
-    cam.setAttribute('cx', cx.toFixed(1)); cam.setAttribute('cy', cy.toFixed(1));
-    sight.setAttribute('x1', cx.toFixed(1)); sight.setAttribute('y1', cy.toFixed(1));
+    canvas.setAttribute('aria-label', 'Rendered view of the ' + R.name.toLowerCase() + ' with the ' + R.a.opts[pick[room][0]][1] + ' and ' +
+      R.b.opts[pick[room][1]][1] + ', ' + text.charAt(0).toLowerCase() + text.slice(1));
+    var c = camAt(pos), cam = document.getElementById('cam'), sight = document.getElementById('sight');
+    cam.setAttribute('cx', c[0].toFixed(1)); cam.setAttribute('cy', c[1].toFixed(1));
+    sight.setAttribute('x1', c[0].toFixed(1)); sight.setAttribute('y1', c[1].toFixed(1));
+    sight.setAttribute('x2', (R.centre[0] * 30).toFixed(1)); sight.setAttribute('y2', (R.centre[1] * 30).toFixed(1));
   }
   function set(p) { pos = Math.max(0, Math.min(N - 1, p)); draw(); updateUi(); }
   function glideTo(target) {
@@ -202,74 +241,87 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
     anim = requestAnimationFrame(sweepStep);
   }
 
-  // arc on the plan
-  (function () {
-    var d = '';
-    for (var i = 0; i < N; i++) {
-      var th = (-SPAN / 2 + SPAN * i / (N - 1)) * Math.PI / 180;
-      d += (i ? 'L' : 'M') + ((2.30 + 4.1 * Math.sin(th)) * 30).toFixed(1) + ' ' + ((0.95 + 4.1 * Math.cos(th)) * 30).toFixed(1);
-    }
-    document.getElementById('arc').setAttribute('d', d);
-  })();
-
   // Load a version's frames, the view on show first and then outward. The picture keeps the old
   // version until the first frame of the new one arrives.
   function showProgress() {
-    var set = store[sofa + '-' + wall];
+    var set = store[key()];
     if (failed) { loading.hidden = false; loading.textContent = 'Some views did not load. Reload the page to try again.'; return; }
     loading.hidden = set.loaded === N;
     loading.textContent = 'Loading views ' + set.loaded + ' of ' + N;
   }
-  function load(key) {
-    var set = store[key] = { imgs: [], ready: [], loaded: 0 };
+  function load(k, dir) {
+    var set = store[k] = { imgs: [], ready: [], loaded: 0 };
     var c = Math.round(pos), order = [c];
-    for (var k = 1; k < N; k++) { if (c - k >= 0) order.push(c - k); if (c + k < N) order.push(c + k); }
+    for (var d = 1; d < N; d++) { if (c - d >= 0) order.push(c - d); if (c + d < N) order.push(c + d); }
     order.forEach(function (i) {
       var im = new Image();
       im.onload = function () {
         set.ready[i] = true; set.loaded++;
-        if (key !== sofa + '-' + wall) return;
+        if (k !== key()) return;
         imgs = set.imgs; ready = set.ready;
         showProgress(); draw();
       };
       im.onerror = function () { failed = true; showProgress(); };
-      im.src = DIRS[key] + 'v' + (i < 10 ? '0' : '') + i + '.jpg';
+      im.src = dir + 'v' + (i < 10 ? '0' : '') + i + '.jpg';
       set.imgs[i] = im;
     });
   }
-  function choose(s, w) {
-    if (!READY[s + '-' + w]) return;
-    sofa = s; wall = w;
-    var key = s + '-' + w;
-    if (!store[key]) load(key);
-    else if (store[key].loaded) { imgs = store[key].imgs; ready = store[key].ready; }
-    Array.prototype.forEach.call(document.querySelectorAll('[data-sofa]'), function (b) {
-      var v = b.getAttribute('data-sofa');
-      b.setAttribute('aria-pressed', String(v === sofa)); b.disabled = !READY[v + '-' + wall];
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-wall]'), function (b) {
-      var v = b.getAttribute('data-wall');
-      b.setAttribute('aria-pressed', String(v === wall)); b.disabled = !READY[sofa + '-' + v];
-    });
-    document.getElementById('plan-sofa').setAttribute('fill', SOFA[sofa][1]);
-    document.getElementById('plan-wall').setAttribute('stroke', WALL[wall][1]);
-    showProgress(); draw(); updateUi();
+  function button(text, pressed, disabled, onclick) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = text; b.disabled = disabled;
+    b.setAttribute('aria-pressed', String(pressed));
+    b.addEventListener('click', onclick);
+    return b;
   }
-  Array.prototype.forEach.call(document.querySelectorAll('[data-sofa]'), function (b) {
-    b.addEventListener('click', function () { choose(b.getAttribute('data-sofa'), wall); });
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('[data-wall]'), function (b) {
-    b.addEventListener('click', function () { choose(sofa, b.getAttribute('data-wall')); });
-  });
-  (function () {
-    var waiting = Object.keys(READY).filter(function (k) { return !READY[k]; }).map(function (k) {
-      var p = k.split('-');
-      return SOFA[p[0]][0].replace(' sofa', '') + ' with the ' + WALL[p[1]][0];
+  function fill(id, label, buttons) {
+    var g = document.getElementById(id);
+    while (g.children.length > 1) g.removeChild(g.lastChild);
+    if (label) { g.setAttribute('aria-label', label); g.firstElementChild.textContent = label; }
+    buttons.forEach(function (b) { g.appendChild(b); });
+  }
+  function choose(r, a, b) {
+    var R = ROOMS[r];
+    if (!R.ready[a + '-' + b]) return;
+    var changedRoom = r !== room;
+    room = r; pick[r] = [a, b];
+    if (changedRoom) { stopSweep(); cancelAnimationFrame(anim); pos = 12; }
+    var k = key();
+    if (!store[k]) load(k, R.dir(a, b));
+    else if (store[k].loaded) { imgs = store[k].imgs; ready = store[k].ready; }
+    fill('g-room', null, Object.keys(ROOMS).map(function (id) {
+      var ok = isReady(id);
+      return button(ROOMS[id].name + (ok ? '' : ', rendering'), id === room, !ok, function () { choose(id, pick[id][0], pick[id][1]); });
+    }));
+    fill('g-a', R.a.label, Object.keys(R.a.opts).map(function (v) {
+      return button(R.a.opts[v][0], v === a, !R.ready[v + '-' + b], function () { choose(room, v, pick[room][1]); });
+    }));
+    fill('g-b', R.b.label, Object.keys(R.b.opts).map(function (v) {
+      return button(R.b.opts[v][0], v === b, !R.ready[a + '-' + v], function () { choose(room, pick[room][0], v); });
+    }));
+    var waiting = Object.keys(R.ready).filter(function (c) { return !R.ready[c]; }).map(function (c) {
+      var p = c.split('-');
+      return R.a.opts[p[0]][1].replace(' sofa', '') + ' with the ' + R.b.opts[p[1]][1];
     });
     var note = document.getElementById('pending');
     note.hidden = !waiting.length;
-    note.textContent = 'Still rendering: ' + waiting.join(', ') + '. Each one is switched on here when its views are finished.';
-  })();
+    note.textContent = 'Still rendering for this room: ' + waiting.join(', ') + '. Each one is switched on here when its views are finished.';
+    Object.keys(ROOMS).forEach(function (id) { document.getElementById('plan-' + id).toggleAttribute('hidden', id !== room); });
+    var plan = document.getElementById('plan-' + room);
+    plan.querySelector('.plan-main').setAttribute('fill', R.a.opts[a][2]);
+    plan.querySelector('.plan-wall').setAttribute('stroke', R.b.opts[b][2]);
+    var d = '';
+    for (var i = 0; i < N; i++) { var c = camAt(i); d += (i ? 'L' : 'M') + c[0].toFixed(1) + ' ' + c[1].toFixed(1); }
+    document.getElementById('arc').setAttribute('d', d);
+    document.getElementById('plan-cap').textContent = R.cap;
+    document.getElementById('end-right').textContent = 'From the ' + R.right + ' side';
+    document.getElementById('note-views').textContent = '';
+    var strong = document.createElement('strong');
+    strong.textContent = '25 rendered views of each version';
+    document.getElementById('note-views').appendChild(strong);
+    document.getElementById('note-views').appendChild(document.createTextNode(R.views));
+    document.getElementById('note-models').textContent = R.models;
+    showProgress(); draw(); updateUi();
+  }
 
   // drag: pulling the picture to the right walks you to the left, as if turning the room by hand
   var dragX = null, dragPos = 0;
@@ -304,7 +356,7 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
     e.preventDefault(); stopSweep();
     glideTo(Math.round(pos) + (e.key === 'ArrowRight' ? 1 : -1));
   });
-  choose(sofa, wall);
+  choose(room, pick[room][0], pick[room][1]);
 })();
 </script>
 </body>

@@ -36,7 +36,7 @@ ap.add_argument("--orbit-frames", type=int, default=25)
 ap.add_argument("--orbit-span", type=float, default=96.0, help="degrees swept, centred on the straight-on view")
 ap.add_argument("--orbit-width", type=int, default=1280)
 ap.add_argument("--orbit-samples", type=int, default=96)
-args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
+args, _ = ap.parse_known_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])   # scene_bedroom.py adds its own
 
 IN = 0.0254
 ROOM_W, ROOM_D, ROOM_H = 184 * IN, 5.2, 2.6
@@ -421,7 +421,11 @@ def framed(x, y, w, h, frame_mat, mat_in, image):
     """x, y, w, h in sketch units (tenths of an inch) from the gallery's top-left corner."""
     gx, gtop = 39.0 * IN, 81.0 * IN
     W, Hh = w / 10 * IN, h / 10 * IN
-    cx, cz = gx + x / 10 * IN + W / 2, gtop - y / 10 * IN - Hh / 2
+    frame_at(gx + x / 10 * IN + W / 2, gtop - y / 10 * IN - Hh / 2, W, Hh, frame_mat, mat_in / 10 * IN, image)
+
+
+def frame_at(cx, cz, W, Hh, frame_mat, m, image):
+    """A framed print on the back wall: centre (cx, cz), outer size W x Hh, mat border m, all in metres."""
     bar, depth, gap = 0.55 * IN, 0.026, 0.004
     yc = -gap - depth / 2
     box("frame top", (W, depth, bar), (cx, yc, cz + Hh / 2 - bar / 2), frame_mat, grain="x", bevel=0.0012, segs=2)
@@ -430,7 +434,6 @@ def framed(x, y, w, h, frame_mat, mat_in, image):
     box("frame right", (bar, depth, Hh - 2 * bar), (cx + W / 2 - bar / 2, yc, cz), frame_mat, grain="z", bevel=0.0012, segs=2)
     iw, ih = W - 2 * bar, Hh - 2 * bar
     box("frame backing", (iw, 0.004, ih), (cx, -gap - 0.006, cz), M["mat"])
-    m = mat_in / 10 * IN
     pw, ph = iw - 2 * m, ih - 2 * m
     if m:
         # mat board with a window, so the print sits a hair behind it
@@ -496,22 +499,26 @@ def sofa_material(obj):
     obj.data.materials.append(m)
 
 
-def make_pillow(size=0.5, n=30):
-    """A square pillow inflated with a short cloth simulation, so the seams pucker like a real one."""
+def make_pillow(size=0.5, n=30, ratio=1.0, pressure=4.5):
+    """A pillow inflated with a short cloth simulation, so the seams pucker like a real one.
+
+    size is the width; ratio is height / width (1 for a square throw pillow).
+    """
     verts, uvs, index = [], [], {}
+    nj = max(2, round(n * ratio))
 
     def vid(i, j, side):
-        edge = i in (0, n) or j in (0, n)
+        edge = i in (0, n) or j in (0, nj)
         key = (i, j, 0 if edge else side)
         if key not in index:
-            a, b = -1 + 2 * i / n, -1 + 2 * j / n
+            a, b = -1 + 2 * i / n, -1 + 2 * j / nj
             index[key] = len(verts)
-            verts.append((a * size / 2, 0.0 if edge else side * 0.004, b * size / 2))
-            uvs.append(((a + 1) / 2 * size, (b + 1) / 2 * size))
+            verts.append((a * size / 2, 0.0 if edge else side * 0.004, b * size * ratio / 2))
+            uvs.append(((a + 1) / 2 * size, (b + 1) / 2 * size * ratio))
         return index[key]
 
     faces = []
-    for j in range(n):
+    for j in range(nj):
         for i in range(n):
             faces.append((vid(i, j, -1), vid(i + 1, j, -1), vid(i + 1, j + 1, -1), vid(i, j + 1, -1)))
             faces.append((vid(i, j, 1), vid(i, j + 1, 1), vid(i + 1, j + 1, 1), vid(i + 1, j, 1)))
@@ -532,7 +539,7 @@ def make_pillow(size=0.5, n=30):
     s.shear_stiffness = 15
     s.bending_stiffness = 0.4
     s.use_pressure = True
-    s.uniform_pressure_force = 4.5
+    s.uniform_pressure_force = pressure
     s.effector_weights.gravity = 0.0
     cloth.point_cache.frame_start = 1
     cloth.point_cache.frame_end = 45
@@ -875,16 +882,16 @@ def lights(win):
     col.objects.link(fo)
 
 
-def camera():
+def camera(loc=(2.78, -4.95, 1.22), target=(2.30, 0.0, 1.0), lens=34, focus=4.4):
     cam = bpy.data.cameras.new("cam")
-    cam.lens = 34
+    cam.lens = lens
     cam.sensor_width = 36
     cam.dof.use_dof = True
-    cam.dof.focus_distance = 4.4
+    cam.dof.focus_distance = focus
     cam.dof.aperture_fstop = 4.0
     co = bpy.data.objects.new("cam", cam)
-    co.location = (2.78, -4.95, 1.22)
-    target = Vector((2.30, 0.0, 1.0))
+    co.location = loc
+    target = Vector(target)
     co.rotation_euler = (target - co.location).to_track_quat("-Z", "Y").to_euler()
     col.objects.link(co)
     scene.camera = co
@@ -927,6 +934,9 @@ def render_to(path, width, samples, fmt="PNG"):
     bpy.ops.render.render(write_still=True)
 
 
+ORBIT = {"target": (2.30, -0.95, 0.95), "radius": 4.1, "height": 1.25}
+
+
 def orbit():
     """Views from an arc around the middle of the room, for the drag-to-rotate page.
 
@@ -934,13 +944,16 @@ def orbit():
     (it still blocks and bounces light) whenever the camera is behind it.
     """
     cam = scene.camera
-    target, radius, height = Vector((2.30, -0.95, 0.95)), 4.1, 1.25
+    target, radius, height = Vector(ORBIT["target"]), ORBIT["radius"], ORBIT["height"]
     cam.data.dof.focus_distance = radius
     groups = {
         "right": [o for o in scene.objects if o.name in ("right wall", "base right")],
         "left": [o for o in scene.objects if o.name.startswith(("lw ", "win ")) or o.name == "base left"],
         "front": [o for o in scene.objects if o.name == "front wall"],
     }
+    for o in scene.objects:                      # things fixed to a wall disappear with it
+        if o.get("hide_with") in groups:
+            groups[o["hide_with"]].append(o)
     n = args.orbit_frames
     os.makedirs(args.orbit_dir, exist_ok=True)
     for i in range(n):
@@ -958,26 +971,35 @@ def orbit():
         print("orbit frame", i, "of", n, flush=True)
 
 
-win = shell()
-gallery()
-sofa()
-rug()
-book_objs = [o for o in ph_model("decorative_book_set_01") if o.type == "MESH"]
-rnd.shuffle(book_objs)
-coffee_table(book_objs)
-bookcase(book_objs)
-for leftover in book_objs:
-    bpy.data.objects.remove(leftover)
-lamp()
-chair()
-monstera()
-lights(win)
-camera()
-render_setup()
-if args.save_blend:
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.save_blend))
-if args.out:
-    render_to(args.out, args.width, args.samples)
-    print("wrote", args.out, flush=True)
-if args.orbit_dir:
-    orbit()
+def finish_and_render():
+    render_setup()
+    if args.save_blend:
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.save_blend))
+    if args.out:
+        render_to(args.out, args.width, args.samples)
+        print("wrote", args.out, flush=True)
+    if args.orbit_dir:
+        orbit()
+
+
+def main():
+    win = shell()
+    gallery()
+    sofa()
+    rug()
+    book_objs = [o for o in ph_model("decorative_book_set_01") if o.type == "MESH"]
+    rnd.shuffle(book_objs)
+    coffee_table(book_objs)
+    bookcase(book_objs)
+    for leftover in book_objs:
+        bpy.data.objects.remove(leftover)
+    lamp()
+    chair()
+    monstera()
+    lights(win)
+    camera()
+    finish_and_render()
+
+
+if __name__ == "__main__":
+    main()

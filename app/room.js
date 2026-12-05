@@ -1,8 +1,9 @@
-/* Room draft view. Reads window.SR ({h, dbReady}) and window.PHOTOS from the main page.
-   Verdicts and answers are stored one document per card under design/<key>. */
+/* Room drafts view: the living room and the bedroom, one shown at a time.
+   Reads window.SR ({h, dbReady}) and window.PHOTOS from the main page.
+   Verdicts and answers are stored one document per card under design/<key>; bedroom keys start with "bed-". */
 (() => {
 'use strict';
-const LS_KEY = 'stylerefresh.design.v1';
+const LS_KEY = 'stylerefresh.design.v1', ROOM_KEY = 'stylerefresh.room';
 const VERDICTS = [['yes', 'Yes'], ['maybe', 'Not sure'], ['no', 'No']];
 const SOFAS = { leather: 'Cognac leather', moss: 'Moss green fabric' };
 const WALLS = { white: 'Warm white', sage: 'Pale sage behind the sofa' };
@@ -66,6 +67,61 @@ const EVIDENCE = [
   [27, '“This again is the type of photo arrangement I love.”'],
   [22, '“Love the couch color and contrast with the greenery.”'],
   [17, '“I love the wall and sofa contrast with a flat rug.”'],
+];
+
+const BEDDINGS = { ivory: 'Ivory linen', moss: 'Moss green linen' };
+const BED_WALLS = { white: 'Warm white', sage: 'Pale sage behind the bed' };
+const BED_BRIEF = [
+  ['size', 'Rough size of the bedroom, and which wall the bed goes on', 'e.g. about 11 × 12 ft, bed opposite the door'],
+  ['bed', 'Bed size, and do you already own a frame or mattress?', 'the draft assumes a queen'],
+  ['light', 'Where is the window, and do you need the room dark to sleep?', 'e.g. east window, yes'],
+  ['closet', 'Is there a closet, or does the dresser hold everything?', ''],
+  ['keep', 'Bedroom furniture you already own and are keeping', 'e.g. dresser, nothing'],
+  ['budget', 'Budget for this room', 'a range is fine'],
+];
+const BED_PIECES = [
+  { key: 'bed-art', n: 1, title: 'Two Audubon plates and a Cajal',
+    spec: 'Three matching frames, 17 × 23 inches, in a row over the headboard. Left: Audubon’s plate 425, the “Columbian Humming Bird”, which is Anna’s hummingbird. Right: plate 395, with Audubon’s, Hermit and Black-throated Gray warblers. Center, in black: Cajal’s section through the optic tectum of a sparrow (1905).',
+    why: 'You like frames hung close and in order (plates 13 and 27), and a row of three is the calmest version of that. The warbler plate answers the poster in the next room, and the Cajal is one more bird brain. All three are public domain. The Cajal scan is small, so I would look for a print-quality copy in the next round.' },
+  { key: 'bed-bed', n: 2, title: 'Bed',
+    spec: 'Queen. A low walnut platform with a plain panel headboard about 41 inches high, on tapered legs.',
+    why: 'The wood tones you kept upvoting (plates 5, 10 and 29), in the same walnut as the coffee table. Nothing carved or turned, which is what you disliked on plate 58.' },
+  { key: 'bed-bedding', n: 3, title: 'Bedding',
+    spec: 'A linen duvet in ivory or moss green, with shams in the other color. One warbler-yellow lumbar pillow and a slate-blue knit throw across the foot. Use the switch above the picture to compare.',
+    why: 'Your pin on plate 31: “cohesive but contrasting pillows.” The colors are the ones taken from the poster for the sofa pillows, so the two rooms match, and plate 42 had “not enough color”.' },
+  { key: 'bed-nightstands', n: 4, title: 'Nightstands',
+    spec: 'A pair in walnut, about 20 inches wide, with one drawer over an open shelf, on tapered legs.',
+    why: 'They repeat the coffee table from plates 28 and 32. The open shelf holds the books you are reading, so the top stays clear.' },
+  { key: 'bed-lamps', n: 5, title: 'Bedside lamps',
+    spec: 'A pair with slate-blue glazed ceramic bases, brass necks and linen drum shades. Warm bulbs.',
+    why: 'You voted down all three bedrooms in the deck as too dark (plates 34, 39 and 47) and liked the light on plate 30. Two lamps with pale shades keep the room bright after sunset.' },
+  { key: 'bed-curtains', n: 6, title: 'Curtains',
+    spec: 'Full-length ivory linen on a thin black rod, hung high and wider than the window so the glass stays clear by day. Add a blackout liner or a roller shade behind them if you sleep past sunrise.',
+    why: 'Daylight is what you liked on plate 30. Pale linen softens the sun without darkening the room.' },
+  { key: 'bed-rug', n: 7, title: 'Rug',
+    spec: 'Flat-woven wool or jute in oatmeal, about 8 × 10 feet, under the lower two-thirds of the bed so you step onto it on both sides.',
+    why: '“Hate shag rugs!” It is plain because plate 1 had “too many lines”.' },
+  { key: 'bed-dresser', n: 8, title: 'Dresser',
+    spec: 'Walnut, six drawers, about 55 inches wide, brass bar pulls, tapered legs. It stands on the wall to the right of the bed.',
+    why: 'More of the wood you like, and its top is the one surface for display. Plate 33 has a dresser dressed like this, with “slightly disjointed pieces that somehow still work”.' },
+  { key: 'bed-notes', n: 9, title: 'The taped strip of field notes', hidden: true,
+    spec: 'Ten 4 × 6 prints stuck to the wall above the dresser with paper tape, in two loose rows: recent sightings, postcards, a figure you like. It is on the side wall, so it shows in the picture and not in the flat sketch.',
+    why: 'Your pin on plate 31: “The taped on photos with carpentry tape I sort of love.” This is the piece I left out of the living room. It is the one informal thing in the bedroom, and it is meant to change.' },
+  { key: 'bed-plant', n: 10, title: 'One plant',
+    spec: 'A leafy plant in a terracotta pot on the dresser, at the end nearest the window.',
+    why: '“Wayyy too many plants” on plate 12, so the bedroom gets one.' },
+  { key: 'bed-objects', n: 11, title: 'Small things',
+    spec: 'A wind-up alarm clock, short stacks of books, and a lidded basket in the corner for the spare blanket. No desk.',
+    why: 'Plate 45: “I’m not at home to be at work.” The microscope and binoculars stay in the living room, so this room has nothing to look after.' },
+  { key: 'bed-walls', n: 12, title: 'Walls',
+    spec: 'Warm white, or one pale sage wall behind the bed. Use the switch above the picture to compare.',
+    why: 'The same two options as the living room, so one can of paint covers both. Plate 4 was too dark for you, and so was every bedroom in the deck.' },
+];
+const BED_EVIDENCE = [
+  [24, '“Love the clean and cohesive feel.”'],
+  [13, '“Love the paintings organized this way.”'],
+  [31, '“Excellent cohesive but contrasting pillows.”'],
+  [30, '“…I like the lighting.”'],
 ];
 
 /* ---------- the sketch: front view of the sofa wall, 10 units to the inch ---------- */
@@ -178,6 +234,89 @@ const sketch = () => `<svg id="sketch" viewBox="0 0 1840 1130" role="img" aria-l
   ${rug()}${gallery()}${plant()}${bookcase()}${sofa()}${lamp()}${table()}${chair()}${spots()}
 </svg>`;
 
+/* ---------- the bedroom sketch: the bed wall seen from the foot of the bed, same scale ---------- */
+function bedSketch() {
+  const SLATE = '#5d7482', LINEN = '#f1ecdf', BRASS = '#b48a45';
+  const nightstand = x => `<rect x="${x - 102}" y="740" width="204" height="11" fill="${WOOD_DK}"/><rect x="${x - 98}" y="751" width="196" height="130" fill="${WOOD}"/>` +
+    `<rect x="${x - 88}" y="758" width="176" height="54" fill="#96654a"/><circle cx="${x}" cy="785" r="6" fill="${BRASS}"/>` +
+    `<rect x="${x - 88}" y="822" width="176" height="50" fill="#4a2f1f"/>` +
+    `<rect x="${x - 60}" y="858" width="96" height="14" fill="#c9b68f"/><rect x="${x - 52}" y="845" width="84" height="13" fill="${SLATE}"/>` +
+    `<path d="M${x - 88} 881 h16 l-4 79 h-9 Z M${x + 72} 881 h16 l-3 79 h-9 Z" fill="${WOOD_DK}"/>`;
+  const lamp = x => `<ellipse cx="${x}" cy="736" rx="20" ry="4" fill="${BRASS}"/><ellipse cx="${x}" cy="696" rx="33" ry="41" fill="${SLATE}"/>` +
+    `<rect x="${x - 4}" y="608" width="8" height="50" fill="${BRASS}"/><path d="M${x - 62} 640 L${x - 50} 558 H${x + 50} L${x + 62} 640 Z" fill="#f4e9cf"/>`;
+  const pillow = (x, y, w, h, fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="26" fill="${fill}"/>`;
+  const art = frame(495, 238, 170, 230, WOOD_DK, 16, pic('art/audubon-425.jpg')) + frame(695, 238, 170, 230, INK, 20, pic('art/cajal-sparrow-tectum.jpg')) +
+    frame(895, 238, 170, 230, WOOD_DK, 16, pic('art/audubon-395.jpg'));
+  const curtain = `<rect x="0" y="4" width="96" height="7" fill="${INK}"/><path d="M10 11 H78 V946 H10 Z" fill="#ebe5d6"/>` +
+    [24, 40, 56, 70].map(x => `<path d="M${x} 11 V946" stroke="#d3cab6" stroke-width="3"/>`).join('');
+  const bed = `<rect x="440" y="547" width="680" height="310" rx="6" fill="${WOOD}"/>` +
+    pillow(498, 588, 276, 168, LINEN) + pillow(786, 588, 276, 168, LINEN) + pillow(516, 636, 250, 132, 'var(--sham)') + pillow(796, 636, 250, 132, 'var(--sham)') +
+    `<rect x="656" y="688" width="250" height="84" rx="30" fill="#dcae3c"/>` +
+    `<rect x="466" y="742" width="628" height="118" rx="20" fill="var(--duvet)"/><path d="M500 800 q140 26 280 0 t280 4" stroke="var(--duvet-dk)" stroke-width="4" fill="none"/>` +
+    `<path d="M458 748 q0 -10 14 -10 H1088 q14 0 14 10 V838 h-22 V784 H480 V838 h-22 Z" fill="#4f6676"/>` +
+    `<rect x="474" y="852" width="612" height="42" fill="${WOOD}"/><path d="M492 894 h22 l-5 66 h-12 Z M1046 894 h22 l-5 66 h-12 Z" fill="${WOOD_DK}"/>`;
+  const clock = `<circle cx="408" cy="716" r="22" fill="#dfe5e2" stroke="#7e908c" stroke-width="5"/><path d="M408 716 v-12 M408 716 l9 5" stroke="#2a2d2b" stroke-width="3"/>`;
+  const stack = `<rect x="1118" y="726" width="96" height="14" fill="#c9b68f"/><rect x="1126" y="713" width="84" height="13" fill="#b45f3c"/>`;
+  const basket = `<path d="M118 892 H206 L198 960 H126 Z" fill="#b98d54"/><path d="M114 884 H210 V896 H114 Z" fill="#a37a45"/>`;
+  const dresser = `<rect x="1376" y="645" width="184" height="12" fill="${WOOD_DK}"/><rect x="1380" y="657" width="180" height="240" fill="${WOOD}"/>` +
+    `<path d="M1392 897 h18 l-4 63 h-10 Z M1528 897 h18 l-3 63 h-10 Z" fill="${WOOD_DK}"/>` +
+    `<path d="M1420 645 h96 l-12 -76 h-72 Z" fill="#c0683f"/>` +
+    `<path d="M1468 569 q-56 -40 -86 -10 M1468 569 q-8 -70 -44 -92 M1468 569 q30 -72 66 -62 M1468 569 q56 -22 78 14 M1468 569 q-30 -50 -4 -110" stroke="#4f8a4a" stroke-width="12" fill="none" stroke-linecap="round"/>`;
+  const rug = `<path d="M250 986 H1310 L1420 1112 H140 Z" fill="#d6c6a8"/>`;
+  const P = { 1: [780, 212], 2: [1118, 548], 3: [780, 822], 4: [1202, 850], 5: [318, 540], 6: [44, 300], 7: [240, 1066], 8: [1470, 780], 10: [1470, 440], 11: [162, 866], 12: [150, 84] };
+  const spots = Object.entries(P).map(([n, [x, y]]) => `<g class="spot" data-n="${n}" tabindex="0" role="button" aria-label="Piece ${n}"><circle cx="${x}" cy="${y}" r="25"/><text x="${x}" y="${y + 8}" text-anchor="middle">${n}</text></g>`).join('');
+  return `<svg id="sketch" viewBox="0 0 1560 1130" role="img" aria-label="Front view of the bed wall: three framed prints in a row above a walnut bed with pale bedding, a nightstand and lamp on each side, a curtain on the left and a dresser with a plant on the right">
+  <rect width="1560" height="960" fill="var(--wall)"/>
+  <rect y="924" width="1560" height="36" fill="#f4efe4"/><rect y="922" width="1560" height="3" fill="rgba(0,0,0,.08)"/>
+  <rect y="960" width="1560" height="170" fill="#c8a47a"/><path d="M0 1010 H1560 M0 1066 H1560" stroke="rgba(90,60,30,.18)" stroke-width="2"/>
+  ${rug}${art}${curtain}${nightstand(358)}${nightstand(1202)}${lamp(318)}${lamp(1242)}${clock}${stack}${bed}${basket}${dresser}${spots}
+</svg>`;
+}
+
+/* ---------- the two rooms ---------- */
+const WALK = 'https://claude.ai/artifact/FWLSbBs6fcMZpkB6W5CfWZ';
+const ROOMS = {
+  living: {
+    name: 'Living room', pre: '', pieces: PIECES, brief: BRIEF, evidence: EVIDENCE, sketch,
+    toggles: [['sofa', SOFAS, 'Sofa'], ['wall', WALLS, 'Walls']], defaults: { sofa: 'leather', wall: 'white' },
+    eyebrow: 'Draft 1, from your first 57 votes', title: 'Daylight naturalist',
+    lead: 'Your votes describe a bright mid-century room: warm wood, a cognac or moss sofa, a tidy wall of frames, a flat rug, a couple of plants. They also reject the usual home for bird prints and neuron drawings, the dark ornate study. So this draft keeps the naturalist’s subjects and drops the gloom. The room stays light, and your warbler poster is the one dark thing in it.',
+    on: 'Mid-century shapes (6 of 7 upvoted). Leather against greenery. Frames hung close and orderly. Wood tones. Rooms that feel lived in.',
+    off: 'Dark walls and moody light. Cabins, castles and anything Japanese-inspired. Shag, macramé, antlers, pipe shelving. Crowds of plants. Bare minimal rooms.',
+    sec: 'The sofa wall', walk: true,
+    renderCap: 'A 3D model of this layout, built from real furniture models and photographed materials and lit by an assumed window on the left with afternoon sun. It follows the two switches above. The pieces are free library models close to each spec, not the exact products you would buy, and the landscapes in the oak frames stand in for your own photos. ',
+    sketchCap: 'A flat front view, drawn to scale at an assumed 15-foot wall. Numbers match the cards below; click one to jump to it. A floor plan comes once I know the room’s size.',
+    swatches: [['#f2ede2', 'Warm white'], ['#8a5a3c', 'Walnut'], ['#b5683a', 'Cognac'], ['#6f8250', 'Moss'], ['#172019', 'Poster black-green'], ['#dcae3c', 'Warbler yellow'], ['#5d7482', 'Slate blue'], ['#c35f3a', 'Rust']],
+    summaryHead: 'StyleRefresh living room draft 1, my answers', about: 'About the room:',
+    shot: c => ({ src: 'render/' + c.sofa + '-' + c.wall + '.jpg',
+      alt: 'Rendered view of the sofa wall: ' + (c.sofa === 'leather' ? 'cognac leather' : 'moss green') + ' sofa against a ' + (c.wall === 'sage' ? 'pale sage' : 'warm white') + ' wall' }),
+    vars: c => { const leather = c.sofa === 'leather'; return {
+      '--wall': c.wall === 'sage' ? '#b9c7ae' : '#f2ede2',
+      '--sofa': leather ? '#b5683a' : '#6f8250', '--sofa-dk': leather ? '#9a5630' : '#5c6e42', '--sofa-lt': leather ? '#c0744a' : '#7b8f5a',
+      '--p1': leather ? '#8fa37f' : '#c8683f', '--p2': leather ? '#5d7482' : '#ecdfc6', '--p3': '#dcae3c', '--p4': leather ? '#c35f3a' : '#5d7482', '--chair': '#d7a23f' }; },
+  },
+  bedroom: {
+    name: 'Bedroom', pre: 'bed-', pieces: BED_PIECES, brief: BED_BRIEF, evidence: BED_EVIDENCE, sketch: bedSketch,
+    toggles: [['bedding', BEDDINGS, 'Bedding'], ['wall', BED_WALLS, 'Walls']], defaults: { bedding: 'ivory', wall: 'white' },
+    eyebrow: 'Draft 1, from the same votes', title: 'Daylight naturalist, bedroom',
+    lead: 'You voted down every bedroom in the deck, and each time the reason was that it was too dark. So this one is as bright as the living room and uses the same walnut, sage and poster colors, with less going on. The bed is the focal point. Over it hang two Audubon plates and one more of Cajal’s bird-brain drawings, which keeps both of your subjects in the room without a second gallery wall.',
+    on: 'Wood tones and tapered legs. Frames in an orderly row. Pillows that contrast but belong together. Daylight, and warm lamps after dark.',
+    off: 'Dark bedding and dark walls. A desk in the bedroom. Carved or ornate furniture. More than one plant. Anything with a pile.',
+    sec: 'The bed wall', walk: false,
+    renderCap: 'A 3D model of this layout, lit by an assumed window on the left with afternoon sun. It follows the two switches above. The bed, nightstands, dresser, lamps and curtains were modelled for this draft to the specs below, and the small objects are free library models, so none of them are the exact products you would buy. The prints taped above the dresser stand in for your own photos. ',
+    sketchCap: 'A flat view of the bed wall from the foot of the bed, drawn to scale at an assumed 13-foot wall. The dresser stands on the right-hand wall and is drawn end-on. Numbers match the cards below; click one to jump to it.',
+    swatches: [['#f2ede2', 'Warm white'], ['#8a5a3c', 'Walnut'], ['#e4dccb', 'Ivory linen'], ['#6f8250', 'Moss'], ['#5d7482', 'Slate blue'], ['#dcae3c', 'Warbler yellow'], ['#c0683f', 'Terracotta']],
+    summaryHead: 'StyleRefresh bedroom draft 1, my answers', about: 'About the bedroom:',
+    shot: c => ({ src: 'render/bed-' + c.bedding + '-' + c.wall + '.jpg',
+      alt: 'Rendered view of the bedroom: a walnut bed with ' + (c.bedding === 'moss' ? 'moss green' : 'ivory') + ' bedding against a ' + (c.wall === 'sage' ? 'pale sage' : 'warm white') + ' wall' }),
+    vars: c => { const moss = c.bedding === 'moss'; return {
+      '--wall': c.wall === 'sage' ? '#b9c7ae' : '#f2ede2',
+      '--duvet': moss ? '#6f8250' : '#ebe4d4', '--duvet-dk': moss ? '#5c6e42' : '#d3c9b4', '--sham': moss ? '#ebe4d4' : '#6f8250' }; },
+  },
+};
+let room = 'living';
+try { if (ROOMS[localStorage.getItem(ROOM_KEY)]) room = localStorage.getItem(ROOM_KEY); } catch (e) { /* storage may be unavailable */ }
+
 /* ---------- data ---------- */
 const { h, dbReady } = window.SR;
 const PHOTOS = window.PHOTOS || [];
@@ -185,12 +324,12 @@ let data = {}, db = null, failed = false, root = null;
 const text = (v, n) => String(v == null ? '' : v).slice(0, n);
 function clean(key, r) {
   if (!r || typeof r !== 'object') return null;
-  const t = Number(r.t) || 0;
-  if (key === 'choices') return { sofa: SOFAS[r.sofa] ? r.sofa : 'leather', wall: WALLS[r.wall] ? r.wall : 'white', t };
-  if (key === 'brief') { const o = { t }; for (const [k] of BRIEF) o[k] = text(r[k], 300); return o; }
+  const t = Number(r.t) || 0, R = key.startsWith('bed-') ? ROOMS.bedroom : ROOMS.living, base = key.slice(R.pre.length);
+  if (base === 'choices') { const o = { t }; for (const [f, opts] of R.toggles) o[f] = opts[r[f]] ? r[f] : R.defaults[f]; return o; }
+  if (base === 'brief') { const o = { t }; for (const [k] of R.brief) o[k] = text(r[k], 300); return o; }
   return { verdict: VERDICTS.some(v => v[0] === r.verdict) ? r.verdict : '', comment: text(r.comment, 2000), t };
 }
-const KEYS = ['overall', 'choices', 'brief', ...PIECES.map(p => p.key)];
+const KEYS = Object.values(ROOMS).flatMap(R => [R.pre + 'overall', R.pre + 'choices', R.pre + 'brief', ...R.pieces.map(p => p.key)]);
 function get(key) {
   if (!data[key]) data[key] = clean(key, {});
   return data[key];
@@ -241,72 +380,71 @@ function verdictRow(key, label) {
 const commentBox = (key, label, placeholder) => h('textarea', { id: 'c-' + key, 'aria-label': label, placeholder,
   oninput: e => { get(key).comment = e.target.value; saveSoon(key); }, onblur: () => { if (timers.get(key)) save(key); } }, get(key).comment);
 function applyChoices() {
-  const c = get('choices'), s = document.getElementById('sketch'); if (!s) return;
-  const leather = c.sofa === 'leather';
+  const R = ROOMS[room], c = get(R.pre + 'choices'), s = document.getElementById('sketch'); if (!s) return;
   const shot = document.getElementById('render-img');
-  if (shot) { shot.src = 'render/' + (leather ? 'leather' : 'moss') + '-' + (c.wall === 'sage' ? 'sage' : 'white') + '.jpg';
-    shot.alt = 'Rendered view of the sofa wall: ' + (leather ? 'cognac leather' : 'moss green') + ' sofa against a ' + (c.wall === 'sage' ? 'pale sage' : 'warm white') + ' wall'; }
-  const set = (k, v) => s.style.setProperty(k, v);
-  set('--wall', c.wall === 'sage' ? '#b9c7ae' : '#f2ede2');
-  set('--sofa', leather ? '#b5683a' : '#6f8250'); set('--sofa-dk', leather ? '#9a5630' : '#5c6e42'); set('--sofa-lt', leather ? '#c0744a' : '#7b8f5a');
-  set('--p1', leather ? '#8fa37f' : '#c8683f'); set('--p2', leather ? '#5d7482' : '#ecdfc6');
-  set('--p3', '#dcae3c'); set('--p4', leather ? '#c35f3a' : '#5d7482');
-  set('--chair', '#d7a23f');
+  if (shot) { const v = R.shot(c); shot.src = v.src; shot.alt = v.alt; }
+  for (const [k, v] of Object.entries(R.vars(c))) s.style.setProperty(k, v);
 }
 function toggle(field, options, label) {
-  const c = get('choices');
+  const key = ROOMS[room].pre + 'choices', c = get(key);
   const g = h('div', { class: 'seg2', role: 'group', 'aria-label': label });
   for (const [v, name] of Object.entries(options)) g.append(h('button', { 'data-v': v, 'aria-pressed': c[field] === v,
-    onclick: () => { c[field] = v; save('choices'); applyChoices(); g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); } }, name));
+    onclick: () => { c[field] = v; save(key); applyChoices(); g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); } }, name));
   return h('div', { class: 'togglerow' }, h('span', { class: 'tl' }, label), g);
 }
 function summary() {
-  const L = ['StyleRefresh room draft 1, my answers', ''];
-  const c = get('choices'); L.push('Sofa: ' + SOFAS[c.sofa] + '. Walls: ' + WALLS[c.wall] + '.');
+  const R = ROOMS[room], L = [R.summaryHead, ''];
+  const c = get(R.pre + 'choices'); L.push(R.toggles.map(([f, opts, label]) => label + ': ' + opts[c[f]]).join('. ') + '.');
   const line = (name, r) => '- ' + name + ': ' + (r.verdict || 'no verdict') + (r.comment.trim() ? ' / ' + r.comment.trim() : '');
-  L.push(line('Overall direction', get('overall')));
-  for (const p of PIECES) L.push(line(p.n + ' ' + p.title, get(p.key)));
-  L.push('', 'About the room:');
-  for (const [k, q] of BRIEF) if (get('brief')[k].trim()) L.push('- ' + q + ' ' + get('brief')[k].trim());
+  L.push(line('Overall direction', get(R.pre + 'overall')));
+  for (const p of R.pieces) L.push(line(p.n + ' ' + p.title, get(p.key)));
+  L.push('', R.about);
+  const brief = get(R.pre + 'brief');
+  for (const [k, q] of R.brief) if (brief[k].trim()) L.push('- ' + q + ' ' + brief[k].trim());
   return L.join('\n');
 }
 function build() {
-  const sw = (c, name) => h('li', null, h('i', { style: 'background:' + c }), name);
+  const R = ROOMS[room], bk = R.pre + 'brief', ok = R.pre + 'overall';
+  const sw = ([c, name]) => h('li', null, h('i', { style: 'background:' + c }), name);
   const box = h('textarea', { class: 'copybox', readonly: true, hidden: true, 'aria-label': 'Your answers as text' });
   const copy = h('button', { class: 'ghost', onclick: async () => { const t = summary();
     try { await navigator.clipboard.writeText(t); copy.textContent = 'Copied'; } catch (e) { box.hidden = false; box.value = t; box.select(); copy.textContent = 'Select the text below and copy it'; } } }, 'Copy my answers as text');
-  const holder = h('div', { class: 'sketch' }); holder.innerHTML = sketch();   // static markup written above, no outside data
-  const cards = PIECES.map(p => h('article', { class: 'piece', id: 'piece-' + p.n },
+  const holder = h('div', { class: 'sketch' }); holder.innerHTML = R.sketch();   // static markup written above, no outside data
+  const cards = R.pieces.map(p => h('article', { class: 'piece', id: 'piece-' + p.n },
     h('h3', null, h('span', { class: 'pn' }, String(p.n)), p.title),
     h('p', { class: 'spec' }, p.spec), h('p', { class: 'why' }, p.why),
     verdictRow(p.key, 'Verdict on ' + p.title), commentBox(p.key, 'Comment on ' + p.title, 'What would you change?')));
+  const pick = h('div', { class: 'seg2 roomswitch', role: 'group', 'aria-label': 'Room' }, Object.entries(ROOMS).map(([id, r]) =>
+    h('button', { 'aria-pressed': id === room, onclick: () => { if (id === room) return; room = id;
+      try { localStorage.setItem(ROOM_KEY, id); } catch (e) { /* storage may be unavailable */ } build(); } }, r.name)));
   root.replaceChildren(h('div', { class: 'wrap room' },
-    h('p', { class: 'eyebrow' }, 'Draft 1, from your first 57 votes'),
-    h('h2', { class: 'title' }, 'Daylight naturalist'),
-    h('p', { class: 'lead' }, 'Your votes describe a bright mid-century room: warm wood, a cognac or moss sofa, a tidy wall of frames, a flat rug, a couple of plants. They also reject the usual home for bird prints and neuron drawings, the dark ornate study. So this draft keeps the naturalist’s subjects and drops the gloom. The room stays light, and your warbler poster is the one dark thing in it.'),
+    pick,
+    h('p', { class: 'eyebrow' }, R.eyebrow),
+    h('h2', { class: 'title' }, R.title),
+    h('p', { class: 'lead' }, R.lead),
     h('p', { class: 'savenote', id: 'room-status' }),
-    h('div', { class: 'evidence' }, EVIDENCE.map(([plate, quote]) => { const p = PHOTOS[plate - 1];
+    h('div', { class: 'evidence' }, R.evidence.map(([plate, quote]) => { const p = PHOTOS[plate - 1];
       return h('figure', null, p ? h('img', { src: p.file, alt: 'Plate ' + plate, loading: 'lazy' }) : null, h('figcaption', null, quote, h('span', null, 'Plate ' + plate))); })),
     h('section', { class: 'steer' },
-      h('div', null, h('h4', null, 'Building on'), h('p', null, 'Mid-century shapes (6 of 7 upvoted). Leather against greenery. Frames hung close and orderly. Wood tones. Rooms that feel lived in.')),
-      h('div', null, h('h4', null, 'Staying away from'), h('p', null, 'Dark walls and moody light. Cabins, castles and anything Japanese-inspired. Shag, macramé, antlers, pipe shelving. Crowds of plants. Bare minimal rooms.'))),
-    h('h3', { class: 'sec' }, 'The sofa wall'),
-    h('div', { class: 'controls' }, toggle('sofa', SOFAS, 'Sofa'), toggle('wall', WALLS, 'Walls')),
-    h('figure', { class: 'render' }, h('img', { id: 'render-img', width: 1920, height: 1200 }),
-      h('figcaption', { class: 'cap' }, 'A 3D model of this layout, built from real furniture models and photographed materials and lit by an assumed window on the left with afternoon sun. It follows the two switches above. The pieces are free library models close to each spec, not the exact products you would buy, and the landscapes in the oak frames stand in for your own photos. ',
-        h('a', { href: 'https://claude.ai/artifact/FWLSbBs6fcMZpkB6W5CfWZ', target: '_blank', rel: 'noopener' }, 'Walk around this room'), ' to see it from other angles.')),
+      h('div', null, h('h4', null, 'Building on'), h('p', null, R.on)),
+      h('div', null, h('h4', null, 'Staying away from'), h('p', null, R.off))),
+    h('h3', { class: 'sec' }, R.sec),
+    h('div', { class: 'controls' }, R.toggles.map(([f, opts, label]) => toggle(f, opts, label))),
+    h('figure', { class: 'render' }, h('img', { id: 'render-img', width: 1600, height: 1000 }),
+      h('figcaption', { class: 'cap' }, R.renderCap,
+        R.walk ? h('a', { href: WALK, target: '_blank', rel: 'noopener' }, 'Walk around this room') : null, R.walk ? ' to see it from other angles.' : null)),
     holder,
-    h('p', { class: 'cap' }, 'A flat front view, drawn to scale at an assumed 15-foot wall. Numbers match the cards below; click one to jump to it. A floor plan comes once I know the room’s size.'),
-    h('ul', { class: 'swatches' }, sw('#f2ede2', 'Warm white'), sw('#8a5a3c', 'Walnut'), sw('#b5683a', 'Cognac'), sw('#6f8250', 'Moss'), sw('#172019', 'Poster black-green'), sw('#dcae3c', 'Warbler yellow'), sw('#5d7482', 'Slate blue'), sw('#c35f3a', 'Rust')),
+    h('p', { class: 'cap' }, R.sketchCap),
+    h('ul', { class: 'swatches' }, R.swatches.map(sw)),
     h('article', { class: 'piece overall' }, h('h3', null, 'The overall direction'),
       h('p', { class: 'spec' }, 'Before the details: is this the right kind of room?'),
-      verdictRow('overall', 'Verdict on the overall direction'), commentBox('overall', 'Comment on the overall direction', 'Too safe? Too much? Missing something?')),
+      verdictRow(ok, 'Verdict on the overall direction'), commentBox(ok, 'Comment on the overall direction', 'Too safe? Too much? Missing something?')),
     h('h3', { class: 'sec' }, 'The pieces'),
     h('div', { class: 'pieces' }, cards),
     h('h3', { class: 'sec' }, 'What I still need to know'),
     h('p', { class: 'lead small' }, 'These decide sizes and the shopping list. Answer what you can.'),
-    h('div', { class: 'brief' }, BRIEF.map(([k, q, ph]) => h('div', null, h('label', { for: 'b-' + k }, q),
-      h('input', { id: 'b-' + k, type: 'text', value: get('brief')[k], placeholder: ph, oninput: e => { get('brief')[k] = e.target.value; saveSoon('brief'); }, onblur: () => { if (timers.get('brief')) save('brief'); } })))),
+    h('div', { class: 'brief' }, R.brief.map(([k, q, ph]) => h('div', null, h('label', { for: 'b-' + k }, q),
+      h('input', { id: 'b-' + k, type: 'text', value: get(bk)[k], placeholder: ph, oninput: e => { get(bk)[k] = e.target.value; saveSoon(bk); }, onblur: () => { if (timers.get(bk)) save(bk); } })))),
     h('div', { class: 'callout' }, h('p', null, 'When you have gone through the cards, tell Claude in the chat. The next round turns the pieces you approve into real products with prices, sized to your room.'), h('p', null, copy), box)));
   root.querySelectorAll('.spot').forEach(s => { const go = () => { const card = document.getElementById('piece-' + s.dataset.n); if (!card) return;
       card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.classList.add('flash'); setTimeout(() => card.classList.remove('flash'), 1400); };
