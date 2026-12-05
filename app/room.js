@@ -275,6 +275,8 @@ function bedSketch() {
 
 /* ---------- the two rooms ---------- */
 const WALK = 'https://claude.ai/artifact/FWLSbBs6fcMZpkB6W5CfWZ';
+// Bedroom stills that are published. A combination not listed here shows the first one, with a note.
+const BED_SHOTS = ['ivory-sage'];
 const ROOMS = {
   living: {
     name: 'Living room', pre: '', pieces: PIECES, brief: BRIEF, evidence: EVIDENCE, sketch,
@@ -298,8 +300,9 @@ const ROOMS = {
   bedroom: {
     name: 'Bedroom', pre: 'bed-', pieces: BED_PIECES, brief: BED_BRIEF, evidence: BED_EVIDENCE, sketch: bedSketch,
     toggles: [['bedding', BEDDINGS, 'Bedding'], ['wall', BED_WALLS, 'Walls']], defaults: { bedding: 'ivory', wall: 'white' },
-    eyebrow: 'Draft 1, from the same votes', title: 'Daylight naturalist, bedroom',
-    lead: 'You voted down every bedroom in the deck, and each time the reason was that it was too dark. So this one is as bright as the living room and uses the same walnut, sage and poster colors, with less going on. The bed is the focal point. Over it hang two Audubon plates and one more of Cajal’s bird-brain drawings, which keeps both of your subjects in the room without a second gallery wall.',
+    eyebrow: 'Starting point, from the living-room votes', title: 'Daylight naturalist, bedroom',
+    lead: 'You voted down every bedroom in the deck, and each time the reason was that it was too dark. So this one is as bright as the living room and uses the same walnut, sage and poster colors, with less going on. The bed is the focal point. Over it hang two Audubon plates and one more of Cajal’s bird-brain drawings, which keeps both of your subjects in the room without a second gallery wall. This is only a starting point: there is now a deck of bedrooms to rate, and the next draft will be built from those votes.',
+    rate: 'Rate bedrooms',
     on: 'Wood tones and tapered legs. Frames in an orderly row. Pillows that contrast but belong together. Daylight, and warm lamps after dark.',
     off: 'Dark bedding and dark walls. A desk in the bedroom. Carved or ornate furniture. More than one plant. Anything with a pile.',
     sec: 'The bed wall', walk: false,
@@ -307,8 +310,10 @@ const ROOMS = {
     sketchCap: 'A flat view of the bed wall from the foot of the bed, drawn to scale at an assumed 13-foot wall. The dresser stands on the right-hand wall and is drawn end-on. Numbers match the cards below; click one to jump to it.',
     swatches: [['#f2ede2', 'Warm white'], ['#8a5a3c', 'Walnut'], ['#e4dccb', 'Ivory linen'], ['#6f8250', 'Moss'], ['#5d7482', 'Slate blue'], ['#dcae3c', 'Warbler yellow'], ['#c0683f', 'Terracotta']],
     summaryHead: 'StyleRefresh bedroom draft 1, my answers', about: 'About the bedroom:',
-    shot: c => ({ src: 'render/bed-' + c.bedding + '-' + c.wall + '.jpg',
-      alt: 'Rendered view of the bedroom: a walnut bed with ' + (c.bedding === 'moss' ? 'moss green' : 'ivory') + ' bedding against a ' + (c.wall === 'sage' ? 'pale sage' : 'warm white') + ' wall' }),
+    shot: c => { const want = c.bedding + '-' + c.wall, k = BED_SHOTS.includes(want) ? want : BED_SHOTS[0], [bedding, wall] = k.split('-');
+      return { src: 'render/bed-' + k + '.jpg',
+        alt: 'Rendered view of the bedroom: a walnut bed with ' + (bedding === 'moss' ? 'moss green' : 'ivory') + ' bedding against a ' + (wall === 'sage' ? 'pale sage' : 'warm white') + ' wall',
+        pending: k === want ? '' : 'The picture for this combination is still rendering, so this one shows ' + (bedding === 'moss' ? 'moss green' : 'ivory') + ' bedding with ' + (wall === 'sage' ? 'pale sage' : 'warm white') + ' walls. The sketch below follows the switches.' }; },
     vars: c => { const moss = c.bedding === 'moss'; return {
       '--wall': c.wall === 'sage' ? '#b9c7ae' : '#f2ede2',
       '--duvet': moss ? '#6f8250' : '#ebe4d4', '--duvet-dk': moss ? '#5c6e42' : '#d3c9b4', '--sham': moss ? '#ebe4d4' : '#6f8250' }; },
@@ -382,7 +387,8 @@ const commentBox = (key, label, placeholder) => h('textarea', { id: 'c-' + key, 
 function applyChoices() {
   const R = ROOMS[room], c = get(R.pre + 'choices'), s = document.getElementById('sketch'); if (!s) return;
   const shot = document.getElementById('render-img');
-  if (shot) { const v = R.shot(c); shot.src = v.src; shot.alt = v.alt; }
+  if (shot) { const v = R.shot(c); shot.src = v.src; shot.alt = v.alt;
+    const note = document.getElementById('render-pending'); if (note) { note.textContent = v.pending || ''; note.hidden = !v.pending; } }
   for (const [k, v] of Object.entries(R.vars(c))) s.style.setProperty(k, v);
 }
 function toggle(field, options, label) {
@@ -422,6 +428,7 @@ function build() {
     h('p', { class: 'eyebrow' }, R.eyebrow),
     h('h2', { class: 'title' }, R.title),
     h('p', { class: 'lead' }, R.lead),
+    R.rate ? h('p', null, h('button', { class: 'ghost', onclick: () => { try { localStorage.setItem('stylerefresh.deck', 'bedroom'); } catch (e) { /* ignore */ } if (window.SR.setDeck) window.SR.setDeck('bedroom'); location.hash = 'rate'; } }, R.rate)) : null,
     h('p', { class: 'savenote', id: 'room-status' }),
     h('div', { class: 'evidence' }, R.evidence.map(([plate, quote]) => { const p = PHOTOS[plate - 1];
       return h('figure', null, p ? h('img', { src: p.file, alt: 'Plate ' + plate, loading: 'lazy' }) : null, h('figcaption', null, quote, h('span', null, 'Plate ' + plate))); })),
@@ -431,6 +438,7 @@ function build() {
     h('h3', { class: 'sec' }, R.sec),
     h('div', { class: 'controls' }, R.toggles.map(([f, opts, label]) => toggle(f, opts, label))),
     h('figure', { class: 'render' }, h('img', { id: 'render-img', width: 1600, height: 1000 }),
+      h('p', { class: 'savenote', id: 'render-pending', hidden: true }),
       h('figcaption', { class: 'cap' }, R.renderCap,
         R.walk ? h('a', { href: WALK, target: '_blank', rel: 'noopener' }, 'Walk around this room') : null, R.walk ? ' to see it from other angles.' : null)),
     holder,

@@ -7,8 +7,12 @@ Working out a style for a new home, in two phases.
 `app/` is a single-page rating tool, published as a private Claude artifact
 ("StyleRefresh Room Plates", slug `37b94919-0560-4563-bf79-c8d3ce2199e0`).
 
-- 148 room photos across 18 styles (mid-century, dark academia, home library,
-  cabin, Japandi, plant-filled, and so on), shown one at a time.
+- Two decks, with a switch between them on the Rate, Rated and Taste profile
+  tabs. Living spaces: 148 photos across 18 styles (mid-century, dark
+  academia, home library, cabin, Japandi, plant-filled, and so on), plates 1
+  to 148. Bedrooms: 110 photos (mid-century, art over the bed, bright and
+  airy, earthy, vintage, colorful, boho, blue, green, dark, cabin and so
+  on), plates B1 to B110. Photos are shown one at a time.
 - Upvote or downvote each room, tag what you are reacting to, write a note,
   and click any piece in the photo to pin a comment on it ("want this" or
   "not for me").
@@ -21,7 +25,9 @@ Files:
 
 - `app/index.html` – the whole page (styles and script inline).
 - `app/photos.js` – the photo manifest, in display order: file, size, style
-  label, photographer and Unsplash page for each photo.
+  label, photographer and Unsplash page for each photo. Living-space photos
+  come first (`p…` ids); bedroom photos follow (`b…` ids, `deck: "bedroom"`).
+  Keep that order: plate numbers come from it.
 - `app/photos/` – the photos, resized to 1100 px on the long edge.
 
 To change the page, edit the files and republish them to the same artifact.
@@ -99,6 +105,8 @@ the same direction.
   `app/render/bed-<bedding>-<wall>.jpg` and walkaround frames go in
   `viewer/frames-bed-<bedding>-<wall>/`; neither is committed.
 - The walkaround artifact has a room switch as well.
+- This bedroom is a starting point drawn from the living-room votes. The
+  next draft is to be built from the bedroom deck's ratings.
 
 Next: read the verdicts, then turn approved pieces into real products with
 prices, sized to the room, and add a floor plan once dimensions are known.
