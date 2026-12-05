@@ -52,14 +52,22 @@ The "Room draft" tab of the same artifact (`app/room.js`, `app/room.css`).
   small; print-quality sources are still to find.
 - `app/art/warblers-poster.jpg` is published with the artifact but kept out
   of this repository (see `.gitignore`), since it is a copyrighted print.
-- A rendered view of the same wall. `render/scene.py` builds the room in
-  Blender (the `bpy` Python module, Cycles) from the sketch's dimensions and
-  path-traces it:
-  `python render/scene.py --tex <textures> --out room.png --sofa leather --wall sage`.
-  The texture folder holds the poster, the three Cajal scans and seven
-  stand-in photos (`ph1.jpg` to `ph7.jpg`). The four sofa and wall
-  combinations are published as `app/render/<sofa>-<wall>.jpg`; they show the
-  poster, so they are not committed.
+- A rendered view of the same wall, built in Blender (the `bpy` Python
+  module, Cycles) from the sketch's dimensions.
+  - `render/scene_real.py` is the current version. It places CC0 furniture
+    models (leather sofa from ShareTextures; lounge chair, books, microscope,
+    binoculars, vases and plants from Poly Haven) and uses photographed
+    wood, plaster, linen and leather textures. The sofa's leather is
+    retinted to cognac or moss, and the pillows are inflated with a short
+    cloth simulation. `render/fetch_assets.py <assets> <art>` downloads
+    everything it needs, about 500 MB, none of it committed. Then
+    `python render/scene_real.py --assets <assets> --tex <art> --out room.png --sofa leather --wall sage`.
+  - `render/scene.py` is the first version, with simple hand-built shapes
+    and no downloads.
+  - The art folder holds the poster, the three Cajal scans and seven
+    stand-in photos (`ph1.jpg` to `ph7.jpg`). The four sofa and wall
+    combinations are published as `app/render/<sofa>-<wall>.jpg`; they show
+    the poster, so they are not committed.
 
 Next: read the verdicts, then turn approved pieces into real products with
 prices, sized to the room, and add a floor plan once dimensions are known.
