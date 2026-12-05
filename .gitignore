@@ -9,4 +9,4 @@ render/*.jpg
 app/render/
 
 # Viewer frames show the poster too
-viewer/frames/
+viewer/frames*/

@@ -9,7 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* One dark room-at-dusk theme, by choice, so the bright render is the only light thing on the page.
-   Layout: the picture takes the width; the angle control sits directly under it; plan and notes follow. */
+   Layout: sofa and wall switches above the picture; the picture takes the width; the angle control sits
+   directly under it; plan and notes follow. */
 :root {
   color-scheme: dark;
   --ground: #161f19;
@@ -31,6 +32,11 @@ header { display: flex; flex-direction: column; gap: 4px; }
 h1 { font: 400 34px/1.1 var(--display); margin: 0; text-wrap: balance; }
 .lede { margin: 0; color: var(--muted); max-width: 65ch; }
 
+.versions { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; }
+.group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.glabel { font-size: 14px; color: var(--muted); margin-right: 2px; }
+.pending { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--muted); }
+
 .stage { position: relative; border-radius: 10px; overflow: hidden; background: var(--panel); box-shadow: 0 0 0 1px var(--line), 0 20px 44px rgba(0, 0, 0, .45); }
 canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; cursor: grab; touch-action: pan-y; }
 canvas.dragging { cursor: grabbing; }
@@ -45,6 +51,7 @@ input[type="range"] { flex: 1 1 260px; min-width: 0; accent-color: var(--warbler
 button { font: 500 14px/1 var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 9px 15px; cursor: pointer; }
 button:hover { border-color: var(--muted); }
 button[aria-pressed="true"] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); }
 :focus-visible { outline: 2px solid var(--warbler); outline-offset: 2px; }
 
 .below { display: grid; grid-template-columns: minmax(200px, 280px) 1fr; gap: 24px; align-items: start; margin-top: 8px; }
@@ -62,8 +69,22 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--ground); bord
   <header>
     <p class="eyebrow">StyleRefresh, room draft 1</p>
     <h1>Daylight naturalist</h1>
-    <p class="lede">Walk around the sofa wall. Drag the picture sideways, move the slider, or press the left and right arrow keys.</p>
+    <p class="lede">Walk around the sofa wall. Drag the picture sideways, move the slider, or press the left and right arrow keys. The two switches change the sofa and the wall colour and keep your place.</p>
   </header>
+
+  <div class="versions">
+    <div class="group" role="group" aria-label="Sofa">
+      <span class="glabel">Sofa</span>
+      <button type="button" data-sofa="leather" aria-pressed="true">Cognac leather</button>
+      <button type="button" data-sofa="moss" aria-pressed="false">Moss fabric</button>
+    </div>
+    <div class="group" role="group" aria-label="Wall colour">
+      <span class="glabel">Wall</span>
+      <button type="button" data-wall="sage" aria-pressed="true">Sage</button>
+      <button type="button" data-wall="white" aria-pressed="false">Warm white</button>
+    </div>
+    <p class="pending" id="pending" hidden></p>
+  </div>
 
   <div class="stage">
     <canvas id="view" width="1280" height="800" role="img" aria-label="Rendered view of the room, straight on"></canvas>
@@ -85,10 +106,10 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--ground); bord
     <figure class="plan">
       <svg viewBox="-36 -14 210 180" role="img" aria-label="Plan of the room from above, with the camera position on its arc">
         <rect x="0" y="0" width="140.1" height="156" fill="#1e2921" stroke="#3b4b3f" stroke-width="1.5"/>
-        <line x1="0" y1="0" x2="140.1" y2="0" stroke="#b3c2a6" stroke-width="4"/>
+        <line id="plan-wall" x1="0" y1="0" x2="140.1" y2="0" stroke="#b3c2a6" stroke-width="4"/>
         <line x1="0" y1="30" x2="0" y2="105" stroke="#8fb6d9" stroke-width="4"/>
         <rect x="18.3" y="21.2" width="82.2" height="54.9" fill="none" stroke="#5a6a5d" stroke-width="1" stroke-dasharray="3 3"/>
-        <rect x="27.5" y="1.5" width="64" height="26" rx="3" fill="#8a4a26"/>
+        <rect id="plan-sofa" x="27.5" y="1.5" width="64" height="26" rx="3" fill="#8a4a26"/>
         <rect x="41.9" y="40.2" width="36.6" height="16.8" rx="1.5" fill="#6b4630"/>
         <rect x="105.9" y="0.5" width="27.4" height="9" fill="#6b4630"/>
         <rect x="-11" y="-11" width="22" height="22" rx="4" transform="translate(117.6 51.6) rotate(62)" fill="#b98a2f"/>
@@ -98,11 +119,11 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--ground); bord
         <line id="sight" x1="69" y1="151.5" x2="69" y2="28.5" stroke="#e8c23f" stroke-width="1" opacity=".55"/>
         <circle id="cam" cx="69" cy="151.5" r="5" fill="#e8c23f" stroke="#161f19" stroke-width="1.5"/>
       </svg>
-      <figcaption>The room from above. The yellow dot is where you are standing. Sage line: the sofa wall. Blue line: the window.</figcaption>
+      <figcaption>The room from above. The yellow dot is where you are standing. The thick line along the top is the sofa wall, and the blue line is the window.</figcaption>
     </figure>
     <div class="notes">
       <h2>What you are looking at</h2>
-      <p><strong>25 rendered views</strong> on a 96° arc, 4.1 m from the middle of the room, at eye height for someone seated.</p>
+      <p><strong>25 rendered views of each version</strong> on a 96° arc, 4.1 m from the middle of the room, at eye height for someone seated.</p>
       <p>The arc is wider than the room. When the camera stands behind a side wall, that wall is hidden so you can see in. The light does not change.</p>
       <p>The sofa, chair, books and shelf objects are free library models close to each spec, not the exact products. The monstera albo was built for this scene. The window and afternoon sun are assumed, and the landscapes in the oak frames stand in for personal photos.</p>
     </div>
@@ -115,7 +136,13 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--ground); bord
   var canvas = document.getElementById('view'), ctx = canvas.getContext('2d');
   var slider = document.getElementById('angle'), badge = document.getElementById('badge');
   var loading = document.getElementById('loading'), sweepBtn = document.getElementById('sweep');
-  var imgs = [], ready = [], loaded = 0;
+  // One folder of 25 frames per version. READY marks the versions that have been rendered and uploaded.
+  var DIRS = { 'leather-sage': 'frames/', 'moss-sage': 'frames-moss-sage/', 'leather-white': 'frames-leather-white/', 'moss-white': 'frames-moss-white/' };
+  var READY = { 'leather-sage': true, 'moss-sage': false, 'leather-white': false, 'moss-white': false };
+  var SOFA = { leather: ['cognac leather sofa', '#8a4a26'], moss: ['moss fabric sofa', '#566a3c'] };
+  var WALL = { sage: ['sage wall', '#b3c2a6'], white: ['warm white wall', '#f1ece1'] };
+  var sofa = 'leather', wall = 'sage', store = {}, failed = false;
+  var imgs = [], ready = [];   // frames of the version on show
   var pos = 12;                 // fractional frame index, 0 = far window side, 24 = far bookcase side
   var anim = 0, sweeping = false, sweepDir = 1;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -146,7 +173,7 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--ground); bord
     badge.textContent = text;
     slider.value = idx;
     slider.setAttribute('aria-valuetext', text);
-    canvas.setAttribute('aria-label', 'Rendered view of the room, ' + text.charAt(0).toLowerCase() + text.slice(1));
+    canvas.setAttribute('aria-label', 'Rendered view of the room with the ' + SOFA[sofa][0] + ' and ' + WALL[wall][0] + ', ' + text.charAt(0).toLowerCase() + text.slice(1));
     // plan: 30 units per metre, y down. Camera circles the point (2.30, -0.95) at 4.1 m.
     var th = (-SPAN / 2 + SPAN * pos / (N - 1)) * Math.PI / 180;
     var cx = (2.30 + 4.1 * Math.sin(th)) * 30, cy = (0.95 + 4.1 * Math.cos(th)) * 30;
@@ -185,21 +212,64 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--ground); bord
     document.getElementById('arc').setAttribute('d', d);
   })();
 
-  // load the straight-on view first, then outward
-  var order = [12];
-  for (var k = 1; k <= 12; k++) { order.push(12 - k); order.push(12 + k); }
-  order.forEach(function (i) {
-    var im = new Image();
-    im.onload = function () {
-      ready[i] = true; loaded++;
-      loading.textContent = 'Loading views ' + loaded + ' of ' + N;
-      if (loaded === N) loading.hidden = true;
-      draw();
-    };
-    im.onerror = function () { loading.textContent = 'Some views did not load. Reload the page to try again.'; };
-    im.src = 'frames/v' + (i < 10 ? '0' : '') + i + '.jpg';
-    imgs[i] = im;
+  // Load a version's frames, the view on show first and then outward. The picture keeps the old
+  // version until the first frame of the new one arrives.
+  function showProgress() {
+    var set = store[sofa + '-' + wall];
+    if (failed) { loading.hidden = false; loading.textContent = 'Some views did not load. Reload the page to try again.'; return; }
+    loading.hidden = set.loaded === N;
+    loading.textContent = 'Loading views ' + set.loaded + ' of ' + N;
+  }
+  function load(key) {
+    var set = store[key] = { imgs: [], ready: [], loaded: 0 };
+    var c = Math.round(pos), order = [c];
+    for (var k = 1; k < N; k++) { if (c - k >= 0) order.push(c - k); if (c + k < N) order.push(c + k); }
+    order.forEach(function (i) {
+      var im = new Image();
+      im.onload = function () {
+        set.ready[i] = true; set.loaded++;
+        if (key !== sofa + '-' + wall) return;
+        imgs = set.imgs; ready = set.ready;
+        showProgress(); draw();
+      };
+      im.onerror = function () { failed = true; showProgress(); };
+      im.src = DIRS[key] + 'v' + (i < 10 ? '0' : '') + i + '.jpg';
+      set.imgs[i] = im;
+    });
+  }
+  function choose(s, w) {
+    if (!READY[s + '-' + w]) return;
+    sofa = s; wall = w;
+    var key = s + '-' + w;
+    if (!store[key]) load(key);
+    else if (store[key].loaded) { imgs = store[key].imgs; ready = store[key].ready; }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-sofa]'), function (b) {
+      var v = b.getAttribute('data-sofa');
+      b.setAttribute('aria-pressed', String(v === sofa)); b.disabled = !READY[v + '-' + wall];
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-wall]'), function (b) {
+      var v = b.getAttribute('data-wall');
+      b.setAttribute('aria-pressed', String(v === wall)); b.disabled = !READY[sofa + '-' + v];
+    });
+    document.getElementById('plan-sofa').setAttribute('fill', SOFA[sofa][1]);
+    document.getElementById('plan-wall').setAttribute('stroke', WALL[wall][1]);
+    showProgress(); draw(); updateUi();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-sofa]'), function (b) {
+    b.addEventListener('click', function () { choose(b.getAttribute('data-sofa'), wall); });
   });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-wall]'), function (b) {
+    b.addEventListener('click', function () { choose(sofa, b.getAttribute('data-wall')); });
+  });
+  (function () {
+    var waiting = Object.keys(READY).filter(function (k) { return !READY[k]; }).map(function (k) {
+      var p = k.split('-');
+      return SOFA[p[0]][0].replace(' sofa', '') + ' with the ' + WALL[p[1]][0];
+    });
+    var note = document.getElementById('pending');
+    note.hidden = !waiting.length;
+    note.textContent = 'Still rendering: ' + waiting.join(', ') + '. Each one is switched on here when its views are finished.';
+  })();
 
   // drag: pulling the picture to the right walks you to the left, as if turning the room by hand
   var dragX = null, dragPos = 0;
@@ -234,7 +304,7 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--ground); bord
     e.preventDefault(); stopSweep();
     glideTo(Math.round(pos) + (e.key === 'ArrowRight' ? 1 : -1));
   });
-  updateUi();
+  choose(sofa, wall);
 })();
 </script>
 </body>

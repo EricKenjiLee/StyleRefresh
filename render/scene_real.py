@@ -472,7 +472,10 @@ def sofa_material(obj):
         return n
 
     b, mt, r, n = tex(base), tex(metal), tex(rough), tex(normal)
-    tinted = tint_chain(nt, b.outputs["Color"], "#7a4324" if LEATHER else "#5f7245", mean_lum(base, metal), lo=0.4, hi=2.2)
+    if LEATHER:
+        tinted = tint_chain(nt, b.outputs["Color"], "#7a4324", mean_lum(base, metal), lo=0.4, hi=2.2)
+    else:   # a woven cover: darker and more even than the leather scan it borrows its creases from
+        tinted = tint_chain(nt, b.outputs["Color"], "#465433", mean_lum(base, metal), lo=0.65, hi=1.5)
     mix = nt.nodes.new("ShaderNodeMix")
     mix.data_type = "RGBA"
     nt.links.new(mt.outputs["Color"], mix.inputs[0])
@@ -485,7 +488,7 @@ def sofa_material(obj):
         p.inputs["Coat Weight"].default_value = 0.08
     else:
         p.inputs["Roughness"].default_value = 0.92
-        p.inputs["Sheen Weight"].default_value = 0.6
+        p.inputs["Sheen Weight"].default_value = 0.25
     nm = nt.nodes.new("ShaderNodeNormalMap")
     nt.links.new(n.outputs["Color"], nm.inputs["Color"])
     nt.links.new(nm.outputs["Normal"], p.inputs["Normal"])

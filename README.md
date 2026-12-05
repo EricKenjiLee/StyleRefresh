@@ -65,8 +65,10 @@ The "Room draft" tab of the same artifact (`app/room.js`, `app/room.css`).
     `python render/scene_real.py --assets <assets> --tex <art> --out room.png --sofa leather --wall sage`.
   - `--orbit-dir <folder>` also renders 25 views on a 96 degree arc around
     the room. `viewer/index.html` is a second artifact that shows them as a
-    drag-to-rotate walkaround; its frames go in `viewer/frames/` and are not
-    committed.
+    drag-to-rotate walkaround with a sofa switch and a wall switch. Frames
+    go in `viewer/frames/` for cognac leather with the sage wall and in
+    `viewer/frames-<sofa>-<wall>/` for the other three combinations; none
+    are committed.
   - `render/scene.py` is the first version, with simple hand-built shapes
     and no downloads.
   - The art folder holds the poster, the three Cajal scans and seven
