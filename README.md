@@ -82,31 +82,39 @@ The "Room draft" tab of the same artifact (`app/room.js`, `app/room.css`).
     combinations are published as `app/render/<sofa>-<wall>.jpg`; they show
     the poster, so they are not committed.
 
-### Bedroom draft
+### Bedroom draft 2
 
-The Room drafts tab has a switch between the living room and a bedroom in
-the same direction.
+The Room drafts tab has a switch between the living room and the bedroom.
+The first bedroom draft was drawn from the living-room votes. Draft 2
+replaces it and is built from the 46 bedroom-deck ratings.
 
-- A walnut platform bed with ivory or moss linen bedding, two nightstands
-  with ceramic lamps, linen curtains, a dresser on the side wall with a
-  taped strip of small prints above it, one plant. Switches for bedding
-  (ivory / moss) and wall (warm white / pale sage). Answers are stored
-  under `design/bed-<key>`.
-- Over the bed, three public-domain prints from Wikimedia Commons:
-  Audubon's plate 425 ("Columbian Humming Bird"), plate 395 (Audubon's,
-  Hermit and Black-throated Gray warblers), and Cajal's section through the
-  optic tectum of a sparrow (1905). The Cajal scan is 323 px wide; a
-  print-quality source is still to find.
+- Starting point: plates B12 and B20, two views of one room that was rated
+  "the look of cohesiveness that this process should aspire to". White
+  walls and white bedding; the color comes from a pair of paintings and the
+  pillows that repeat them.
+- Over the bed, two paintings by Granville Redmond from Wikimedia Commons
+  (public domain): "California poppy field" (1915) and "Afternoon (Study)"
+  (1917), as a matched pair of 24 x 20 inch prints in gilt frames. Over the
+  dresser, Cajal's Purkinje cells of the pigeon cerebellum in a wide mat.
+- Pillows in mustard and deep green, a pair of dark green dome lamps, a
+  walnut nightstand on one side and a small round stone-topped table on the
+  other, an ochre flat-woven rug, a white roller shade.
+- Added from pins on other plates: a bench at the foot of the bed (B5), a
+  cognac leather reading chair by the window (B3), a low walnut bookshelf
+  under the window in the style of the B21 headboard, two plants (B19).
+- Switches for the headboard (walnut panel / cream upholstered; a stand-in
+  for one the owner already has) and a poppy-orange throw (on / off).
+  Answers are stored under `design/bed-<key>`.
+- The page shows a floor plan in place of the front-view sketch, since the
+  pieces are on three walls.
 - `render/scene_bedroom.py` renders it with the helpers, materials and light
   of `scene_real.py`. The furniture is built in the script and the bedding
-  is draped with a cloth simulation; the alarm clock, basket, plant, vase
+  is draped with a cloth simulation; the reading chair, plants, vase, clock
   and books are Poly Haven models. Same arguments as `scene_real.py`, with
-  `--bedding ivory|moss` in place of `--sofa`. Stills are published as
-  `app/render/bed-<bedding>-<wall>.jpg` and walkaround frames go in
-  `viewer/frames-bed-<bedding>-<wall>/`; neither is committed.
-- The walkaround artifact has a room switch as well.
-- This bedroom is a starting point drawn from the living-room votes. The
-  next draft is to be built from the bedroom deck's ratings.
+  `--headboard wood|cream --throw none|rust` in place of `--sofa`. Stills
+  are published as `app/render/bed-<headboard>-<throw>.jpg` and walkaround
+  frames go in `viewer/frames-bed2-<headboard>-<throw>/`; neither is
+  committed.
 
 Next: read the verdicts, then turn approved pieces into real products with
 prices, sized to the room, and add a floor plan once dimensions are known.

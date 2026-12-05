@@ -385,6 +385,9 @@ def ray(origin, direction):
 
 
 # ---------------------------------------------------------------- room shell
+WINDOW = (-3.5, -1.0, 0.5, 2.3)     # the left wall's window: y0, y1, sill height, head height
+
+
 def shell():
     W, D, H = ROOM_W, ROOM_D, ROOM_H
     box("floor", (W + 0.4, D + 0.4, 0.1), (W / 2, -D / 2, -0.05), M["floor"], grain="y", along="u")
@@ -392,7 +395,7 @@ def shell():
     box("back wall", (W + 0.4, 0.1, H), (W / 2, 0.05, H / 2), M["wall"])
     box("front wall", (W + 0.4, 0.1, H), (W / 2, -D - 0.05, H / 2), M["white"])
     box("right wall", (0.1, D, H), (W + 0.05, -D / 2, H / 2), M["white"])
-    y0, y1, z0, z1 = -3.5, -1.0, 0.5, 2.3
+    y0, y1, z0, z1 = WINDOW
     box("lw front", (0.1, D + y0, H), (-0.05, (y0 - D) / 2, H / 2), M["white"])
     box("lw back", (0.1, -y1, H), (-0.05, y1 / 2, H / 2), M["white"])
     box("lw sill", (0.1, y1 - y0, z0), (-0.05, (y0 + y1) / 2, z0 / 2), M["white"])
@@ -424,9 +427,9 @@ def framed(x, y, w, h, frame_mat, mat_in, image):
     frame_at(gx + x / 10 * IN + W / 2, gtop - y / 10 * IN - Hh / 2, W, Hh, frame_mat, mat_in / 10 * IN, image)
 
 
-def frame_at(cx, cz, W, Hh, frame_mat, m, image):
+def frame_at(cx, cz, W, Hh, frame_mat, m, image, bar=0.55 * IN, depth=0.026):
     """A framed print on the back wall: centre (cx, cz), outer size W x Hh, mat border m, all in metres."""
-    bar, depth, gap = 0.55 * IN, 0.026, 0.004
+    gap = 0.004
     yc = -gap - depth / 2
     box("frame top", (W, depth, bar), (cx, yc, cz + Hh / 2 - bar / 2), frame_mat, grain="x", bevel=0.0012, segs=2)
     box("frame bottom", (W, depth, bar), (cx, yc, cz - Hh / 2 + bar / 2), frame_mat, grain="x", bevel=0.0012, segs=2)

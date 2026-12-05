@@ -29,6 +29,8 @@
 .seg2 button[aria-pressed="true"] { background: var(--ink); color: var(--ground); font-weight: 600; }
 .sketch { border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 18px 40px rgba(0, 0, 0, .4); }
 .sketch svg { display: block; width: 100%; height: auto; }
+.sketch.narrow { max-width: 760px; }
+.plan-label { font: 500 26px var(--body); fill: #6f6a5c; }
 .spot { cursor: pointer; }
 .spot circle { fill: #e8c23f; stroke: #161f19; stroke-width: 4; }
 .spot text { font: 600 24px var(--body); fill: #161f19; pointer-events: none; }
@@ -49,6 +51,8 @@
 .piece h3 { font: 600 18px/1.25 var(--display); margin: 0; display: flex; align-items: center; gap: 10px; }
 .pn { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--warbler); color: var(--ground); font: 600 13px/26px var(--body); text-align: center; }
 .piece p { margin: 0; }
+.piece .arts { display: flex; gap: 8px; }
+.piece .arts img { flex: 1; min-width: 0; height: 120px; object-fit: cover; border-radius: 6px; background: var(--ground); }
 .piece .why { color: var(--muted); font-size: 14px; flex: 1; }
 .verdict { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .vbtn { border: 1px solid var(--line); background: var(--raise); border-radius: 8px; padding: 7px 4px; font-weight: 500; }

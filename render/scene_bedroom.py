@@ -1,14 +1,14 @@
-"""Bedroom draft 1, rendered with the same materials and light as the living room.
+"""Bedroom draft 2, rendered with the same materials and light as the living room.
 
-    python render/scene_bedroom.py --assets <asset dir> --tex <art dir> --out bedroom.png
-                                   [--width 1920 --samples 400] [--bedding ivory|moss] [--wall sage|white]
+    python render/scene_bedroom.py --assets <asset dir> --tex <art dir> --out bedroom.png --wall white
+                                   [--width 1920 --samples 400] [--headboard wood|cream] [--throw none|rust]
                                    [--orbit-dir <folder> ...]
 
 Shares its helpers, materials, lights and render settings with scene_real.py.
-The bed, nightstands, dresser, lamps and curtains are built here to the specs
-in the draft; the bedding is draped with a cloth simulation. Small objects come
-from Poly Haven. The art directory needs audubon425.jpg, audubon395.jpg,
-tectum.jpg and note0.jpg .. note9.jpg as well (fetch_assets.py makes them).
+The furniture is built here to the specs in the draft; the bedding is draped
+with a cloth simulation. The chair, plants, clock, vases and books come from
+Poly Haven. The art directory needs land1.jpg, land2.jpg and purkinje.jpg
+(fetch_assets.py makes them).
 """
 import argparse
 import math
@@ -17,17 +17,20 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import scene_real as S  # noqa: E402  (also sets up bpy and parses the shared arguments)
-from scene_real import IN, M, R, Vector, bmesh, bpy, box, col, curve_tube, cyl, finish, flat, np, pbr, place, rnd, scene  # noqa: E402
+from scene_real import IN, M, R, Vector, bmesh, bpy, box, col, curve_tube, cyl, finish, flat, lin, pbr, place, rnd, scene  # noqa: E402
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--bedding", default="ivory")
+ap.add_argument("--headboard", default="wood")      # stands in for the headboard the owner already has
+ap.add_argument("--throw", default="none")
 bargs, _ = ap.parse_known_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
-MOSS = bargs.bedding == "moss"
+CREAM, RUST = bargs.headboard == "cream", bargs.throw == "rust"
 
 S.ROOM_W, S.ROOM_D = 156 * IN, 3.8          # a 13 ft bed wall, 12.5 ft deep
+S.WINDOW = (-3.0, -1.2, 0.9, 2.25)          # a higher sill than the living room, so furniture fits under it
 W, D = S.ROOM_W, S.ROOM_D
-CX = W / 2                                   # the bed is centred on its wall
 MW, ML, MTOP = 1.524, 2.032, 0.55            # queen mattress, and the height of its top
+BX = W - 0.25 - 0.45 - 0.06 - MW / 2         # the bed sits toward the right wall, leaving the window corner for a chair
+FOOT = -0.06 - ML
 
 
 def translucent(mat, amount):
@@ -45,63 +48,37 @@ def translucent(mat, amount):
     return mat
 
 
-IVORY, MOSS_GREEN = "#d8cfbc", "#55663f"
 B = {
-    "duvet": pbr("duvet", "rough_linen", 0.5, tint=MOSS_GREEN if MOSS else IVORY, nor=1.0, rough=0.95, sheen=0.4),
-    "sheet": pbr("sheet", "rough_linen", 0.35, tint="#ebe5d8", nor=0.4, rough=0.92, sheen=0.3),
-    "sham": pbr("sham", "rough_linen", 0.35, tint=IVORY if MOSS else "#4d5b38", nor=1.0, rough=0.95, sheen=0.4),
-    "lumbar": pbr("lumbar", "velour_velvet", 0.35, tint="#d39a22", nor=1.0, rough=0.9, sheen=0.9),
-    "throw": pbr("throw", "knitted_fleece", 0.3, tint="#34495a", nor=1.6, rough=0.97, sheen=0.2),
-    "rug": pbr("bedroom rug", "rough_linen", 0.5, tint="#b39b78", nor=2.0, rough=0.97, sheen=0.4),
-    "curtain": translucent(pbr("curtain", "rough_linen", 0.4, tint="#e9e3d4", nor=0.8, rough=0.95, sheen=0.3), 0.4),
-    "shade": translucent(pbr("lamp shade", "rough_linen", 0.25, tint="#efe6d2", coords="Object", nor=0.8, rough=0.95), 0.55),
-    "glaze": flat("lamp glaze", "#55707f", 0.22, coat=0.6),
+    "duvet": pbr("duvet", "rough_linen", 0.5, tint="#e4e0d6", nor=0.8, rough=0.95, sheen=0.3),
+    "sheet": pbr("sheet", "rough_linen", 0.35, tint="#e9e5db", nor=0.4, rough=0.92, sheen=0.3),
+    "green": pbr("green velvet", "velour_velvet", 0.35, tint="#2f4a33", nor=1.0, rough=0.9, sheen=0.9),
+    "mustard": pbr("mustard linen", "rough_linen", 0.3, tint="#b98a2c", nor=1.2, rough=0.95, sheen=0.5),
+    "lumbar": pbr("mustard velvet", "velour_velvet", 0.35, tint="#bd8a26", nor=1.0, rough=0.9, sheen=0.9),
+    "throw": pbr("throw", "knitted_fleece", 0.3, tint="#9c4a27", nor=1.6, rough=0.97, sheen=0.2),
+    "rug": pbr("bedroom rug", "rough_linen", 0.5, tint="#a88238", nor=2.0, rough=0.97, sheen=0.4),
+    "rug edge": pbr("bedroom rug border", "rough_linen", 0.5, tint="#d9cfb8", nor=2.0, rough=0.97, sheen=0.4),
+    "cream": pbr("cream upholstery", "rough_linen", 0.3, tint="#d6ccb6", nor=0.7, rough=0.9, sheen=0.4),
+    "woven": pbr("woven seat", "rough_linen", 0.12, tint="#c9b78f", nor=3.0, rough=0.9),
+    "shade": translucent(pbr("roller shade", "rough_linen", 0.4, tint="#ece7da", nor=0.5, rough=0.95), 0.45),
+    "glaze": flat("lamp green", "#22402b", 0.16, coat=0.8),
+    "inner": flat("lamp inside", "#f1ead8", 0.6),
     "brass": flat("brass", "#b48a45", 0.32, metallic=1.0),
-    "tape": flat("paper tape", "#d8c7a0", 0.85),
+    "gilt": flat("gilt", "#c9a24c", 0.38, metallic=1.0),
+    "leather": flat("cognac leather", "#8a4f2b", 0.42, coat=0.15),
+    "stone": flat("pale stone", "#e6e1d6", 0.22, coat=0.4),
 }
 glow, _, gp = S.new_mat("bedside bulb")
 gp.inputs["Emission Color"].default_value = (1.0, 0.74, 0.45, 1)
 gp.inputs["Emission Strength"].default_value = 30.0
 
 
-# ---------------------------------------------------------------- curtains
-def curtains(win):
+# ---------------------------------------------------------------- window
+def roller_shade(win):
     y0, y1, z0, z1 = win
-    x, top = 0.10, 2.42
-    ya, yb = max(y0 - 0.25, -D + 0.06), y1 + 0.25
-    rod = cyl("win rod", 0.011, 0.011, yb - ya, (x, (ya + yb) / 2, top), M["black"], rot=(R(90), 0, 0), verts=24)
-    rod["hide_with"] = "left"
-    for yy in (ya, yb):
-        S.sphere("win rod end", 0.02, (x, yy, top), M["black"])
-        box("win rod bracket", (0.09, 0.012, 0.012), (x / 2, yy + (0.08 if yy == ya else -0.08), top), M["black"])
-    for name, a, b in (("win curtain front", ya + 0.02, ya + 0.50), ("win curtain back", yb - 0.50, yb - 0.02)):
-        ny, nz = 72, 22
-        verts, faces, uvs = [], [], []
-        folds = 6.5
-        for j in range(nz + 1):
-            z = 0.025 + (top - 0.035) * j / nz
-            for i in range(ny + 1):
-                t = i / ny
-                y = a + (b - a) * t
-                amp = 0.034 * (0.75 + 0.25 * j / nz)          # folds open slightly toward the hem
-                xx = x + amp * math.sin(2 * math.pi * folds * t + 0.6) + 0.006 * math.sin(7 * z + 11 * t)
-                verts.append((xx, y, z))
-                uvs.append((t * 1.6, z))                     # the cloth is wider than the gathered panel
-        for j in range(nz):
-            for i in range(ny):
-                v = j * (ny + 1) + i
-                faces.append((v, v + 1, v + ny + 2, v + ny + 1))
-        me = bpy.data.meshes.new(name)
-        me.from_pydata(verts, [], faces)
-        uv = me.uv_layers.new(name="UVMap")
-        for loop in me.loops:
-            uv.data[loop.index].uv = uvs[loop.vertex_index]
-        me.update()
-        o = bpy.data.objects.new(name, me)
-        col.objects.link(o)
-        finish(o, B["curtain"])
-        sub = o.modifiers.new("sub", "SUBSURF")
-        sub.levels = sub.render_levels = 1
+    drop = 0.50
+    box("win shade", (0.003, y1 - y0 - 0.10, drop), (0.012, (y0 + y1) / 2, z1 - 0.05 - drop / 2), B["shade"])
+    cyl("win shade roll", 0.022, 0.022, y1 - y0 - 0.10, (0.03, (y0 + y1) / 2, z1 - 0.045), M["trim"], rot=(R(90), 0, 0), verts=24)
+    box("win shade bar", (0.012, y1 - y0 - 0.10, 0.02), (0.012, (y0 + y1) / 2, z1 - 0.05 - drop), M["trim"], bevel=0.003, segs=2)
 
 
 # ---------------------------------------------------------------- bed
@@ -185,57 +162,74 @@ def prop_pillow(mesh, thick, x, back_y, base_z, height, k, lean, roll, yaw, mat)
 
 def bed():
     wal = M["walnut"]
-    box("headboard", (MW + 0.20, 0.04, 0.80), (CX, -0.03, 0.65), wal, grain="x", bevel=0.006)
+    if CREAM:
+        frame = B["cream"]
+        box("headboard", (MW + 0.26, 0.09, 0.66), (BX, -0.05, 0.70), frame, bevel=0.04, segs=6)
+        head = -0.10
+    else:
+        frame = wal
+        box("headboard", (MW + 0.20, 0.04, 0.80), (BX, -0.03, 0.65), wal, grain="x", bevel=0.006)
+        head = -0.05
+    rail_w, rail_bevel = (0.06, 0.02) if CREAM else (0.03, 0.004)
     for sx in (-1, 1):
-        box("headboard post", (0.05, 0.03, 0.26), (CX + sx * (MW / 2 - 0.05), -0.035, 0.13), wal, grain="z", bevel=0.003, segs=2)
-        box("bed rail", (0.03, ML + 0.05, 0.16), (CX + sx * (MW / 2 + 0.03), -0.05 - (ML + 0.05) / 2, 0.25), wal, grain="y", bevel=0.004)
-    box("bed foot rail", (MW + 0.09, 0.03, 0.16), (CX, -0.05 - ML - 0.035, 0.25), wal, grain="x", bevel=0.004)
-    deck = box("bed deck", (MW + 0.03, ML + 0.03, 0.02), (CX, -0.05 - ML / 2 - 0.01, 0.29), wal, grain="y")
+        if not CREAM:
+            box("headboard post", (0.05, 0.03, 0.26), (BX + sx * (MW / 2 - 0.05), -0.035, 0.13), wal, grain="z", bevel=0.003, segs=2)
+        box("bed rail", (rail_w, ML + 0.05, 0.16), (BX + sx * (MW / 2 + rail_w / 2), -0.05 - (ML + 0.05) / 2, 0.25), frame, grain="y", bevel=rail_bevel)
+    box("bed foot rail", (MW + 2 * rail_w + 0.03, rail_w, 0.16), (BX, -0.05 - ML - 0.02 - rail_w / 2, 0.25), frame, grain="x", bevel=rail_bevel)
+    box("bed deck", (MW + 0.03, ML + 0.03, 0.02), (BX, -0.05 - ML / 2 - 0.01, 0.29), wal, grain="y")
     for sx in (-1, 1):
-        leg = cyl("bed leg", 0.016, 0.027, 0.17, (CX + sx * (MW / 2 - 0.06), -0.05 - ML + 0.06, 0.085), M["walnut_obj"])
+        leg = cyl("bed leg", 0.016, 0.027, 0.17, (BX + sx * (MW / 2 - 0.06), -0.05 - ML + 0.06, 0.085), M["walnut_obj"])
         leg.rotation_euler = (R(6), R(6 * sx), 0)
-    mattress = box("mattress", (MW, ML, 0.25), (CX, -0.06 - ML / 2, MTOP - 0.125), B["sheet"], bevel=0.045, segs=5)
-    frame_proxy = box("bed proxy", (MW + 0.10, ML + 0.09, 0.33), (CX, -0.05 - ML / 2 - 0.02, 0.165), wal)
+    mattress = box("mattress", (MW, ML, 0.25), (BX, -0.06 - ML / 2, MTOP - 0.125), B["sheet"], bevel=0.045, segs=5)
+    frame_proxy = box("bed proxy", (MW + 0.14, ML + 0.12, 0.33), (BX, -0.05 - ML / 2 - 0.02, 0.165), wal)
 
-    foot = -0.06 - ML
-    duvet = grid_sheet("duvet", CX - 1.04, CX + 1.04, foot - 0.22, -0.66, MTOP + 0.03, 84, 66)
+    duvet = grid_sheet("duvet", BX - 1.04, BX + 1.04, FOOT - 0.22, -0.74, MTOP + 0.03, 84, 64)
     duvet = drape(duvet, 80, 0.35, 0.7, 0.03, B["duvet"], [mattress, frame_proxy], grow=0.08)
-    throw = grid_sheet("throw", CX - 0.99, CX + 0.99, foot + 0.20, foot + 0.72, MTOP + 0.12, 80, 21, wobble=0.006)
-    throw = drape(throw, 60, 0.3, 0.4, 0.014, B["throw"], [mattress, frame_proxy, duvet], grow=0.07)
-    for c in (mattress, frame_proxy, duvet):
+    colliders = [mattress, frame_proxy, duvet]
+    if RUST:
+        throw = grid_sheet("throw", BX - 0.99, BX + 0.99, FOOT + 0.20, FOOT + 0.72, MTOP + 0.12, 80, 21, wobble=0.006)
+        drape(throw, 60, 0.3, 0.4, 0.014, B["throw"], colliders, grow=0.07)
+    for c in colliders:
         for m in [m for m in c.modifiers if m.type == "COLLISION"]:
             c.modifiers.remove(m)
     bpy.data.objects.remove(frame_proxy)
-    del deck
 
+    # two sleeping pillows, two mustard squares, two green velvet squares, one long mustard pillow in front
     big, t_big = S.make_pillow(size=0.70, n=34, ratio=0.70, pressure=2.6)
-    lum, t_lum = S.make_pillow(size=0.56, n=30, ratio=0.5, pressure=2.6)
-    head = -0.05
-    front = []
-    for sx, roll, yaw in ((-1, 3, 4), (1, -2, -5)):
-        front.append(prop_pillow(big, t_big, CX + sx * 0.385, head, MTOP, 0.49, 1.0, 14, roll, yaw, B["sheet"]))
-    for sx, roll, yaw, y0 in ((-1, -4, -7, front[0]), (1, 5, 6, front[1])):
-        prop_pillow(big, t_big, CX + sx * 0.36, y0, MTOP, 0.49, 0.9, 27, roll, yaw, B["sham"])
-    prop_pillow(lum, t_lum, CX + 0.03, min(front) - t_big * 0.9 - 0.10, MTOP, 0.28, 1.0, 34, 3, -4, B["lumbar"])
+    sq, t_sq = S.make_pillow(size=0.50, n=30, ratio=1.0, pressure=3.0)
+    lum, t_lum = S.make_pillow(size=0.62, n=30, ratio=0.58, pressure=2.6)
+    whites = [prop_pillow(big, t_big, BX + sx * 0.40, head, MTOP, 0.49, 1.0, 12, roll, yaw, B["sheet"])
+              for sx, roll, yaw in ((-1, 2, 3), (1, -2, -4))]
+    golds = [prop_pillow(sq, t_sq, BX + sx * 0.27, y0, MTOP, 0.50, 1.10, 15, roll, yaw, B["mustard"])
+             for sx, roll, yaw, y0 in ((-1, -3, -4, whites[0]), (1, 2, 5, whites[1]))]
+    greens = [prop_pillow(sq, t_sq, BX + dx, y0, MTOP + 0.02, 0.50, 0.98, 24, roll, yaw, B["green"])
+              for dx, roll, yaw, y0 in ((-0.31, -5, -9, golds[0]), (0.27, 4, 6, golds[1]))]
+    prop_pillow(lum, t_lum, BX - 0.02, min(greens) - 0.03, MTOP + 0.05, 0.36, 1.0, 30, 2, -3, B["lumbar"])
 
 
-# ---------------------------------------------------------------- nightstands and lamps
-def bedside_lamp(x, y, z):
-    foot = cyl("lamp foot", 0.05, 0.045, 0.012, (x, y, z + 0.006), B["brass"], verts=48)
-    base = S.sphere("lamp base", 0.085, (x, y, z + 0.012 + 0.105), B["glaze"])
-    base.scale = (1, 1, 1.24)
-    cyl("lamp neck", 0.011, 0.011, 0.13, (x, y, z + 0.222 + 0.065), B["brass"], verts=24)
-    bpy.ops.mesh.primitive_cone_add(vertices=64, radius1=0.16, radius2=0.13, depth=0.21, end_fill_type="NOTHING",
-                                    location=(x, y, z + 0.39))
-    shade = bpy.context.object
-    shade.name = "bedside shade"
-    finish(shade, B["shade"])
-    shade.modifiers.new("solid", "SOLIDIFY").thickness = 0.002
-    S.sphere("bedside bulb", 0.032, (x, y, z + 0.39), glow)
-    del foot
+# ---------------------------------------------------------------- lamps and bedside tables
+def dome_lamp(x, y, z):
+    """A dark green table lamp with a dome shade, about 15 inches tall."""
+    cyl("lamp base", 0.052, 0.046, 0.17, (x, y, z + 0.085), B["glaze"], verts=64)
+    cyl("lamp collar", 0.034, 0.03, 0.012, (x, y, z + 0.176), B["brass"], verts=48)
+    cyl("lamp neck", 0.008, 0.008, 0.10, (x, y, z + 0.23), B["brass"], verts=24)
+    for name, radius, mat in (("lamp dome", 0.150, B["glaze"]), ("lamp dome inside", 0.146, B["inner"])):
+        bm = bmesh.new()
+        bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=32, radius=radius)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.001], context="VERTS")
+        me = bpy.data.meshes.new(name)
+        bm.to_mesh(me)
+        bm.free()
+        o = bpy.data.objects.new(name, me)
+        col.objects.link(o)
+        o.location = (x, y, z + 0.245)
+        o.scale = (1, 1, 0.62)
+        finish(o, mat)
+    S.sphere("lamp finial", 0.009, (x, y, z + 0.245 + 0.150 * 0.62 + 0.006), B["brass"])
+    S.sphere("bedside bulb", 0.028, (x, y, z + 0.275), glow)
 
 
-def nightstand(x, books, left):
+def nightstand(x, books):
     wal = M["walnut"]
     w, d, z0, z1 = 0.50, 0.40, 0.20, 0.56
     yc = -0.03 - d / 2
@@ -251,23 +245,155 @@ def nightstand(x, books, left):
     box("ns back", (w - 0.04, 0.012, z1 - z0 - 0.03), (x, yc + d / 2 - 0.008, (z0 + z1) / 2), wal, grain="x")
     box("ns drawer", (w - 0.048, 0.016, 0.135), (x, yc - d / 2 + 0.012, 0.465), wal, grain="x", bevel=0.002, segs=2)
     cyl("ns knob", 0.009, 0.012, 0.018, (x, yc - d / 2 - 0.004, 0.465), B["brass"], rot=(R(90), 0, 0), verts=24)
-    sx = -1 if left else 1          # the lamp stands on the side away from the bed
-    bedside_lamp(x + sx * 0.10, yc + 0.04, z1)
-    if left:
-        clock = S.ph_model("alarm_clock_01")
-        for o in [o for o in clock if o.name.startswith("wdg_")]:      # the rig's control shapes
-            clock.remove(o)
-            bpy.data.objects.remove(o)
-        place(clock, x + 0.14, yc - 0.09, z1, rot=R(-18), scale=0.8)
-    else:
-        z = z1
-        for yaw in (6, -9):
-            lo, hi = place([books.pop()], x - 0.12, yc - 0.06, z, rot=(0, R(90), R(90 + yaw)))
-            z = hi.z
+    dome_lamp(x - 0.06, yc + 0.03, z1)
+    clock = S.ph_model("alarm_clock_01")
+    for o in [o for o in clock if o.name.startswith("wdg_")]:      # the rig's control shapes
+        clock.remove(o)
+        bpy.data.objects.remove(o)
+    place(clock, x + 0.16, yc - 0.10, z1, rot=R(-18), scale=0.8)
     z = z0 + 0.02
-    for yaw in ((4, -7, 10) if left else (-5, 8)):
+    for yaw in (4, -7, 10):
         lo, hi = place([books.pop()], x + 0.02, yc - 0.01, z, rot=(0, R(90), R(90 + yaw)))
         z = hi.z
+
+
+def side_table(x, books):
+    """A small round table with a pale stone top on bent black legs, on the far side of the bed."""
+    y, r, top = -0.30, 0.215, 0.55
+    cyl("side top", r, r, 0.02, (x, y, top - 0.01), B["stone"], verts=64)
+    for k in range(4):
+        a = R(45 + 90 * k)
+        cx, sy = math.cos(a), math.sin(a)
+        pts = [(x + cx * r * q, y + sy * r * q, zz) for q, zz in ((0.55, top - 0.022), (0.86, top - 0.06), (0.96, top - 0.20), (0.80, 0.24), (0.86, 0.10), (1.0, 0.0))]
+        curve_tube("side leg", pts, 0.009, M["black"])
+    for zz, q in ((top - 0.028, 0.80), (0.22, 0.80)):
+        bpy.ops.mesh.primitive_torus_add(major_radius=r * q, minor_radius=0.008, location=(x, y, zz), major_segments=64, minor_segments=10)
+        finish(bpy.context.object, M["black"])
+    z = top
+    for yaw in (8, -6):
+        lo, hi = place([books.pop()], x - 0.02, y - 0.02, z, rot=(0, R(90), R(90 + yaw)))
+        z = hi.z
+    place(S.ph_model("ceramic_vase_02"), x + 0.09, y + 0.08, top, scale=0.55)
+
+
+# ---------------------------------------------------------------- foot of the bed, reading corner
+def bench():
+    """A walnut bench with a woven seat at the foot of the bed."""
+    w, d, h = 1.22, 0.38, 0.45
+    yc = FOOT - 0.16 - d / 2
+    box("bench seat", (w - 0.05, d - 0.05, 0.03), (BX, yc, h - 0.012), B["woven"], bevel=0.012, segs=3)
+    for sy in (-1, 1):
+        box("bench rail", (w, 0.03, 0.045), (BX, yc + sy * (d / 2 - 0.015), h - 0.03), M["walnut"], grain="x", bevel=0.006)
+        box("bench stretcher", (w - 0.16, 0.02, 0.025), (BX, yc + sy * (d / 2 - 0.04), 0.17), M["walnut"], grain="x", bevel=0.004, segs=2)
+    for sx in (-1, 1):
+        box("bench end rail", (0.03, d - 0.06, 0.045), (BX + sx * (w / 2 - 0.015), yc, h - 0.03), M["walnut"], grain="y", bevel=0.006)
+        for sy in (-1, 1):
+            leg = cyl("bench leg", 0.013, 0.021, h - 0.05, (BX + sx * (w / 2 - 0.06), yc + sy * (d / 2 - 0.04), (h - 0.05) / 2), M["walnut_obj"])
+            leg.rotation_euler = (R(-4 * sy), R(5 * sx), 0)
+
+
+def reading_chair():
+    """The Poly Haven arm chair, re-covered in cognac leather, in the corner by the window."""
+    objs = S.ph_model("modern_arm_chair_01")
+    for o in objs:
+        for slot in o.material_slots:
+            if slot.material and "pillow" in slot.material.name:
+                nt = slot.material.node_tree
+                p = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+                for name, val in (("Base Color", lin("#8a4f2b")), ("Roughness", 0.42), ("Metallic", 0.0)):
+                    for link in list(p.inputs[name].links):
+                        nt.links.remove(link)
+                    p.inputs[name].default_value = val
+    lo, hi = place(objs, 0.60, -0.72, 0.0, rot=R(52))
+    print("chair footprint", [round(v, 2) for v in (lo.x, hi.x, lo.y, hi.y, hi.z)])
+
+
+def lit_back():
+    """Walnut that gives off a little light of its own, for the back of a cabinet.
+
+    In the walkaround a wall can be cut away with the camera behind it. The wall still shades the back of the
+    furniture standing against it, which would show as a black slab, so a thin panel of this goes on the back.
+    """
+    if "walnut back" in bpy.data.materials:
+        return bpy.data.materials["walnut back"]
+    m = M["walnut"].copy()
+    m.name = "walnut back"
+    nt = m.node_tree
+    p = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    if p.inputs["Base Color"].links:
+        nt.links.new(p.inputs["Base Color"].links[0].from_socket, p.inputs["Emission Color"])
+    else:
+        p.inputs["Emission Color"].default_value = p.inputs["Base Color"].default_value
+    p.inputs["Emission Strength"].default_value = 0.55
+    return m
+
+
+def bookshelf(books):
+    """A long low walnut bookcase under the window: open shelves on the left, one door on the right, splayed legs.
+    Built facing -y at the origin, then turned to stand against the left wall."""
+    wal = M["walnut"]
+    w, d, z0, z1 = 1.40, 0.32, 0.16, 0.74
+    open_w = 0.92
+    xa, xb = -w / 2 + 0.022, -w / 2 + open_w
+    parts = [
+        box("bk top", (w, d, 0.024), (0, -d / 2, z1 - 0.012), wal, grain="x", bevel=0.004),
+        box("bk bottom", (w - 0.04, d - 0.01, 0.02), (0, -d / 2 + 0.005, z0 + 0.01), wal, grain="x"),
+        box("bk back", (w - 0.04, 0.012, z1 - z0 - 0.03), (0, -0.008, (z0 + z1) / 2), wal, grain="x"),
+        box("bk back outside", (w, 0.003, z1 - z0), (0, 0.0025, (z0 + z1) / 2), lit_back(), grain="x"),
+        box("bk divider", (0.02, d - 0.02, z1 - z0 - 0.03), (xb + 0.01, -d / 2 + 0.005, (z0 + z1) / 2), wal, grain="z"),
+        box("bk shelf", (open_w - 0.022, d - 0.03, 0.018), ((xa + xb) / 2, -d / 2 + 0.01, (z0 + z1) / 2), wal, grain="x"),
+        box("bk door", (w / 2 - xb - 0.046, 0.018, z1 - z0 - 0.056), ((xb + 0.02 + w / 2 - 0.022) / 2, -d + 0.011, (z0 + z1) / 2 - 0.002), wal, grain="z", bevel=0.002, segs=2),
+        cyl("bk knob", 0.009, 0.012, 0.018, (xb + 0.07, -d - 0.004, (z0 + z1) / 2 + 0.05), B["brass"], rot=(R(90), 0, 0), verts=24),
+    ]
+    for sx in (-1, 1):
+        parts.append(box("bk side", (0.022, d, z1 - z0 - 0.024), (sx * (w / 2 - 0.011), -d / 2, (z0 + z1 - 0.024) / 2), wal, grain="z", bevel=0.002, segs=2))
+        for sy, tilt in ((-d + 0.05, 7), (-0.05, -4)):
+            leg = cyl("bk leg", 0.012, 0.022, z0, (sx * (w / 2 - 0.09), sy, z0 / 2), M["walnut_obj"])
+            leg.rotation_euler = (R(tilt), R(8 * sx), 0)
+            parts.append(leg)
+
+    def row(x0, x1, z, lean=False):
+        x, last = x0, None
+        while books:
+            b = books[-1]
+            lo, hi = S.bbox([b])
+            if x + (hi.x - lo.x) > x1 or hi.z - lo.z > 0.26:
+                if hi.z - lo.z > 0.26:
+                    bpy.data.objects.remove(books.pop())      # too tall for these shelves
+                    continue
+                break
+            books.pop()
+            place([b], x, -d + 0.035, z, ax="lo", ay="lo")
+            parts.append(b.parent)
+            x += hi.x - lo.x + 0.0008
+            last = b
+        if lean and last is not None and books:
+            b = books.pop()
+            place([b], x + 0.004, -d + 0.035, z, rot=(0, R(13), 0), ax="lo", ay="lo")
+            parts.append(b.parent)
+
+    low, mid = z0 + 0.02, (z0 + z1) / 2 + 0.009
+    row(xa + 0.01, xa + 0.50, mid, lean=True)
+    row(xa + 0.30, xb - 0.02, low)
+    z = low
+    for yaw in (95, 84):
+        b = books.pop()
+        lo, hi = place([b], xa + 0.14, -d / 2, z, rot=(0, R(90), R(yaw)))
+        parts.append(b.parent)
+        z = hi.z
+    root = bpy.data.objects.new("bookshelf", None)
+    col.objects.link(root)
+    for o in parts:
+        o.parent = root
+    yc = -2.12
+    root.rotation_euler = (0, 0, R(90))
+    root.location = (0.015, yc, 0)
+    bpy.context.view_layer.update()
+    xt = 0.015 + d / 2
+    lo, hi = place(S.ph_model("potted_plant_02"), xt + 0.01, yc + 0.40, z1, rot=R(30), scale=0.85)
+    print("shelf plant height %.3f" % (hi.z - lo.z))
+    place(S.ph_model("potted_plant_04"), xt, yc - 0.22, z1, rot=R(110), scale=1.5)
+    place(S.ph_model("wooden_bowl_01"), xt, yc - 0.52, z1, scale=0.8)
 
 
 # ---------------------------------------------------------------- dresser wall
@@ -279,6 +405,7 @@ def dresser(books):
         box("dr top", (w, d, 0.024), (0, -d / 2, z1 - 0.012), wal, grain="x", bevel=0.004),
         box("dr bottom", (w - 0.04, d - 0.01, 0.02), (0, -d / 2 + 0.005, z0 + 0.01), wal, grain="x"),
         box("dr back", (w - 0.04, 0.012, z1 - z0 - 0.03), (0, -0.008, (z0 + z1) / 2), wal, grain="x"),
+        box("dr back outside", (w, 0.003, z1 - z0), (0, 0.0025, (z0 + z1) / 2), lit_back(), grain="x"),
         box("dr divider", (0.02, d - 0.03, z1 - z0 - 0.03), (0, -d / 2 + 0.01, (z0 + z1) / 2), wal, grain="z"),
     ]
     for sx in (-1, 1):
@@ -289,8 +416,8 @@ def dresser(books):
             parts.append(leg)
     dh = (z1 - 0.024 - z0 - 0.02 - 4 * 0.006) / 3
     dw = (w - 0.044 - 0.02 - 4 * 0.004) / 2
-    for row in range(3):
-        zc = z0 + 0.02 + 0.006 + dh / 2 + row * (dh + 0.006)
+    for r in range(3):
+        zc = z0 + 0.02 + 0.006 + dh / 2 + r * (dh + 0.006)
         for sx in (-1, 1):
             xc = sx * (0.01 + 0.004 + dw / 2)
             parts.append(box("dr drawer", (dw, 0.018, dh), (xc, -d + 0.011, zc), wal, grain="x", bevel=0.002, segs=2))
@@ -301,101 +428,100 @@ def dresser(books):
     col.objects.link(root)
     for o in parts:
         o.parent = root
-    yc = -2.0
+    yc = -2.05
     root.rotation_euler = (0, 0, R(-90))
     root.location = (W - 0.015, yc, 0)
     bpy.context.view_layer.update()
-    # on top: the plant by the light, a vase, a short stack of books
+    # on top: a second green lamp, flowers, a short stack of books
     xt = W - 0.015 - d / 2
-    lo, hi = place(S.ph_model("potted_plant_02"), xt + 0.02, yc + 0.42, z1, rot=R(140), scale=0.8)
-    print("dresser plant height %.3f" % (hi.z - lo.z))
-    place(S.ph_model("ceramic_vase_01"), xt + 0.04, yc - 0.12, z1, scale=0.8)
+    dome_lamp(xt + 0.04, yc + 0.46, z1)
+    lo, hi = place(S.ph_model("ceramic_vase_01"), xt + 0.02, yc - 0.05, z1, scale=0.8)
+    stems = S.ph_model("anthurium_botany_01")            # the file holds six plants on one spot: keep one
+    keep = [o for o in stems if o.name.endswith("_04_d")]
+    for o in stems:
+        if o not in keep:
+            bpy.data.objects.remove(o)
+    plo, phi = place(keep, xt + 0.02, yc - 0.05, hi.z - 0.05, rot=R(200), scale=0.85)
+    print("dresser vase height %.3f, leaves to %.3f" % (hi.z - lo.z, phi.z - lo.z))
     z = z1
-    for yaw in (3, -6, 9):
-        lo, hi = place([books.pop()], xt - 0.02, yc - 0.46, z, rot=(0, R(90), R(yaw)))
+    for yaw in (3, -6):
+        lo, hi = place([books.pop()], xt - 0.02, yc - 0.48, z, rot=(0, R(90), R(yaw)))
         z = hi.z
-    return yc, z1
+    return yc
 
 
-def taped_notes(yc):
-    """Ten 4 x 6 inch prints stuck to the right wall with paper tape, above the dresser."""
-    names = ["note%d.jpg" % i for i in range(8)] + ["purkinje.jpg", "chick.jpg"]
-    order = [0, 8, 3, 5, 1, 6, 2, 9, 4, 7]
-    x = W - 0.0015
-    for n, k in enumerate(order):
-        r, c = divmod(n, 5)
-        portrait = (n * 7 + r) % 3 == 0
-        pw, ph = (0.102, 0.152) if portrait else (0.152, 0.102)
-        cy = yc + 0.14 - c * 0.20 + rnd.uniform(-0.008, 0.008)
-        cz = 1.58 - r * 0.20 + rnd.uniform(-0.008, 0.008)
-        tilt = R(rnd.uniform(-2.5, 2.5))
-        bm = bmesh.new()
-        uv = bm.loops.layers.uv.new("UVMap")
-        vs = []
-        for u, v in ((0, 0), (1, 0), (1, 1), (0, 1)):
-            a, b = (u - 0.5) * pw, (v - 0.5) * ph
-            ya, zb = a * math.cos(tilt) - b * math.sin(tilt), a * math.sin(tilt) + b * math.cos(tilt)
-            vs.append((bm.verts.new((x - (0.0008 if v == 0 else 0.0), cy - ya, cz + zb)), (u, v)))
-        f = bm.faces.new([p[0] for p in vs])
-        for loop, (_, tex) in zip(f.loops, vs):
-            loop[uv].uv = tex
-        me = bpy.data.meshes.new("taped print")
-        bm.to_mesh(me)
-        bm.free()
-        o = bpy.data.objects.new("taped print", me)
-        col.objects.link(o)
-        mat = S.image_mat("note " + names[k], os.path.join(S.args.tex, names[k]), pw / ph)
-        p = mat.node_tree.nodes["Principled BSDF"]
-        p.inputs["Coat Weight"].default_value = 0.0
-        p.inputs["Roughness"].default_value = 0.45
-        o.data.materials.append(mat)
-        o["hide_with"] = "right"
-        tape = box("paper tape", (0.0006, 0.042, 0.015), (x - 0.0012, cy + rnd.uniform(-0.01, 0.01), cz + ph / 2 * math.cos(tilt) - 0.002),
-                   B["tape"], rot=(R(rnd.uniform(-9, 9)), 0, 0))
-        tape["hide_with"] = "right"
+def wall_frame_right(yc, cz, w, h, frame_mat, m, image, bar):
+    """A framed print on the right wall: frame_at builds it on the back wall, then it is turned to face -x."""
+    before = set(col.objects)
+    S.frame_at(0.0, cz, w, h, frame_mat, m, image, bar=bar)
+    root = bpy.data.objects.new("right wall frame", None)
+    col.objects.link(root)
+    for o in set(col.objects) - before:
+        if o is not root and o.parent is None:
+            o.parent = root
+            o["hide_with"] = "right"
+    root.rotation_euler = (0, 0, R(-90))
+    root.location = (W, yc, 0)
+    bpy.context.view_layer.update()
 
 
-# ---------------------------------------------------------------- the rest
-def art():
-    wal, blk = M["walnut"], M["blackwood"]
-    fw, fh, gap, cz = 17 * IN, 23 * IN, 3 * IN, 1.25 + 23 * IN / 2
-    S.frame_at(CX - fw - gap, cz, fw, fh, wal, 1.75 * IN, "audubon425.jpg")
-    S.frame_at(CX, cz, fw, fh, blk, 2.0 * IN, "tectum.jpg")
-    S.frame_at(CX + fw + gap, cz, fw, fh, wal, 1.75 * IN, "audubon395.jpg")
+def art(dresser_y):
+    """Two landscape paintings in gilt frames over the bed, and one Cajal drawing in a wide mat over the dresser."""
+    bar = 1.4 * IN
+    fw, fh, gap = 24 * IN + 2 * bar, 20 * IN + 2 * bar, 3 * IN
+    cz = 1.22 + fh / 2
+    for sx, image in ((-1, "land1.jpg"), (1, "land2.jpg")):
+        S.frame_at(BX + sx * (fw + gap) / 2, cz, fw, fh, B["gilt"], 0.0, image, bar=bar, depth=0.034)
+        p = bpy.data.materials["img " + image].node_tree.nodes["Principled BSDF"]     # oil on canvas, no glass
+        p.inputs["Coat Weight"].default_value = 0.15
+        p.inputs["Coat Roughness"].default_value = 0.3
+        p.inputs["Roughness"].default_value = 0.5
+    wall_frame_right(dresser_y - 0.08, 1.50, 16 * IN, 20 * IN, B["gilt"], 3.4 * IN, "purkinje.jpg", 0.8 * IN)
 
 
 def rug():
-    box("rug", (2.6, 2.3, 0.011), (CX, -2.0, 0.0055), B["rug"], bevel=0.004, segs=3)
+    # a flat-woven ochre rug with a narrow cream border
+    box("rug border", (2.1, 2.5, 0.010), (BX, -2.15, 0.005), B["rug edge"], bevel=0.004, segs=3)
+    box("rug", (2.1 - 0.14, 2.5 - 0.14, 0.011), (BX, -2.15, 0.0055), B["rug"], bevel=0.002, segs=2)
 
 
-def basket():
-    lo, hi = place(S.ph_model("wicker_basket_02"), 0.42, -0.42, 0.0, rot=R(25))
-    print("basket size", [round(hi[i] - lo[i], 3) for i in range(3)])
+def corner_fill():
+    """The back wall carries on behind the side walls. With a side wall cut away in the walkaround that strip
+    would show as a black band (the hidden wall still shades it), so it gets a wall-coloured panel that lights itself."""
+    m = flat("wall end", "#efeadf", rough=0.9)
+    p = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    p.inputs["Emission Color"].default_value = lin("#efeadf")
+    p.inputs["Emission Strength"].default_value = 0.6
+    for x in (-0.1, W + 0.1):
+        box("corner fill", (0.2, 0.002, S.ROOM_H), (x, -0.001, S.ROOM_H / 2), m)
 
 
 def main():
     win = S.shell()
-    curtains(win)
-    art()
+    corner_fill()
+    roller_shade(win)
     rug()
     bed()
+    rnd.seed(11)        # the same books and texture offsets whichever headboard and throw were built
     books = [o for o in S.ph_model("decorative_book_set_01") if o.type == "MESH"]
     rnd.shuffle(books)
-    nightstand(CX - MW / 2 - 0.06 - 0.25, books, True)
-    nightstand(CX + MW / 2 + 0.06 + 0.25, books, False)
-    yc, _ = dresser(books)
+    nightstand(BX - MW / 2 - 0.06 - 0.25, books)
+    side_table(BX + MW / 2 + 0.06 + 0.225, books)
+    yc = dresser(books)
+    bookshelf(books)
     for leftover in books:
         bpy.data.objects.remove(leftover)
-    taped_notes(yc)
-    basket()
+    art(yc)
+    bench()
+    reading_chair()
     S.lights(win)
-    bpy.data.lights["window light"].energy = 70      # a smaller room with a white bed needs less light than the living room
-    bpy.data.lights["room fill"].energy = 9
+    bpy.data.lights["window light"].energy = 80      # a smaller room with a white bed needs less light than the living room
+    bpy.data.lights["room fill"].energy = 10
     bpy.data.lights["sun"].energy = 4.2
     # the still is taken from just outside the room, through the wall opposite the bed
-    S.camera(loc=(0.50, -4.55, 1.50), target=(2.32, -0.90, 0.74), lens=27, focus=4.0)
+    S.camera(loc=(1.0, -5.2, 1.45), target=(2.25, -0.90, 0.78), lens=26, focus=4.4)
     bpy.data.objects["front wall"].visible_camera = False
-    S.ORBIT.update(target=(CX, -1.15, 0.80), radius=3.7, height=1.35)
+    S.ORBIT.update(target=(BX - 0.3, -1.2, 0.80), radius=3.7, height=1.35)
     S.finish_and_render()
 
 

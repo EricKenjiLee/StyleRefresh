@@ -44,10 +44,16 @@ PHOTOS = {
 NOTES = [("cape_hill", 0.30, 0.50, 0.10, 1.5), ("umhlanga_sunrise", 0.20, 0.52, 0.09, 0.67), ("cannon", 0.15, 0.50, 0.12, 1.5),
          ("goegap", 0.80, 0.50, 0.10, 1.5), ("kiara_1_dawn", 0.80, 0.50, 0.08, 0.67), ("spiaggia_di_mondello", 0.20, 0.50, 0.10, 1.5),
          ("golden_gate_hills", 0.20, 0.50, 0.10, 1.5), ("golden_gate_hills", 0.85, 0.50, 0.08, 0.67)]
-# bedroom art, public domain, from Wikimedia Commons (File:425_Columbian_Humming_Bird.jpg,
-# File:395_I._Audubon's_Warbler_-_2._Hermit_Warbler_-_3._Black-throated_gray_Warbler.jpg, File:SparrowTectum.jpg)
+# bedroom art, public domain, from Wikimedia Commons. Draft 2 uses two Granville Redmond paintings
+# (File:Granville_Redmond_-_California_poppy_field.jpg, 1915; File:Granville_Redmond_-_Afternoon_(Study).jpg, 1917).
+# Draft 1 used File:425_Columbian_Humming_Bird.jpg,
+# File:395_I._Audubon's_Warbler_-_2._Hermit_Warbler_-_3._Black-throated_gray_Warbler.jpg and File:SparrowTectum.jpg.
 COMMONS = "https://upload.wikimedia.org/wikipedia/commons/"
 ART = {
+    "redmond_poppy.jpg": COMMONS + "thumb/d/dc/Granville_Redmond_-_California_poppy_field.jpg/"
+                         "1280px-Granville_Redmond_-_California_poppy_field.jpg",
+    "redmond_afternoon.jpg": COMMONS + "thumb/d/de/Granville_Redmond_-_Afternoon_%28Study%29.jpg/"
+                             "1280px-Granville_Redmond_-_Afternoon_%28Study%29.jpg",
     "audubon425_sheet.jpg": COMMONS + "thumb/1/15/425_Columbian_Humming_Bird.jpg/1280px-425_Columbian_Humming_Bird.jpg",
     "audubon395_sheet.jpg": COMMONS + "thumb/a/a3/395_I._Audubon%27s_Warbler_-_2._Hermit_Warbler_-_3._Black-throated_gray_Warbler.jpg/"
                                 "1280px-395_I._Audubon%27s_Warbler_-_2._Hermit_Warbler_-_3._Black-throated_gray_Warbler.jpg",
@@ -120,6 +126,14 @@ def main(root, art):
         if not os.path.exists(os.path.join(art, name)):
             get(url, os.path.join(art, name))
             time.sleep(10)                      # Wikimedia asks automated clients to go slowly
+    # the two landscapes hang as a pair of 20 x 16 in prints: crop both to 5:4 (cx = centre of the crop across the width)
+    for src, name, cx in (("redmond_poppy", "land1", 0.60), ("redmond_afternoon", "land2", 0.5)):
+        im = Image.open(os.path.join(art, src + ".jpg")).convert("RGB")
+        w = min(im.width, int(im.height * 1.25))
+        h = int(w / 1.25)
+        x0 = min(max(int(im.width * cx - w / 2), 0), im.width - w)
+        y0 = (im.height - h) // 2
+        im.crop((x0, y0, x0 + w, y0 + h)).save(os.path.join(art, name + ".jpg"), quality=92)
     # the sparrow drawing is a small scan: set it on a sheet of cream paper so it fills its frame like a print
     # the Audubon scans show the whole sheet: keep the printed plate in the middle
     for name, (x0, y0, x1, y1) in {"audubon425": (0.275, 0.25, 0.755, 0.745), "audubon395": (0.245, 0.245, 0.725, 0.74)}.items():

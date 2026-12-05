@@ -69,59 +69,72 @@ const EVIDENCE = [
   [17, '“I love the wall and sofa contrast with a flat rug.”'],
 ];
 
-const BEDDINGS = { ivory: 'Ivory linen', moss: 'Moss green linen' };
-const BED_WALLS = { white: 'Warm white', sage: 'Pale sage behind the bed' };
+const HEADBOARDS = { wood: 'Walnut panel', cream: 'Cream upholstered' };
+const THROWS = { rust: 'Poppy-orange throw', none: 'No throw' };
 const BED_BRIEF = [
   ['size', 'Rough size of the bedroom, and which wall the bed goes on', 'e.g. about 11 × 12 ft, bed opposite the door'],
-  ['bed', 'Bed size, and do you already own a frame or mattress?', 'the draft assumes a queen'],
+  ['headboard', 'The headboard you already have: what is it made of, what color, how tall?', 'e.g. oak slats, 48 in high'],
+  ['bed', 'Bed size', 'the draft assumes a queen'],
   ['light', 'Where is the window, and do you need the room dark to sleep?', 'e.g. east window, yes'],
-  ['closet', 'Is there a closet, or does the dresser hold everything?', ''],
-  ['keep', 'Bedroom furniture you already own and are keeping', 'e.g. dresser, nothing'],
+  ['keep', 'Other bedroom furniture you already own and are keeping', 'e.g. dresser, nothing'],
   ['budget', 'Budget for this room', 'a range is fine'],
 ];
 const BED_PIECES = [
-  { key: 'bed-art', n: 1, title: 'Two Audubon plates and a Cajal',
-    spec: 'Three matching frames, 17 × 23 inches, in a row over the headboard. Left: Audubon’s plate 425, the “Columbian Humming Bird”, which is Anna’s hummingbird. Right: plate 395, with Audubon’s, Hermit and Black-throated Gray warblers. Center, in black: Cajal’s section through the optic tectum of a sparrow (1905).',
-    why: 'You like frames hung close and in order (plates 13 and 27), and a row of three is the calmest version of that. The warbler plate answers the poster in the next room, and the Cajal is one more bird brain. All three are public domain. The Cajal scan is small, so I would look for a print-quality copy in the next round.' },
-  { key: 'bed-bed', n: 2, title: 'Bed',
-    spec: 'Queen. A low walnut platform with a plain panel headboard about 41 inches high, on tapered legs.',
-    why: 'The wood tones you kept upvoting (plates 5, 10 and 29), in the same walnut as the coffee table. Nothing carved or turned, which is what you disliked on plate 58.' },
+  { key: 'bed-paintings', n: 1, title: 'Two California landscapes',
+    imgs: [['art/redmond-poppy-field.jpg', 'Granville Redmond, California poppy field, 1915'], ['art/redmond-afternoon.jpg', 'Granville Redmond, Afternoon (Study), 1917']],
+    spec: 'Two paintings by Granville Redmond: “California poppy field” (1915) on the left and “Afternoon (Study)” (1917) on the right. Printed on canvas at 24 × 20 inches each, in plain gilt frames, hung side by side 3 inches apart with the bottom edge about 7 inches above the headboard.',
+    why: 'On B12 you pinned “The paintings with these pillows is absolutely sublime”, and on B14 “Great painting. It’s a focal piece that really brightens the room.” So the room starts from a pair of paintings and takes its colors from them: oak green, dry-grass gold and poppy orange. Both are in the public domain. The originals are small (12 × 18 and 11 × 14 inches) and not the same shape, so the poppy field is cropped to the shape of the other and loses about a sixth of its width on the left.' },
+  { key: 'bed-bed', n: 2, title: 'Bed and headboard',
+    spec: 'Queen, on a low frame. The headboard in the picture is a stand-in for the one you already own. The switch above the picture shows a walnut panel or a cream upholstered one, both about 41 inches high.',
+    why: 'You wrote on B21 that you already have a headboard, so I am not choosing one. Tell me what yours is in the questions below and I will model it. Of the two stand-ins, walnut follows your pin on B1 (“Like the wood”), and cream is what the bed on B12 has.' },
   { key: 'bed-bedding', n: 3, title: 'Bedding',
-    spec: 'A linen duvet in ivory or moss green, with shams in the other color. One warbler-yellow lumbar pillow and a slate-blue knit throw across the foot. Use the switch above the picture to compare.',
-    why: 'Your pin on plate 31: “cohesive but contrasting pillows.” The colors are the ones taken from the poster for the sofa pillows, so the two rooms match, and plate 42 had “not enough color”.' },
-  { key: 'bed-nightstands', n: 4, title: 'Nightstands',
-    spec: 'A pair in walnut, about 20 inches wide, with one drawer over an open shelf, on tapered legs.',
-    why: 'They repeat the coffee table from plates 28 and 32. The open shelf holds the books you are reading, so the top stays clear.' },
-  { key: 'bed-lamps', n: 5, title: 'Bedside lamps',
-    spec: 'A pair with slate-blue glazed ceramic bases, brass necks and linen drum shades. Warm bulbs.',
-    why: 'You voted down all three bedrooms in the deck as too dark (plates 34, 39 and 47) and liked the light on plate 30. Two lamps with pale shades keep the room bright after sunset.' },
-  { key: 'bed-curtains', n: 6, title: 'Curtains',
-    spec: 'Full-length ivory linen on a thin black rod, hung high and wider than the window so the glass stays clear by day. Add a blackout liner or a roller shade behind them if you sleep past sunrise.',
-    why: 'Daylight is what you liked on plate 30. Pale linen softens the sun without darkening the room.' },
-  { key: 'bed-rug', n: 7, title: 'Rug',
-    spec: 'Flat-woven wool or jute in oatmeal, about 8 × 10 feet, under the lower two-thirds of the bed so you step onto it on both sides.',
-    why: '“Hate shag rugs!” It is plain because plate 1 had “too many lines”.' },
-  { key: 'bed-dresser', n: 8, title: 'Dresser',
-    spec: 'Walnut, six drawers, about 55 inches wide, brass bar pulls, tapered legs. It stands on the wall to the right of the bed.',
-    why: 'More of the wood you like, and its top is the one surface for display. Plate 33 has a dresser dressed like this, with “slightly disjointed pieces that somehow still work”.' },
-  { key: 'bed-notes', n: 9, title: 'The taped strip of field notes', hidden: true,
-    spec: 'Ten 4 × 6 prints stuck to the wall above the dresser with paper tape, in two loose rows: recent sightings, postcards, a figure you like. It is on the side wall, so it shows in the picture and not in the flat sketch.',
-    why: 'Your pin on plate 31: “The taped on photos with carpentry tape I sort of love.” This is the piece I left out of the living room. It is the one informal thing in the bedroom, and it is meant to change.' },
-  { key: 'bed-plant', n: 10, title: 'One plant',
-    spec: 'A leafy plant in a terracotta pot on the dresser, at the end nearest the window.',
-    why: '“Wayyy too many plants” on plate 12, so the bedroom gets one.' },
-  { key: 'bed-objects', n: 11, title: 'Small things',
-    spec: 'A wind-up alarm clock, short stacks of books, and a lidded basket in the corner for the spare blanket. No desk.',
-    why: 'Plate 45: “I’m not at home to be at work.” The microscope and binoculars stay in the living room, so this room has nothing to look after.' },
-  { key: 'bed-walls', n: 12, title: 'Walls',
-    spec: 'Warm white, or one pale sage wall behind the bed. Use the switch above the picture to compare.',
-    why: 'The same two options as the living room, so one can of paint covers both. Plate 4 was too dark for you, and so was every bedroom in the deck.' },
+    spec: 'Plain white cotton: duvet, sheets and two sleeping pillows. Optionally one poppy-orange knit throw folded across the foot. Use the switch above the picture to compare.',
+    why: 'White bedding is what lets the pillows and paintings carry the color on B12. You disliked the patterned bedspread on B10 and the paisley pillow on B7, so nothing here has a print. The throw comes from your pin on B6, “A couple of high contrast bed pieces is nice”, and its color is the poppies in the left painting.' },
+  { key: 'bed-pillows', n: 4, title: 'Pillows',
+    spec: 'Two 20-inch squares in mustard linen, two in deep green velvet, and one long mustard velvet pillow in front.',
+    why: 'Your pin on B12: “I adore the contrasting pillows that match the paintings.” The green is the oaks and the mustard is the hills in the two paintings. If you change the paintings, these change with them.' },
+  { key: 'bed-lamps', n: 5, title: 'Green dome lamps',
+    spec: 'A pair of small table lamps in dark green glaze with a dome shade and brass fittings, about 14 inches high. One on the nightstand, one on the dresser. Warm bulbs.',
+    why: 'Your pin on B12: “The choice of lamp is incredible too.” This is that lamp. The second one puts light on the other side of the room, since B15 and B32 were too dark for you.' },
+  { key: 'bed-nightstands', n: 6, title: 'Nightstand and side table',
+    spec: 'On the window side, a walnut nightstand about 20 inches wide with a drawer over an open shelf. On the other side, a small round table with a pale stone top on thin black legs.',
+    why: 'B12 does the same thing: a wooden nightstand on one side and a small round table on the other. The unmatched pair keeps the wall from looking like a hotel, and the small table leaves room for the dresser.' },
+  { key: 'bed-bench', n: 7, title: 'Bench at the foot of the bed',
+    spec: 'Walnut with a woven seat, about 48 inches long and 18 inches high.',
+    why: 'Your pin on B5: “I like a seat at the foot of the bed.” A bench does that in very little floor space, and it is somewhere to put on shoes.' },
+  { key: 'bed-chair', n: 8, title: 'Reading chair',
+    spec: 'A low lounge chair in cognac leather on a walnut frame, in the corner between the window and the bed, turned toward the room.',
+    why: 'On B3 you wrote that the couch “should be replaced by lounging chair for reading”. It sits by the window for daylight and next to the bookshelf. Cognac leather was a favorite of yours in the living-room deck, and here it sits close to the orange of the poppies.' },
+  { key: 'bed-bookshelf', n: 9, title: 'Low bookshelf',
+    spec: 'Walnut, about 55 inches long, 29 inches high and 13 inches deep, on splayed legs. Open shelves for two thirds of its length and one door at the end. It stands under the window.',
+    why: 'On B21 you pinned the headboard with built-in cubbies: “Maybe repurposing the style for a bookshelf?” This takes its open compartments, flat front and angled legs. It is low enough to sit under a window sill, so it costs no wall space.' },
+  { key: 'bed-plants', n: 10, title: 'Plants',
+    spec: 'Two on the bookshelf, in the window light: one leafy plant in a terracotta pot and a small succulent in a white pot. A few cut leaves in a white vase on the dresser.',
+    why: 'On B19 you wrote “A little too white but I like the plants”. In the living-room deck a crowd of plants was too much for you, so this stops at two pots.' },
+  { key: 'bed-rug', n: 11, title: 'Rug',
+    spec: 'Flat-woven wool in ochre with a narrow cream border, about 7 × 8 feet, under the lower half of the bed and the bench.',
+    why: 'B12 has a rug in this color, and it answers “A little too white” on B19 by warming the whole floor. It is flat because of what you said about shag rugs in the first deck.' },
+  { key: 'bed-dresser', n: 12, title: 'Dresser',
+    spec: 'Walnut, six drawers, about 55 inches wide, brass pulls, tapered legs, on the wall opposite the window. On top: the second green lamp, the vase and a short stack of books.',
+    why: 'B12 and B9 both have a wooden dresser with a few things on top. This one is the same walnut as the nightstand, bench and bookshelf, so the wood reads as one set.' },
+  { key: 'bed-cajal', n: 13, title: 'One Cajal drawing',
+    imgs: [['art/cajal-purkinje-pigeon.jpg', 'Cajal’s drawing of Purkinje cells in the pigeon cerebellum']],
+    spec: 'Cajal’s Purkinje cells of the pigeon cerebellum, printed at about 9 × 13 inches in a wide mat and a thin gilt frame, 18 × 22 inches overall, above the dresser.',
+    why: 'B12 has a small sepia print of a tree in a wide mat and a gilt frame. A Purkinje cell has the same branching shape and the subject is yours, so the room keeps one piece of neurobiology. The birds stay in the living room. If you miss them here, the two Audubon plates from the first draft would fit this spot or the wall beside the window.' },
+  { key: 'bed-shade', n: 14, title: 'Window shade',
+    spec: 'A white roller shade fitted inside the window frame. A blackout version looks the same from inside.',
+    why: 'You pinned “I don’t like curtains like this” on B10, and B12 has a plain roller shade. It also leaves the wall under the window free for the bookshelf.' },
+  { key: 'bed-walls', n: 15, title: 'Walls',
+    spec: 'Warm white on all four walls. No accent wall.',
+    why: 'The room you called perfect has white walls, and you voted down the gray, blue, green and teal ones. B9, with its terracotta walls, is the one colored room you upvoted, so say so on this card if you want to try that instead. The pale sage option from the first draft is gone. White needs no landlord.' },
 ];
 const BED_EVIDENCE = [
-  [24, '“Love the clean and cohesive feel.”'],
-  [13, '“Love the paintings organized this way.”'],
-  [31, '“Excellent cohesive but contrasting pillows.”'],
-  [30, '“…I like the lighting.”'],
+  ['B12', '“This is the look of cohesiveness that this process should aspire to.”'],
+  ['B20', '“Another view of the perfect room!”'],
+  ['B5', '“I like a seat at the foot of the bed.”'],
+  ['B3', '“…the couch should be replaced by lounging chair for reading.”'],
+  ['B21', '“Maybe repurposing the style for a bookshelf?”'],
+  ['B6', '“A couple of high contrast bed pieces is nice.”'],
 ];
 
 /* ---------- the sketch: front view of the sofa wall, 10 units to the inch ---------- */
@@ -234,49 +247,53 @@ const sketch = () => `<svg id="sketch" viewBox="0 0 1840 1130" role="img" aria-l
   ${rug()}${gallery()}${plant()}${bookcase()}${sofa()}${lamp()}${table()}${chair()}${spots()}
 </svg>`;
 
-/* ---------- the bedroom sketch: the bed wall seen from the foot of the bed, same scale ---------- */
-function bedSketch() {
-  const SLATE = '#5d7482', LINEN = '#f1ecdf', BRASS = '#b48a45';
-  const nightstand = x => `<rect x="${x - 102}" y="740" width="204" height="11" fill="${WOOD_DK}"/><rect x="${x - 98}" y="751" width="196" height="130" fill="${WOOD}"/>` +
-    `<rect x="${x - 88}" y="758" width="176" height="54" fill="#96654a"/><circle cx="${x}" cy="785" r="6" fill="${BRASS}"/>` +
-    `<rect x="${x - 88}" y="822" width="176" height="50" fill="#4a2f1f"/>` +
-    `<rect x="${x - 60}" y="858" width="96" height="14" fill="#c9b68f"/><rect x="${x - 52}" y="845" width="84" height="13" fill="${SLATE}"/>` +
-    `<path d="M${x - 88} 881 h16 l-4 79 h-9 Z M${x + 72} 881 h16 l-3 79 h-9 Z" fill="${WOOD_DK}"/>`;
-  const lamp = x => `<ellipse cx="${x}" cy="736" rx="20" ry="4" fill="${BRASS}"/><ellipse cx="${x}" cy="696" rx="33" ry="41" fill="${SLATE}"/>` +
-    `<rect x="${x - 4}" y="608" width="8" height="50" fill="${BRASS}"/><path d="M${x - 62} 640 L${x - 50} 558 H${x + 50} L${x + 62} 640 Z" fill="#f4e9cf"/>`;
-  const pillow = (x, y, w, h, fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="26" fill="${fill}"/>`;
-  const art = frame(495, 238, 170, 230, WOOD_DK, 16, pic('art/audubon-425.jpg')) + frame(695, 238, 170, 230, INK, 20, pic('art/cajal-sparrow-tectum.jpg')) +
-    frame(895, 238, 170, 230, WOOD_DK, 16, pic('art/audubon-395.jpg'));
-  const curtain = `<rect x="0" y="4" width="96" height="7" fill="${INK}"/><path d="M10 11 H78 V946 H10 Z" fill="#ebe5d6"/>` +
-    [24, 40, 56, 70].map(x => `<path d="M${x} 11 V946" stroke="#d3cab6" stroke-width="3"/>`).join('');
-  const bed = `<rect x="440" y="547" width="680" height="310" rx="6" fill="${WOOD}"/>` +
-    pillow(498, 588, 276, 168, LINEN) + pillow(786, 588, 276, 168, LINEN) + pillow(516, 636, 250, 132, 'var(--sham)') + pillow(796, 636, 250, 132, 'var(--sham)') +
-    `<rect x="656" y="688" width="250" height="84" rx="30" fill="#dcae3c"/>` +
-    `<rect x="466" y="742" width="628" height="118" rx="20" fill="var(--duvet)"/><path d="M500 800 q140 26 280 0 t280 4" stroke="var(--duvet-dk)" stroke-width="4" fill="none"/>` +
-    `<path d="M458 748 q0 -10 14 -10 H1088 q14 0 14 10 V838 h-22 V784 H480 V838 h-22 Z" fill="#4f6676"/>` +
-    `<rect x="474" y="852" width="612" height="42" fill="${WOOD}"/><path d="M492 894 h22 l-5 66 h-12 Z M1046 894 h22 l-5 66 h-12 Z" fill="${WOOD_DK}"/>`;
-  const clock = `<circle cx="408" cy="716" r="22" fill="#dfe5e2" stroke="#7e908c" stroke-width="5"/><path d="M408 716 v-12 M408 716 l9 5" stroke="#2a2d2b" stroke-width="3"/>`;
-  const stack = `<rect x="1118" y="726" width="96" height="14" fill="#c9b68f"/><rect x="1126" y="713" width="84" height="13" fill="#b45f3c"/>`;
-  const basket = `<path d="M118 892 H206 L198 960 H126 Z" fill="#b98d54"/><path d="M114 884 H210 V896 H114 Z" fill="#a37a45"/>`;
-  const dresser = `<rect x="1376" y="645" width="184" height="12" fill="${WOOD_DK}"/><rect x="1380" y="657" width="180" height="240" fill="${WOOD}"/>` +
-    `<path d="M1392 897 h18 l-4 63 h-10 Z M1528 897 h18 l-3 63 h-10 Z" fill="${WOOD_DK}"/>` +
-    `<path d="M1420 645 h96 l-12 -76 h-72 Z" fill="#c0683f"/>` +
-    `<path d="M1468 569 q-56 -40 -86 -10 M1468 569 q-8 -70 -44 -92 M1468 569 q30 -72 66 -62 M1468 569 q56 -22 78 14 M1468 569 q-30 -50 -4 -110" stroke="#4f8a4a" stroke-width="12" fill="none" stroke-linecap="round"/>`;
-  const rug = `<path d="M250 986 H1310 L1420 1112 H140 Z" fill="#d6c6a8"/>`;
-  const P = { 1: [780, 212], 2: [1118, 548], 3: [780, 822], 4: [1202, 850], 5: [318, 540], 6: [44, 300], 7: [240, 1066], 8: [1470, 780], 10: [1470, 440], 11: [162, 866], 12: [150, 84] };
-  const spots = Object.entries(P).map(([n, [x, y]]) => `<g class="spot" data-n="${n}" tabindex="0" role="button" aria-label="Piece ${n}"><circle cx="${x}" cy="${y}" r="25"/><text x="${x}" y="${y + 8}" text-anchor="middle">${n}</text></g>`).join('');
-  return `<svg id="sketch" viewBox="0 0 1560 1130" role="img" aria-label="Front view of the bed wall: three framed prints in a row above a walnut bed with pale bedding, a nightstand and lamp on each side, a curtain on the left and a dresser with a plant on the right">
-  <rect width="1560" height="960" fill="var(--wall)"/>
-  <rect y="924" width="1560" height="36" fill="#f4efe4"/><rect y="922" width="1560" height="3" fill="rgba(0,0,0,.08)"/>
-  <rect y="960" width="1560" height="170" fill="#c8a47a"/><path d="M0 1010 H1560 M0 1066 H1560" stroke="rgba(90,60,30,.18)" stroke-width="2"/>
-  ${rug}${art}${curtain}${nightstand(358)}${nightstand(1202)}${lamp(318)}${lamp(1242)}${clock}${stack}${bed}${basket}${dresser}${spots}
+/* ---------- the bedroom plan: seen from above, bed wall at the top, same scale. Positions are in metres, as in render/scene_bedroom.py ---------- */
+function bedPlan() {
+  const U = 393.7, W = 3.9624, D = 3.8, BX = 2.44, GREEN = '#2f4a33', MUSTARD = '#c2932f', BRASS = '#b48a45', LEAF = '#5f9a55';
+  const n = v => Math.round(v * U);
+  const rect = (x0, y0, x1, y1, fill, more) => `<rect x="${n(x0)}" y="${n(-y1)}" width="${n(x1 - x0)}" height="${n(y1 - y0)}" fill="${fill}" ${more || ''}/>`;   // y0 is the edge nearer the viewer
+  const disc = (x, y, r, fill, more) => `<circle cx="${n(x)}" cy="${n(-y)}" r="${n(r)}" fill="${fill}" ${more || ''}/>`;
+  const lamp = (x, y) => disc(x, y, 0.14, GREEN) + disc(x, y, 0.035, BRASS);
+  const leaves = (x, y, r) => [0, 60, 120, 180, 240, 300].map(a => `<ellipse cx="${n(x)}" cy="${n(-y) - n(r * 0.55)}" rx="${n(r * 0.3)}" ry="${n(r * 0.55)}" fill="${LEAF}" transform="rotate(${a + 15} ${n(x)} ${n(-y)})"/>`).join('');
+  const room = `<rect x="-36" y="-36" width="${n(W) + 72}" height="${n(D) + 72}" fill="#f4efe4"/>` + rect(0, -D, W, 0, '#c8a47a') +
+    [0.5, 1, 1.5, 2, 2.5, 3, 3.5].map(x => `<path d="M${n(x)} 0 V${n(D)}" stroke="rgba(90,60,30,.16)" stroke-width="2"/>`).join('') +
+    `<rect x="-36" y="${n(1.2)}" width="36" height="${n(1.8)}" fill="#bcd3e0"/><rect x="-14" y="${n(1.2)}" width="8" height="${n(1.8)}" fill="#fbf9f3"/>` +
+    `<text x="-48" y="${n(2.1)}" transform="rotate(-90 -48 ${n(2.1)})" text-anchor="middle" class="plan-label">window</text>` +
+    `<text x="${n(W / 2)}" y="${n(D) + 76}" text-anchor="middle" class="plan-label">the picture above looks in from this side</text>`;
+  const art = rect(BX - 0.72, 0.012, BX - 0.04, 0.062, '#c9a24c') + rect(BX + 0.04, 0.012, BX + 0.72, 0.062, '#c9a24c') + rect(W + 0.012, -2.355, W + 0.062, -1.905, '#c9a24c');
+  const rug = rect(BX - 1.05, -3.4, BX + 1.05, -0.9, '#ddd3bd') + rect(BX - 0.98, -3.33, BX + 0.98, -0.97, '#b8923f');
+  const pillow = (x, y, w, d, fill, rot) => `<rect x="${n(x - w / 2)}" y="${n(-y - d / 2)}" width="${n(w)}" height="${n(d)}" rx="22" fill="${fill}" stroke="rgba(0,0,0,.18)" stroke-width="2" transform="rotate(${rot} ${n(x)} ${n(-y)})"/>`;
+  const bed = rect(BX - 0.862, -0.09, BX + 0.862, -0.01, 'var(--head)', 'rx="6"') +
+    rect(BX - 0.80, -2.11, BX + 0.80, -0.09, '#f1eee6', 'rx="26" stroke="rgba(0,0,0,.16)" stroke-width="2"') +
+    `<path d="M${n(BX - 0.80)} ${n(0.98)} H${n(BX + 0.80)}" stroke="rgba(0,0,0,.12)" stroke-width="3"/>` +
+    rect(BX - 0.82, -2.0, BX + 0.82, -1.56, '#b4552d', 'rx="12" opacity="var(--throw-o)"') +
+    pillow(BX - 0.37, -0.33, 0.68, 0.40, '#fbfaf6', 0) + pillow(BX + 0.37, -0.33, 0.68, 0.40, '#fbfaf6', 0) +
+    pillow(BX - 0.28, -0.50, 0.48, 0.30, MUSTARD, -4) + pillow(BX + 0.28, -0.50, 0.48, 0.30, MUSTARD, 5) +
+    pillow(BX - 0.33, -0.70, 0.48, 0.30, GREEN, 6) + pillow(BX + 0.33, -0.70, 0.48, 0.30, GREEN, -5) +
+    pillow(BX - 0.02, -0.90, 0.62, 0.24, MUSTARD, -2);
+  const bench = rect(BX - 0.61, -2.632, BX + 0.61, -2.252, WOOD, 'rx="6"') + rect(BX - 0.57, -2.60, BX + 0.57, -2.285, '#dccba2', 'rx="4"');
+  const nightstand = rect(1.118, -0.43, 1.618, -0.03, WOOD, 'rx="4"') + lamp(1.30, -0.21) + disc(1.50, -0.30, 0.05, '#dfe5e2', 'stroke="#7e908c" stroke-width="4"');
+  const sidetable = disc(3.487, -0.30, 0.215, '#dcd7cb', `stroke="${INK}" stroke-width="5"`) + rect(3.41, -0.36, 3.55, -0.26, '#b45f3c');
+  const chair = `<g transform="translate(${n(0.60)} ${n(0.72)}) rotate(-52)"><rect x="-150" y="-158" width="300" height="316" rx="18" fill="${WOOD}"/>` +
+    `<rect x="-122" y="-150" width="244" height="92" rx="24" fill="#a95f33"/><rect x="-122" y="-64" width="244" height="212" rx="26" fill="#b5683a"/>` +
+    `<rect x="-150" y="-70" width="24" height="210" rx="8" fill="${WOOD_DK}"/><rect x="126" y="-70" width="24" height="210" rx="8" fill="${WOOD_DK}"/></g>`;
+  const shelf = rect(0.015, -2.82, 0.335, -1.42, WOOD, 'rx="4"') + disc(0.175, -1.72, 0.14, '#c0683f') + leaves(0.175, -1.72, 0.30) +
+    disc(0.175, -2.34, 0.10, '#f3f0e8') + leaves(0.175, -2.34, 0.13) + disc(0.175, -2.64, 0.09, '#9a6a48', `stroke="${WOOD_DK}" stroke-width="4"`);
+  const dresser = rect(W - 0.475, -2.75, W - 0.015, -1.35, WOOD, 'rx="4"') + lamp(W - 0.21, -1.59) + disc(W - 0.225, -2.10, 0.07, '#f3f0e8') + leaves(W - 0.225, -2.10, 0.16) +
+    rect(W - 0.33, -2.61, W - 0.15, -2.47, '#51626b') + rect(W - 0.31, -2.59, W - 0.17, -2.48, '#c9b68f');
+  const P = { 1: [BX, 0.04], 2: [BX + 0.70, -0.05], 3: [BX + 0.30, -1.30], 4: [BX, -0.62], 5: [1.30, -0.21], 6: [3.487, -0.52], 7: [BX, -2.44], 8: [0.60, -0.72], 9: [0.175, -2.05], 10: [0.175, -1.50],
+    11: [BX - 0.86, -3.12], 12: [W - 0.245, -1.86], 13: [W + 0.03, -2.13], 14: [-0.02, -1.36], 15: [3.55, -3.84] };
+  const spots = Object.entries(P).map(([k, [x, y]]) => `<g class="spot" data-n="${k}" tabindex="0" role="button" aria-label="Piece ${k}"><circle cx="${n(x)}" cy="${n(-y)}" r="27"/><text x="${n(x)}" y="${n(-y) + 8}" text-anchor="middle">${k}</text></g>`).join('');
+  return `<svg id="sketch" class="plan" viewBox="-96 -72 ${n(W) + 168} ${n(D) + 190}" role="img" aria-label="Floor plan of the bedroom: the bed against the top wall with two paintings above it, a nightstand and a reading chair on the window side, a small round table on the other side, a bench at the foot of the bed on an ochre rug, a low bookshelf under the window on the left wall and a dresser on the right wall">
+  <rect x="-96" y="-72" width="${n(W) + 168}" height="${n(D) + 190}" fill="#fbf9f3"/>
+  ${room}${rug}${art}${shelf}${dresser}${nightstand}${sidetable}${bed}${bench}${chair}${spots}
 </svg>`;
 }
 
 /* ---------- the two rooms ---------- */
 const WALK = 'https://claude.ai/artifact/FWLSbBs6fcMZpkB6W5CfWZ';
 // Bedroom stills that are published. A combination not listed here shows the first one, with a note.
-const BED_SHOTS = ['ivory-sage'];
+const BED_SHOTS = ['wood-rust', 'wood-none', 'cream-rust', 'cream-none'];
 const ROOMS = {
   living: {
     name: 'Living room', pre: '', pieces: PIECES, brief: BRIEF, evidence: EVIDENCE, sketch,
@@ -298,25 +315,24 @@ const ROOMS = {
       '--p1': leather ? '#8fa37f' : '#c8683f', '--p2': leather ? '#5d7482' : '#ecdfc6', '--p3': '#dcae3c', '--p4': leather ? '#c35f3a' : '#5d7482', '--chair': '#d7a23f' }; },
   },
   bedroom: {
-    name: 'Bedroom', pre: 'bed-', pieces: BED_PIECES, brief: BED_BRIEF, evidence: BED_EVIDENCE, sketch: bedSketch,
-    toggles: [['bedding', BEDDINGS, 'Bedding'], ['wall', BED_WALLS, 'Walls']], defaults: { bedding: 'ivory', wall: 'white' },
-    eyebrow: 'Starting point, from the living-room votes', title: 'Daylight naturalist, bedroom',
-    lead: 'You voted down every bedroom in the deck, and each time the reason was that it was too dark. So this one is as bright as the living room and uses the same walnut, sage and poster colors, with less going on. The bed is the focal point. Over it hang two Audubon plates and one more of Cajal’s bird-brain drawings, which keeps both of your subjects in the room without a second gallery wall. This is only a starting point: there is now a deck of bedrooms to rate, and the next draft will be built from those votes.',
-    rate: 'Rate bedrooms',
-    on: 'Wood tones and tapered legs. Frames in an orderly row. Pillows that contrast but belong together. Daylight, and warm lamps after dark.',
-    off: 'Dark bedding and dark walls. A desk in the bedroom. Carved or ornate furniture. More than one plant. Anything with a pile.',
-    sec: 'The bed wall', walk: false,
-    renderCap: 'A 3D model of this layout, lit by an assumed window on the left with afternoon sun. It follows the two switches above. The bed, nightstands, dresser, lamps and curtains were modelled for this draft to the specs below, and the small objects are free library models, so none of them are the exact products you would buy. The prints taped above the dresser stand in for your own photos. ',
-    sketchCap: 'A flat view of the bed wall from the foot of the bed, drawn to scale at an assumed 13-foot wall. The dresser stands on the right-hand wall and is drawn end-on. Numbers match the cards below; click one to jump to it.',
-    swatches: [['#f2ede2', 'Warm white'], ['#8a5a3c', 'Walnut'], ['#e4dccb', 'Ivory linen'], ['#6f8250', 'Moss'], ['#5d7482', 'Slate blue'], ['#dcae3c', 'Warbler yellow'], ['#c0683f', 'Terracotta']],
-    summaryHead: 'StyleRefresh bedroom draft 1, my answers', about: 'About the bedroom:',
-    shot: c => { const want = c.bedding + '-' + c.wall, k = BED_SHOTS.includes(want) ? want : BED_SHOTS[0], [bedding, wall] = k.split('-');
+    name: 'Bedroom', pre: 'bed-', pieces: BED_PIECES, brief: BED_BRIEF, evidence: BED_EVIDENCE, sketch: bedPlan,
+    toggles: [['headboard', HEADBOARDS, 'Headboard'], ['throw', THROWS, 'Throw']], defaults: { headboard: 'wood', throw: 'rust' },
+    eyebrow: 'Draft 2, from your 46 bedroom votes', title: 'White room, two paintings',
+    lead: 'You rated 46 bedrooms and upvoted 12. Two of the 12 are the same room, plates B12 and B20, and you called it “the look of cohesiveness that this process should aspire to”. So this draft drops the first one and starts from what you pinned there: a pair of paintings that set the colors, pillows that repeat them, and the green lamp. Then it adds what you asked for on other plates: a seat at the foot of the bed, a chair for reading, a bookshelf in the style of the B21 headboard, and a few plants.',
+    rate: 'Rate more bedrooms',
+    on: 'White walls, with the color carried by paintings, pillows and a rug. Walnut. One strong pair of paintings as the focal point. A couple of high-contrast pieces on the bed. Somewhere to sit and read.',
+    off: 'Gray rooms and gray tufted headboards. Blue, green and teal walls. Dark rooms. Printed bedspreads and paisley. Pale pink and all-pastel schemes. Curtains. Anything that looks expensive for its own sake.',
+    sec: 'The room', walk: false, sketchClass: 'narrow',
+    renderCap: 'A 3D model of this layout, lit by an assumed window on the left with afternoon sun. It follows the two switches above. The bed, nightstand, bench, bookshelf, dresser and lamps were modelled for this draft to the specs below. The reading chair, plants and small objects are free library models. None of them are the exact products you would buy, and the headboard stands in for the one you own. ',
+    sketchCap: 'A floor plan, drawn to scale for an assumed room of 13 × 12½ feet with the window on the left wall. The gold bars on the walls are the framed pieces. Numbers match the cards below; click one to jump to it. I will redraw it once I know the real room.',
+    swatches: [['#f2ede2', 'Warm white'], ['#8a5a3c', 'Walnut'], ['#2f4a33', 'Oak green'], ['#c2932f', 'Mustard'], ['#b4552d', 'Poppy orange'], ['#b8923f', 'Ochre'], ['#b5683a', 'Cognac'], ['#c9a24c', 'Gilt']],
+    summaryHead: 'StyleRefresh bedroom draft 2, my answers', about: 'About the bedroom:',
+    shot: c => { const want = c.headboard + '-' + c.throw, k = BED_SHOTS.includes(want) ? want : BED_SHOTS[0], [headboard, thr] = k.split('-');
+      const says = (headboard === 'cream' ? 'a cream upholstered' : 'a walnut') + ' headboard' + (thr === 'rust' ? ' and a poppy-orange throw' : ' and no throw');
       return { src: 'render/bed-' + k + '.jpg',
-        alt: 'Rendered view of the bedroom: a walnut bed with ' + (bedding === 'moss' ? 'moss green' : 'ivory') + ' bedding against a ' + (wall === 'sage' ? 'pale sage' : 'warm white') + ' wall',
-        pending: k === want ? '' : 'The picture for this combination is still rendering, so this one shows ' + (bedding === 'moss' ? 'moss green' : 'ivory') + ' bedding with ' + (wall === 'sage' ? 'pale sage' : 'warm white') + ' walls. The sketch below follows the switches.' }; },
-    vars: c => { const moss = c.bedding === 'moss'; return {
-      '--wall': c.wall === 'sage' ? '#b9c7ae' : '#f2ede2',
-      '--duvet': moss ? '#6f8250' : '#ebe4d4', '--duvet-dk': moss ? '#5c6e42' : '#d3c9b4', '--sham': moss ? '#ebe4d4' : '#6f8250' }; },
+        alt: 'Rendered view of the bedroom: white bedding with mustard and green pillows under two landscape paintings, with ' + says,
+        pending: k === want ? '' : 'The picture for this combination is still rendering, so this one shows ' + says + '. The plan below follows the switches.' }; },
+    vars: c => ({ '--head': c.headboard === 'cream' ? '#d9d0bc' : '#8a5a3c', '--throw-o': c.throw === 'rust' ? '1' : '0' }),
   },
 };
 let room = 'living';
@@ -325,6 +341,9 @@ try { if (ROOMS[localStorage.getItem(ROOM_KEY)]) room = localStorage.getItem(ROO
 /* ---------- data ---------- */
 const { h, dbReady } = window.SR;
 const PHOTOS = window.PHOTOS || [];
+const BEDS = PHOTOS.filter(p => p.deck === 'bedroom');
+// living-room plates are numbers, bedroom plates are 'B' and a number
+const photoOf = plate => (typeof plate === 'string' ? BEDS[Number(plate.slice(1)) - 1] : PHOTOS[plate - 1]);
 let data = {}, db = null, failed = false, root = null;
 const text = (v, n) => String(v == null ? '' : v).slice(0, n);
 function clean(key, r) {
@@ -415,9 +434,10 @@ function build() {
   const box = h('textarea', { class: 'copybox', readonly: true, hidden: true, 'aria-label': 'Your answers as text' });
   const copy = h('button', { class: 'ghost', onclick: async () => { const t = summary();
     try { await navigator.clipboard.writeText(t); copy.textContent = 'Copied'; } catch (e) { box.hidden = false; box.value = t; box.select(); copy.textContent = 'Select the text below and copy it'; } } }, 'Copy my answers as text');
-  const holder = h('div', { class: 'sketch' }); holder.innerHTML = R.sketch();   // static markup written above, no outside data
+  const holder = h('div', { class: 'sketch' + (R.sketchClass ? ' ' + R.sketchClass : '') }); holder.innerHTML = R.sketch();   // static markup written above, no outside data
   const cards = R.pieces.map(p => h('article', { class: 'piece', id: 'piece-' + p.n },
     h('h3', null, h('span', { class: 'pn' }, String(p.n)), p.title),
+    p.imgs ? h('div', { class: 'arts' }, p.imgs.map(([src, alt]) => h('img', { src, alt, loading: 'lazy' }))) : null,
     h('p', { class: 'spec' }, p.spec), h('p', { class: 'why' }, p.why),
     verdictRow(p.key, 'Verdict on ' + p.title), commentBox(p.key, 'Comment on ' + p.title, 'What would you change?')));
   const pick = h('div', { class: 'seg2 roomswitch', role: 'group', 'aria-label': 'Room' }, Object.entries(ROOMS).map(([id, r]) =>
@@ -430,7 +450,7 @@ function build() {
     h('p', { class: 'lead' }, R.lead),
     R.rate ? h('p', null, h('button', { class: 'ghost', onclick: () => { try { localStorage.setItem('stylerefresh.deck', 'bedroom'); } catch (e) { /* ignore */ } if (window.SR.setDeck) window.SR.setDeck('bedroom'); location.hash = 'rate'; } }, R.rate)) : null,
     h('p', { class: 'savenote', id: 'room-status' }),
-    h('div', { class: 'evidence' }, R.evidence.map(([plate, quote]) => { const p = PHOTOS[plate - 1];
+    h('div', { class: 'evidence' }, R.evidence.map(([plate, quote]) => { const p = photoOf(plate);
       return h('figure', null, p ? h('img', { src: p.file, alt: 'Plate ' + plate, loading: 'lazy' }) : null, h('figcaption', null, quote, h('span', null, 'Plate ' + plate))); })),
     h('section', { class: 'steer' },
       h('div', null, h('h4', null, 'Building on'), h('p', null, R.on)),
