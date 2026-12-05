@@ -68,8 +68,8 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">StyleRefresh, room draft 1</p>
-    <h1>Daylight naturalist</h1>
+    <p class="eyebrow" id="eyebrow">StyleRefresh, room draft 1</p>
+    <h1 id="title">Daylight naturalist</h1>
     <p class="lede">Walk around each room. Drag the picture sideways, move the slider, or press the left and right arrow keys. The switches change the room, its main fabric and the wall colour, and the last two keep your place.</p>
   </header>
 
@@ -152,7 +152,7 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
   // ready lists the combinations that have been rendered and uploaded.
   var ROOMS = {
     living: {
-      name: 'Living room', right: 'bookcase', centre: [2.30, 0.95], radius: 4.1,
+      name: 'Living room', eyebrow: 'StyleRefresh, living room draft 1', title: 'Daylight naturalist', right: 'bookcase', centre: [2.30, 0.95], radius: 4.1,
       a: { label: 'Sofa', opts: { leather: ['Cognac leather', 'cognac leather sofa', '#8a4a26'], moss: ['Moss fabric', 'moss fabric sofa', '#566a3c'] } },
       b: { label: 'Wall', opts: { sage: ['Sage', 'sage wall', '#b3c2a6'], white: ['Warm white', 'warm white wall', '#f1ece1'] } },
       dir: function (a, b) { return a === 'leather' && b === 'sage' ? 'frames/' : 'frames-' + a + '-' + b + '/'; },
@@ -162,13 +162,13 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
       models: 'The sofa, chair, books and shelf objects are free library models close to each spec, not the exact products. The monstera albo was built for this scene. The window and afternoon sun are assumed, and the landscapes in the oak frames stand in for personal photos.'
     },
     bedroom: {
-      name: 'Bedroom', right: 'dresser', centre: [2.14, 1.2], radius: 3.7,
+      name: 'Bedroom', eyebrow: 'StyleRefresh, bedroom draft 2', title: 'White room, two paintings', right: 'dresser', centre: [2.14, 1.2], radius: 3.7,
       a: { label: 'Headboard', opts: { wood: ['Walnut', 'walnut headboard', '#8a5a3c'], cream: ['Cream', 'cream upholstered headboard', '#d9d0bc'] } },
       b: { label: 'Throw', opts: { rust: ['Poppy orange', 'poppy-orange throw', '#b4552d'], none: ['None', 'no throw', '#f1eee6'] } },
       dir: function (a, b) { return 'frames-bed2-' + a + '-' + b + '/'; },
-      ready: { 'wood-rust': false, 'wood-none': false, 'cream-rust': false, 'cream-none': false },
+      ready: { 'wood-rust': true, 'wood-none': false, 'cream-rust': false, 'cream-none': false },
       cap: 'The bedroom from above. The yellow dot is where you are standing. The bed wall is along the top, and the blue line is the window.',
-      views: ' on a 96° arc, 3.7 m from the foot of the bed, at standing eye height.',
+      views: ' on a 96° arc, 3.7 m from the middle of the bed, a little below standing eye height.',
       models: 'The bed, nightstand, bench, bookshelf, dresser and lamps were modelled for this draft. The reading chair, plants and small objects are free library models. None are the exact products, and the headboard stands in for the one already owned. The bedding was draped with a cloth simulation. The window and afternoon sun are assumed. The paintings are Granville Redmond’s “California poppy field” (1915) and “Afternoon (Study)” (1917), and the drawing over the dresser is Cajal’s Purkinje cells of the pigeon cerebellum.'
     }
   };
@@ -318,6 +318,8 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
     for (var i = 0; i < N; i++) { var c = camAt(i); d += (i ? 'L' : 'M') + c[0].toFixed(1) + ' ' + c[1].toFixed(1); }
     document.getElementById('arc').setAttribute('d', d);
     document.getElementById('plan-cap').textContent = R.cap;
+    document.getElementById('eyebrow').textContent = R.eyebrow;
+    document.getElementById('title').textContent = R.title;
     document.getElementById('end-right').textContent = 'From the ' + R.right + ' side';
     document.getElementById('note-views').textContent = '';
     var strong = document.createElement('strong');
