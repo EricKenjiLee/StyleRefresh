@@ -156,7 +156,7 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
       a: { label: 'Sofa', opts: { leather: ['Cognac leather', 'cognac leather sofa', '#8a4a26'], moss: ['Moss fabric', 'moss fabric sofa', '#566a3c'] } },
       b: { label: 'Wall', opts: { sage: ['Sage', 'sage wall', '#b3c2a6'], white: ['Warm white', 'warm white wall', '#f1ece1'] } },
       dir: function (a, b) { return a === 'leather' && b === 'sage' ? 'frames/' : 'frames-' + a + '-' + b + '/'; },
-      ready: { 'leather-sage': true, 'moss-sage': true, 'leather-white': false, 'moss-white': false },
+      ready: { 'leather-sage': true, 'moss-sage': true, 'leather-white': false, 'moss-white': true },
       cap: 'The living room from above. The yellow dot is where you are standing. The thick line along the top is the sofa wall, and the blue line is the window.',
       views: ' on a 96° arc, 4.1 m from the middle of the room, at eye height for someone seated.',
       models: 'The sofa, chair, books and shelf objects are free library models close to each spec, not the exact products. The monstera albo was built for this scene. The window and afternoon sun are assumed, and the landscapes in the oak frames stand in for personal photos.'
