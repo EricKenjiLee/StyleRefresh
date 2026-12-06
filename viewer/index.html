@@ -364,7 +364,7 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
     make(set.room, set.names, i).then(function (im) {
       set.imgs[i] = im; set.ready[i] = true; set.loaded++;
       working = false;
-      if (k === key()) { showProgress(); draw(); }
+      if (k === key()) { imgs = set.imgs; ready = set.ready; showProgress(); draw(); }
       work();
     }, function () { working = false; failed = true; showProgress(); });
   }
@@ -415,7 +415,7 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
       })));
     });
     var note = document.getElementById('pending'), text = '';
-    if (!meta[r]) text = 'This room still shows your first picks only, as whole renders. Its pieces are being rendered one at a time so that each can be changed on its own, as in the rooms where the switches work.';
+    if (!meta[r]) text = 'This room still shows your first picks only, as whole renders. Its pieces are being rendered one at a time, so that each can be changed on its own here too.';
     else {
       var out = names(r, p).filter(function (n) { return !meta[r].layers[n]; });
       var waiting = R.slots.some(function (sl) { return Object.keys(sl.opts).some(function (o) { return !has(r, sl.id, o); }); });
