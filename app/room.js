@@ -389,7 +389,7 @@ function dinPlan() {
 const WALK = 'https://claude.ai/artifact/FWLSbBs6fcMZpkB6W5CfWZ';
 // Bedroom stills that are published. A combination not listed here shows the first one, with a note.
 const BED_SHOTS = ['wood-rust', 'wood-none', 'cream-rust', 'cream-none'];
-const DIN_SHOTS = ['long-cream', 'compact-cream', 'long-leather', 'compact-leather'];
+const DIN_SHOTS = ['long-cream'];
 const ROOMS = {
   living: {
     name: 'Living room', pre: '', pieces: PIECES, brief: BRIEF, evidence: EVIDENCE, sketch,
