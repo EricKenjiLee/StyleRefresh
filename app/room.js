@@ -1,14 +1,14 @@
 /* Room drafts view: the living room, the bedroom and the dining room, one shown at a time.
    Reads window.SR ({h, dbReady}) and window.PHOTOS from the main page.
    Verdicts and answers are stored one document per card under design/<key>; bedroom keys start with "bed-", dining keys with "din-".
-   The furniture is what was ranked on the Pick pieces tab: each room has two switches, 'a' and 'b', whose values '1', '2' and '3'
-   show the first-, second- or third-ranked pieces. A card with `goods: [first id, second id, third id]` shows those products from goods.js. */
+   The furniture is what was ranked on the Pick pieces tab: each room has two switches, 'a' and 'b', whose values '1' to '4'
+   show the first-, second-, third- or fourth-ranked pieces. A card with `goods: [first id, second id, third id, fourth id]` shows those products from goods.js. */
 (() => {
 'use strict';
 const LS_KEY = 'stylerefresh.design.v1', ROOM_KEY = 'stylerefresh.room';
 const VERDICTS = [['yes', 'Yes'], ['maybe', 'Not sure'], ['no', 'No']];
-const LIV_A = { 1: 'New Standard, toffee', 2: 'Kendra, cognac', 3: 'Classic, ivory' };
-const LIV_B = { 1: 'Eim chair, Iris table', 2: 'Addie chair, Beam table', 3: 'Classic chair, Swole table' };
+const LIV_A = { 1: 'New Standard, toffee', 2: 'Kendra, cognac', 3: 'Classic, ivory', 4: 'Kano, cognac' };
+const LIV_B = { 1: 'Eim chair, Iris table', 2: 'Addie chair, Beam table', 3: 'Classic chair, Swole table', 4: 'Lala chair, Sino table' };
 const BRIEF = [
   ['room', 'Which room is this, and is it a studio, one-bedroom or larger?', 'e.g. living room of a one-bedroom'],
   ['size', 'Rough size of the room, and of the longest clear wall', 'e.g. about 12 × 15 ft, 11 ft wall'],
@@ -29,21 +29,21 @@ const PIECES = [
   { key: 'photos', n: 3, title: 'Your own photos, mixed in',
     spec: 'Six frames in pale oak between the prints, shown here as colored blocks: birding trips, people, and one image from your own research.',
     why: 'Your pin on plate 13: “I want this interspersed with more personal pictures.” They also bring the color you missed on plate 42.' },
-  { key: 'sofa', n: 4, title: 'Sofa', goods: ['sofa-0', 'sofa-9', 'sofa-3'],
-    spec: 'Your first pick is Blu Dot’s New Standard 92-inch sofa in toffee leather on black legs. Your second is Mid in Mod’s Kendra 84-inch sofa in cognac vegan leather, with a channel-stitched back. Your third is Thuma’s Classic sofa in ivory on a walnut frame, 80 inches wide. Use the Sofa switch above the picture to compare. The New Standard in the picture is Blu Dot’s own 3D model of the product. The Kendra and the Classic are models I built from the stores’ photos and listed sizes.',
-    why: 'You ranked these first, second and third of the ten sofas. The first two are the cognac leather you upvoted on plates 5, 22, 27 and 54, and the New Standard is the longest of the three. In this leather it is also the most expensive piece in the three rooms. The Classic is the odd one out: pale fabric, not leather, at under a third of the price.' },
+  { key: 'sofa', n: 4, title: 'Sofa', goods: ['sofa-0', 'sofa-9', 'sofa-3', 'sofa-8'],
+    spec: 'Your first pick is Blu Dot’s New Standard 92-inch sofa in toffee leather on black legs. Your second is Mid in Mod’s Kendra 84-inch sofa in cognac vegan leather, with a channel-stitched back. Your third is Thuma’s Classic sofa in ivory on a walnut frame, 80 inches wide. Your fourth is Mid in Mod’s Kano sofa in cognac leather, about 86 inches wide, with a button-tufted back and arms. Use the Sofa switch above the picture to compare. The New Standard in the picture is Blu Dot’s own 3D model of the product. The Kendra, the Classic and the Kano are models I built from the stores’ photos and listed sizes.',
+    why: 'You ranked these first to fourth of the ten sofas. Three of the four are the cognac leather you upvoted on plates 5, 22, 27 and 54, and the New Standard is the longest of them. In this leather it is also the most expensive piece in the three rooms. The Classic is the odd one out: pale fabric, not leather, at under a third of the price. The Kano is the only tufted one.' },
   { key: 'pillows', n: 5, title: 'Pillows',
     spec: 'Four, in colors taken from the poster: sage, slate blue, warbler yellow and one cream. On the ivory Classic sofa the cream one is rust instead.',
     why: 'Your pin on plate 31: “cohesive but contrasting pillows.” Pulling their colors from the poster ties the sofa to the wall, which is what you praised on plates 40 and 55. The rust pillow of the first draft is now cream, because rust disappears against toffee leather.' },
   { key: 'rug', n: 6, title: 'Rug',
     spec: 'Flat-woven wool, ivory with a faint pattern, about 6 × 9 feet. No pile.',
     why: '“Hate shag rugs!” You liked the flat rug on plate 17, and plate 1 had “too many lines”, so no stripes either.' },
-  { key: 'table', n: 7, title: 'Coffee table', goods: ['coffee-3', 'coffee-5', 'coffee-2'],
-    spec: 'Your first pick is Medley’s Iris oval coffee table in deep walnut, with a shelf under the top. Your second is Thuma’s Beam coffee table in walnut: two boards held apart by a block. Your third is Blu Dot’s Swole coffee table in walnut, a rounded top on four fat legs, 52 × 32 inches. The Chair and table switch above the picture changes this and the lounge chair together. The Swole in the picture is Blu Dot’s own 3D model of the product. The other two are models I built from the stores’ photos, at sizes I estimated from them (about 54 × 28 inches for the Iris and 48 × 24 for the Beam).',
-    why: 'First, second and third of the six coffee tables you left in the running. All three are plain walnut, like the table on plates 28 and 32, and none is near the turned-stump tables you disliked on plate 50. The Swole is the deepest of them, so it stands a little further from the sofa.' },
-  { key: 'chair', n: 8, title: 'Lounge chair', goods: ['livingchair-3', 'livingchair-2', 'livingchair-5'],
-    spec: 'Your first pick is Medley’s Eim accent chair: a wood frame with spindles down the sides and loose cushions, shown in a mustard weave. Your second is EQ3’s Addie lounge chair in rust, with bent wood arms. Your third is Thuma’s Classic lounge chair in ivory, with wide flat wooden arms. All three in the picture are models I built from the stores’ photos.',
-    why: 'First, second and third of the four lounge chairs you left in the running. All are low and show their wooden frame, like the chair on plate 32, and on plate 29 you liked “the curve of the chairs with the lamp and all the wood tones”.' },
+  { key: 'table', n: 7, title: 'Coffee table', goods: ['coffee-3', 'coffee-5', 'coffee-2', 'coffee-4'],
+    spec: 'Your first pick is Medley’s Iris oval coffee table in deep walnut, with a shelf under the top. Your second is Thuma’s Beam coffee table in walnut: two boards held apart by a block. Your third is Blu Dot’s Swole coffee table in walnut, a rounded top on four fat legs, 52 × 32 inches. Your fourth is Medley’s Sino large rectangular coffee table, 54 × 30 inches: a white stone top on a walnut box, with an open shelf under one end. The Chair and table switch above the picture changes this and the lounge chair together. The Swole in the picture is Blu Dot’s own 3D model of the product. The other three are models I built from the stores’ photos. The Iris and the Beam are at sizes I estimated from them (about 54 × 28 inches and 48 × 24).',
+    why: 'First to fourth of the six coffee tables you left in the running. The first three are plain walnut, like the table on plates 28 and 32, the Sino adds a stone top, and none is near the turned-stump tables you disliked on plate 50. The Swole is the deepest of them, so it stands a little further from the sofa.' },
+  { key: 'chair', n: 8, title: 'Lounge chair', goods: ['livingchair-3', 'livingchair-2', 'livingchair-5', 'livingchair-4'],
+    spec: 'Your first pick is Medley’s Eim accent chair: a wood frame with spindles down the sides and loose cushions, shown in a mustard weave. Your second is EQ3’s Addie lounge chair in rust, with bent wood arms. Your third is Thuma’s Classic lounge chair in ivory, with wide flat wooden arms. Your fourth is Medley’s Lala chair in a green weave: an armchair upholstered all over, on tapered wooden legs, 33 inches wide and 37 deep. All four in the picture are models I built from the stores’ photos.',
+    why: 'All four of the lounge chairs you left in the running, in your order. The first three are low and show their wooden frame, like the chair on plate 32, and on plate 29 you liked “the curve of the chairs with the lamp and all the wood tones”. The Lala is the exception: upholstered all over and the largest of the four, so it stands a little further out.' },
   { key: 'lamp', n: 9, title: 'Arc floor lamp',
     spec: 'Matte black with a dome shade that reaches over the end of the sofa. Warm bulbs throughout the room.',
     why: 'Plates 14, 28 and 32 all have one, and you singled out the lighting on plate 30.' },
@@ -71,8 +71,8 @@ const EVIDENCE = [
   [17, '“I love the wall and sofa contrast with a flat rug.”'],
 ];
 
-const BED_A = { 1: 'Marcel, EQ3', 2: 'Classic, Thuma', 3: 'Nook, Blu Dot' };
-const BED_B = { 1: 'Your first picks', 2: 'Your second picks', 3: 'Your third picks' };
+const BED_A = { 1: 'Marcel, EQ3', 2: 'Classic, Thuma', 3: 'Nook, Blu Dot', 4: 'Lyra, Edloe Finch' };
+const BED_B = { 1: 'Your first picks', 2: 'Your second picks', 3: 'Your third picks', 4: 'Your fourth picks' };
 const BED_BRIEF = [
   ['size', 'Rough size of the bedroom, and which wall the bed goes on', 'e.g. about 11 × 12 ft, bed opposite the door'],
   ['headboard', 'The headboard you already have: what is it made of, what color, how tall?', 'e.g. oak slats, 48 in high'],
@@ -86,9 +86,9 @@ const BED_PIECES = [
     imgs: [['art/redmond-poppy-field.jpg', 'Granville Redmond, California poppy field, 1915'], ['art/redmond-afternoon.jpg', 'Granville Redmond, Afternoon (Study), 1917']],
     spec: 'Two paintings by Granville Redmond: “California poppy field” (1915) on the left and “Afternoon (Study)” (1917) on the right. Printed on canvas at 24 × 20 inches each, in plain gilt frames, hung side by side 3 inches apart with the bottom edge about 7 inches above the headboard.',
     why: 'On B12 you pinned “The paintings with these pillows is absolutely sublime”, and on B14 “Great painting. It’s a focal piece that really brightens the room.” So the room starts from a pair of paintings and takes its colors from them: oak green, dry-grass gold and poppy orange. Both are in the public domain. The originals are small (12 × 18 and 11 × 14 inches) and not the same shape, so the poppy field is cropped to the shape of the other and loses about a sixth of its width on the left.' },
-  { key: 'bed-bed', n: 2, title: 'Bed', goods: ['bed-2', 'bed-4', 'bed-0'],
-    spec: 'Queen. Your first pick is EQ3’s Marcel bed in walnut with the solid panel headboard. Your second is Thuma’s Classic bed in walnut with its wooden headboard. Your third is Blu Dot’s Nook bed in moss velvet: a low padded platform with a headboard that wraps round at the ends. Use the Bed switch above the picture to compare. The Nook in the picture is Blu Dot’s own 3D model of the product. The other two are models I built from the stores’ photos.',
-    why: 'You ranked these first, second and third of the ten beds. On B21 you wrote that you already have a headboard, and all three come with their own. The Nook’s platform is 8 inches off the floor, so its mattress sits about 3 inches lower than on the other two, and it is the one piece of colored upholstery in a room you wanted white. If yours is staying, say so on this card and I will look at the same frames without one.' },
+  { key: 'bed-bed', n: 2, title: 'Bed', goods: ['bed-2', 'bed-4', 'bed-0', 'bed-6'],
+    spec: 'Queen. Your first pick is EQ3’s Marcel bed in walnut with the solid panel headboard. Your second is Thuma’s Classic bed in walnut with its wooden headboard. Your third is Blu Dot’s Nook bed in moss velvet: a low padded platform with a headboard that wraps round at the ends. Your fourth is Edloe Finch’s Lyra bed: a headboard and a low footboard of woven cane panels in a wooden frame. Use the Bed switch above the picture to compare. The Nook in the picture is Blu Dot’s own 3D model of the product. The other three are models I built from the stores’ photos. The store lists no assembled size for the Lyra, so I drew it as a standard queen frame with a 46-inch headboard.',
+    why: 'You ranked these first to fourth of the ten beds. On B21 you wrote that you already have a headboard, and all four come with their own. The Lyra is the only one with a footboard, and the duvet hangs over it. The Nook’s platform is 8 inches off the floor, so its mattress sits about 3 inches lower than on the others, and it is the one piece of colored upholstery in a room you wanted white. If yours is staying, say so on this card and I will look at the same frames without one.' },
   { key: 'bed-bedding', n: 3, title: 'Bedding',
     spec: 'Plain white cotton: duvet, sheets and two sleeping pillows. One poppy-orange knit throw folded across the foot.',
     why: 'White bedding is what lets the pillows and paintings carry the color on B12. You disliked the patterned bedspread on B10 and the paisley pillow on B7, so nothing here has a print. The throw comes from your pin on B6, “A couple of high contrast bed pieces is nice”, and its color is the poppies in the left painting. Mark this card No if you would rather leave it off.' },
@@ -98,27 +98,27 @@ const BED_PIECES = [
   { key: 'bed-lamps', n: 5, title: 'Green dome lamps',
     spec: 'Three small table lamps in dark green glaze with a dome shade and brass fittings, about 14 inches high. One on each nightstand and one on the dresser. Warm bulbs.',
     why: 'Your pin on B12: “The choice of lamp is incredible too.” This is that lamp. The one on the dresser puts light on the other side of the room, since B15 and B32 were too dark for you.' },
-  { key: 'bed-nightstands', n: 6, title: 'Nightstands', goods: ['nightstand-6', 'nightstand-7', 'nightstand-4'],
-    spec: 'A matching pair, one on each side of the bed. Your first pick is Edloe Finch’s Leif nightstand in oak veneer: an open shelf over one drawer. The store lists it as 16 inches wide and 25½ deep, which I have read the other way round, 25½ across the front, to match its photo. Your second is Avocado’s Mid-Century Modern nightstand in walnut. Your third is Medley’s Atten nightstand in walnut, 20 inches square and 26 high, with an open shelf over a drawer. They change with the Other furniture switch above the picture. All three are models I built from the stores’ photos.',
-    why: 'First, second and third of the ten nightstands. The last draft had a nightstand on one side and a small round table on the other. You ranked nightstands and no side table, so this one has a pair. The Leif is oak, paler than the walnut bed.' },
+  { key: 'bed-nightstands', n: 6, title: 'Nightstands', goods: ['nightstand-6', 'nightstand-7', 'nightstand-4', 'nightstand-9'],
+    spec: 'A matching pair, one on each side of the bed. Your first pick is Edloe Finch’s Leif nightstand in oak veneer: an open shelf over one drawer. The store lists it as 16 inches wide and 25½ deep, which I have read the other way round, 25½ across the front, to match its photo. Your second is Avocado’s Mid-Century Modern nightstand in walnut. Your third is Medley’s Atten nightstand in walnut, 20 inches square and 26 high, with an open shelf over a drawer. Your fourth is Mid in Mod’s Tromso nightstand in walnut, with two drawers and brass pulls, 23 inches wide and 22 high. They change with the Other furniture switch above the picture. All four are models I built from the stores’ photos.',
+    why: 'First to fourth of the ten nightstands. The last draft had a nightstand on one side and a small round table on the other. You ranked nightstands and no side table, so this one has a pair. The Leif is oak, paler than the walnut bed.' },
   { key: 'bed-bench', n: 7, title: 'Bench at the foot of the bed',
     spec: 'Walnut with a woven seat, about 48 inches long and 18 inches high.',
     why: 'Your pin on B5: “I like a seat at the foot of the bed.” A bench does that in very little floor space, and it is somewhere to put on shoes.' },
-  { key: 'bed-chair', n: 8, title: 'Reading chair', goods: ['bedchair-3', 'bedchair-1', 'bedchair-2'],
-    spec: 'In the corner between the window and the bed, turned toward the room. Your first pick is Edloe Finch’s Adalyn lounge chair in the pale “Swan” fabric, on an angled wood frame. Your second is Medley’s Ridge accent chair, shown in gray. Your third is Thuma’s Classic club chair in ivory on walnut, which at 35 inches wide is the bulkiest of the three. All are models I built from the stores’ photos.',
-    why: 'First, second and third of the four bedroom chairs you left in the running. On B3 you wrote that the couch “should be replaced by lounging chair for reading”. It sits by the window for daylight.' },
-  { key: 'bed-desk', n: 9, title: 'Desk', goods: ['desk-0', 'desk-1', 'desk-4'],
-    spec: 'Against the window wall, under the window. Your first pick is Blu Dot’s Cursive desk in walnut, 64 inches wide, with a drawer pedestal at one end. Your second is Blu Dot’s Open Plan small desk in walnut, 42 inches wide. Your third is EQ3’s Kendall desk, a walnut-veneer top on a thin black steel frame, 54 × 30 inches. The two Blu Dot desks in the picture are Blu Dot’s own 3D models of the products, so their sizes are exact. The Kendall is a model I built from the store’s photo and listed size. The chair at the desk is a Piper dining chair, your first pick for the dining room.',
-    why: 'You ranked bedroom desks, so the low bookshelf of the last draft has made way for one, and the books can go on the living-room shelves. In the assumed room the Cursive leaves a little under 3 feet between its edge and the bed. The Open Plan leaves about 3½ feet. The Kendall is the deepest of the three at 30 inches and leaves about 2¾ feet.' },
+  { key: 'bed-chair', n: 8, title: 'Reading chair', goods: ['bedchair-3', 'bedchair-1', 'bedchair-2', 'bedchair-4'],
+    spec: 'In the corner between the window and the bed, turned toward the room. Your first pick is Edloe Finch’s Adalyn lounge chair in the pale “Swan” fabric, on an angled wood frame. Your second is Medley’s Ridge accent chair, shown in gray. Your third is Thuma’s Classic club chair in ivory on walnut, which at 35 inches wide is the bulkiest of the four. Your fourth is Mid in Mod’s Lunet accent chair in faux leather, shown in olive green, with a thick wooden arch for each arm. All are models I built from the stores’ photos.',
+    why: 'All four of the bedroom chairs you left in the running, in your order. On B3 you wrote that the couch “should be replaced by lounging chair for reading”. It sits by the window for daylight.' },
+  { key: 'bed-desk', n: 9, title: 'Desk', goods: ['desk-0', 'desk-1', 'desk-4', 'desk-9'],
+    spec: 'Against the window wall, under the window. Your first pick is Blu Dot’s Cursive desk in walnut, 64 inches wide, with a drawer pedestal at one end. Your second is Blu Dot’s Open Plan small desk in walnut, 42 inches wide. Your third is EQ3’s Kendall desk, a walnut-veneer top on a thin black steel frame, 54 × 30 inches. Your fourth is Mid in Mod’s Render writing desk, shown in an oak finish, 39½ inches wide and 23 deep, with two drawers and a raised shelf along the back. The two Blu Dot desks in the picture are Blu Dot’s own 3D models of the products, so their sizes are exact. The Kendall and the Render are models I built from the stores’ photos and listed sizes. The chair at the desk is a Piper dining chair, your first pick for the dining room.',
+    why: 'You ranked bedroom desks, so the low bookshelf of the last draft has made way for one, and the books can go on the living-room shelves. In the assumed room the Cursive leaves a little under 3 feet between its edge and the bed. The Open Plan leaves about 3½ feet. The Kendall is the deepest of the four at 30 inches and leaves about 2¾ feet. The Render is the smallest and leaves about 3⅓ feet.' },
   { key: 'bed-plants', n: 10, title: 'Plants',
     spec: 'One small plant in a white pot on the desk, in the window light. A few cut leaves in a white vase on the dresser.',
     why: 'On B19 you wrote “A little too white but I like the plants”. In the living-room deck a crowd of plants was too much for you, so this stops at one pot.' },
   { key: 'bed-rug', n: 11, title: 'Rug',
     spec: 'Flat-woven wool in ochre with a narrow cream border, about 7 × 8 feet, under the lower half of the bed and the bench.',
     why: 'B12 has a rug in this color, and it answers “A little too white” on B19 by warming the whole floor. It is flat because of what you said about shag rugs in the first deck.' },
-  { key: 'bed-dresser', n: 12, title: 'Dresser', goods: ['dresser-4', 'dresser-3', 'dresser-0'],
-    spec: 'On the wall opposite the window, past the foot of the bed. Your first pick is EQ3’s Stadium double dresser in the oak finish, with woven cane set into the drawer fronts. Your second is EQ3’s Marcel double dresser in walnut, from the same range as the Marcel bed. Your third is Blu Dot’s Clad 4 drawer dresser: walnut drawers in a dark steel wrap on steel legs, 72 inches wide. On top: a green lamp, the vase and a short stack of books. The Clad in the picture is Blu Dot’s own 3D model of the product. The other two are models I built from the stores’ photos, at widths I estimated from them (about 63 and 66 inches).',
-    why: 'First, second and third of the ten dressers. With the Leif nightstands, the Stadium brings a second, paler wood into the room. If you would rather all the wood matched, the second and third picks are walnut throughout. The Clad is the widest, and in the assumed room its near end reaches about 10 inches past the foot of the bed, with about 9 inches between them.' },
+  { key: 'bed-dresser', n: 12, title: 'Dresser', goods: ['dresser-4', 'dresser-3', 'dresser-0', 'dresser-9'],
+    spec: 'On the wall opposite the window, past the foot of the bed. Your first pick is EQ3’s Stadium double dresser in the oak finish, with woven cane set into the drawer fronts. Your second is EQ3’s Marcel double dresser in walnut, from the same range as the Marcel bed. Your third is Blu Dot’s Clad 4 drawer dresser: walnut drawers in a dark steel wrap on steel legs, 72 inches wide. Your fourth is Mid in Mod’s Stanley six-drawer dresser in walnut, with reeded drawer fronts, 56 inches wide and 33 high. On top: a green lamp, the vase and a short stack of books. The Clad in the picture is Blu Dot’s own 3D model of the product. The other three are models I built from the stores’ photos. The Stadium and the Marcel are at widths I estimated from them (about 63 and 66 inches).',
+    why: 'First to fourth of the ten dressers. With the Leif nightstands, the Stadium brings a second, paler wood into the room. If you would rather all the wood matched, the other three are walnut. The Stanley is the narrowest and the tallest. The Clad is the widest, and in the assumed room its near end reaches about 10 inches past the foot of the bed, with about 9 inches between them.' },
   { key: 'bed-cajal', n: 13, title: 'One Cajal drawing',
     imgs: [['art/cajal-purkinje-pigeon.jpg', 'Cajal’s drawing of Purkinje cells in the pigeon cerebellum']],
     spec: 'Cajal’s Purkinje cells of the pigeon cerebellum, printed at about 9 × 13 inches in a wide mat and a thin gilt frame, 18 × 22 inches overall, above the dresser.',
@@ -130,8 +130,8 @@ const BED_PIECES = [
     spec: 'Warm white on all four walls. No accent wall.',
     why: 'The room you called perfect has white walls, and you voted down the gray, blue, green and teal ones. B9, with its terracotta walls, is the one colored room you upvoted, so say so on this card if you want to try that instead. The pale sage option from the first draft is gone. White needs no landlord.' },
 ];
-const DIN_A = { 1: 'Keeps, 100 in', 2: 'Danu, 84 in', 3: 'Adira, 87 in' };
-const DIN_B = { 1: 'Piper chairs, Plank sideboard', 2: 'Studio chairs, Render sideboard', 3: 'Malone chairs, Shale credenza' };
+const DIN_A = { 1: 'Keeps, 100 in', 2: 'Danu, 84 in', 3: 'Adira, 87 in', 4: 'Alpine, 63 in' };
+const DIN_B = { 1: 'Piper chairs, Plank sideboard', 2: 'Studio chairs, Render sideboard', 3: 'Malone chairs, Shale credenza', 4: 'Dinah chairs, Harlan sideboard' };
 const DIN_BRIEF = [
   ['size', 'Is the dining area its own room or part of the living room or kitchen? Rough size?', 'e.g. end of the living room, about 9 × 10 ft'],
   ['seats', 'How many people eat there on a normal day, and how many when friends come?', 'e.g. 2 most days, 6 a few times a year'],
@@ -145,15 +145,15 @@ const DIN_PIECES = [
     imgs: [['art/cajal-hippocampus.jpg', 'Cajal’s drawing of the hippocampus']],
     spec: 'Cajal’s drawing of the hippocampus, printed large in a wide cream mat and a thin oak frame, 42 × 33 inches overall, centered over the sideboard with its bottom edge about 19 inches above the top.',
     why: 'The first draft had four frames in this room. You voted down eight of the nine rooms labelled “art by the table”, including the grid of frames on D24, and the rooms you upvoted have one quiet picture or a single wall hanging (D51, D62, D74, D31). So this is one piece, in ink on cream, in a wood frame instead of black or gilt. This drawing is also in the living-room gallery at a small size. If you would rather not see it twice, say so on this card and I will pick another Cajal.' },
-  { key: 'din-table', n: 2, title: 'Dining table', goods: ['dtable-0', 'dtable-3', 'dtable-7'],
-    spec: 'Your first pick is Blu Dot’s Keeps dining table in walnut, at the 100-inch length its card showed. Your second is Medley’s Danu table in deep walnut at 84 inches, with rounded corners and splayed legs. Your third is Mid in Mod’s Adira table in walnut, 87 × 39 inches, a plain top on four tapered legs. Use the Table switch above the picture to compare. The Keeps in the picture is Blu Dot’s own 3D model of the product, 100 × 45 inches. The Danu and the Adira are models I built from the stores’ photos.',
-    why: 'Your pin on D77: “I do like a sturdy long wooden table but I don’t know I have the space.” You then ranked a 100-inch table first, and ruled out all four round ones. In the assumed 13 × 11½ foot room the 100-inch Keeps fits with three chairs along each side. That leaves about 28 inches at each end, and about 3 feet between the table and the sideboard and the same on the other side, which is snug. Blu Dot also makes the Keeps at 76 inches and publishes a model of that one too, so say so on this card if you want to see it.' },
-  { key: 'din-chairs', n: 3, title: 'Dining chairs', goods: ['dchair-8', 'dchair-4', 'dchair-7'],
-    spec: 'Six, three along each side of the table. Your first pick is Mid in Mod’s Piper dining chair in walnut, sold in pairs, with a curved back panel and a wooden seat. Your second is Thuma’s Studio dining chair in walnut. Your third is Mid in Mod’s Malone arm chair in dark walnut, sold in pairs, with a padded seat and a padded back rest in gray. They change with the Chairs and sideboard switch above the picture. All three are models I built from the stores’ photos.',
-    why: 'First, second and third of the six dining chairs you left in the running. The first two are low, all wood and open under the back, which is what you pinned on D51, D67 and D74, and neither has a padded seat. The Malone is open under the back too, but its seat and back are padded and it has arms, so it is 2 to 3 inches wider and 3 to 5 deeper than the other two.' },
-  { key: 'din-sideboard', n: 4, title: 'Sideboard', goods: ['sideboard-3', 'sideboard-8', 'sideboard-1'],
-    spec: 'Your first pick is EQ3’s Plank dining sideboard in walnut at the standard width, with a slatted sliding door over one half and open shelves in the other. Your second is Mid in Mod’s Render sideboard, with four fluted doors, about 71 inches wide. Your third is Blu Dot’s Shale credenza in walnut, with four drawers and one door, 52 inches wide and 36 high. The Shale in the picture is Blu Dot’s own 3D model of the product. The other two are models I built from the stores’ photos. I estimated the Plank at about 48 inches wide and 32 high.',
-    why: 'First, second and third of the ten sideboards. D51, D52 and D55 all have a wooden sideboard against the wall by the table. The Plank and the Shale are narrower and taller than the Render, so with them the two books come off the top and the small frame stands nearer the middle. The Shale is the tallest, so the drawing hangs 4 to 6 inches higher than over the other two.' },
+  { key: 'din-table', n: 2, title: 'Dining table', goods: ['dtable-0', 'dtable-3', 'dtable-7', 'dtable-9'],
+    spec: 'Your first pick is Blu Dot’s Keeps dining table in walnut, at the 100-inch length its card showed. Your second is Medley’s Danu table in deep walnut at 84 inches, with rounded corners and splayed legs. Your third is Mid in Mod’s Adira table in walnut, 87 × 39 inches, a plain top on four tapered legs. Your fourth is Mid in Mod’s Alpine large table in walnut, 63 × 35 inches, on four tapered legs that lean outward. Use the Table switch above the picture to compare. The Keeps in the picture is Blu Dot’s own 3D model of the product, 100 × 45 inches. The Danu, the Adira and the Alpine are models I built from the stores’ photos.',
+    why: 'Your pin on D77: “I do like a sturdy long wooden table but I don’t know I have the space.” You then ranked a 100-inch table first, and ruled out all four round ones. In the assumed 13 × 11½ foot room the 100-inch Keeps fits with three chairs along each side. That leaves about 28 inches at each end, and about 3 feet between the table and the sideboard and the same on the other side, which is snug. The Alpine is the short one of the four: at 63 inches it takes two chairs along each side and one at each end, with nearly 4 feet from each end of the table to the wall. Blu Dot also makes the Keeps at 76 inches and publishes a model of that one too, so say so on this card if you want to see it.' },
+  { key: 'din-chairs', n: 3, title: 'Dining chairs', goods: ['dchair-8', 'dchair-4', 'dchair-7', 'dchair-6'],
+    spec: 'Six: three along each side of the table, or two along each side and one at each end of the 63-inch Alpine. Your first pick is Mid in Mod’s Piper dining chair in walnut, sold in pairs, with a curved back panel and a wooden seat. Your second is Thuma’s Studio dining chair in walnut. Your third is Mid in Mod’s Malone arm chair in dark walnut, sold in pairs, with a padded seat and a padded back rest in gray. Your fourth is Mid in Mod’s Dinah wishbone chair in walnut, sold in pairs, with a bent rail that is back and arms in one and a padded seat. They change with the Chairs and sideboard switch above the picture. All four are models I built from the stores’ photos.',
+    why: 'First to fourth of the six dining chairs you left in the running. The first two are low, all wood and open under the back, which is what you pinned on D51, D67 and D74, and neither has a padded seat. The Malone is open under the back too, but its seat and back are padded and it has arms, so it is 2 to 3 inches wider and 3 to 5 deeper than the first two. The Dinah is open-backed like the first two, has a padded seat, and is the widest of the four at nearly 23 inches.' },
+  { key: 'din-sideboard', n: 4, title: 'Sideboard', goods: ['sideboard-3', 'sideboard-8', 'sideboard-1', 'sideboard-7'],
+    spec: 'Your first pick is EQ3’s Plank dining sideboard in walnut at the standard width, with a slatted sliding door over one half and open shelves in the other. Your second is Mid in Mod’s Render sideboard, with four fluted doors, about 71 inches wide. Your third is Blu Dot’s Shale credenza in walnut, with four drawers and one door, 52 inches wide and 36 high. Your fourth is Mid in Mod’s Harlan sideboard in walnut, 67 inches wide: an oval with reeded doors round its ends and a slatted door in the middle. The Shale in the picture is Blu Dot’s own 3D model of the product. The other three are models I built from the stores’ photos. I estimated the Plank at about 48 inches wide and 32 high.',
+    why: 'First to fourth of the ten sideboards. D51, D52 and D55 all have a wooden sideboard against the wall by the table. The Plank and the Shale are narrower and taller than the Render, so with them the two books come off the top and the small frame stands nearer the middle. The Shale is the tallest, so the drawing hangs 4 to 6 inches higher than over the others. The Harlan is nearly as long and as low as the Render, so it keeps the books.' },
   { key: 'din-pendant', n: 5, title: 'Light over the table',
     spec: 'One opal glass globe pendant on a thin stem, centered over the table, with its underside about 3 feet above the tabletop. Warm bulb, on a dimmer if the wiring allows.',
     why: 'The lights in the rooms you upvoted are plain: globes on D31, D51 and D77, simple cones on D55. The crystal chandeliers went down (D10, D12, D34, D80). If there is no ceiling light where the table goes, an arc floor lamp like the living room’s does the same job with no wiring.' },
@@ -347,7 +347,7 @@ function bedPlan() {
       rect(xt - o.dd / 2, yc - o.dw / 2, xt + o.dd / 2, yc + o.dw / 2, o.wood, 'rx="4"') + lamp(xt + 0.04, yc + o.dw / 2 - 0.24) +
       disc(xt + 0.02, yc - 0.05, 0.07, '#f3f0e8') + leaves(xt + 0.02, yc - 0.05, 0.16) +
       rect(xt - 0.11, yc - o.dw / 2 + 0.17, xt + 0.07, yc - o.dw / 2 + 0.31, '#51626b') + rect(xt - 0.09, yc - o.dw / 2 + 0.18, xt + 0.05, yc - o.dw / 2 + 0.30, '#c9b68f') +
-      rect(0.02, o.ky - o.kw / 2, 0.02 + o.kd, o.ky + o.kw / 2, WOOD, 'rx="4"') + deskChair +
+      rect(0.02, o.ky - o.kw / 2, 0.02 + o.kd, o.ky + o.kw / 2, o.desk || WOOD, 'rx="4"') + deskChair +
       disc(0.20, o.ky + o.kw / 2 - 0.22, 0.09, '#f3f0e8') + leaves(0.20, o.ky + o.kw / 2 - 0.22, 0.13) +
       rect(0.15, o.ky - o.kw / 2 + 0.19, 0.33, o.ky - o.kw / 2 + 0.33, '#51626b') + rect(0.17, o.ky - o.kw / 2 + 0.20, 0.31, o.ky - o.kw / 2 + 0.32, '#c9b68f') +
       lounge +
@@ -357,11 +357,12 @@ function bedPlan() {
   const set1 = others('b1', { nw: 0.648, nd: 0.406, dw: 1.60, dd: 0.48, kw: 1.63, kd: 0.73, ky: -2.72, kc: 0.30, wood: OAK, seat: '#d9d5cc' });
   const set2 = others('b2', { nw: 0.61, nd: 0.46, dw: 1.68, dd: 0.50, kw: 1.07, kd: 0.51, ky: -2.50, kc: 0, wood: WOOD, seat: '#8a9292' });
   const set3 = others('b3', { nw: 0.508, nd: 0.508, dw: 1.83, dd: 0.457, kw: 1.372, kd: 0.762, ky: -2.72, kc: 0, wood: WOOD, seat: '#e4ded0', lx: 0.66, ly: -1.12, lk: 1.2 });
+  const set4 = others('b4', { nw: 0.584, nd: 0.394, dw: 1.42, dd: 0.45, kw: 1.003, kd: 0.584, ky: -2.55, kc: 0, wood: WOOD, desk: OAK, seat: '#6a6645' });
   const spots = spot(1, BX, 0.04) + spot(2, BX + 0.70, -0.05) + spot(3, BX + 0.30, -1.30) + spot(4, BX, -0.62) + spot(7, BX, -2.44) +
     spot(11, BX - 0.86, -3.12) + spot(14, -0.02, -1.36) + spot(15, 2.2, -3.84);
   return `<svg id="sketch" class="plan" viewBox="-96 -72 ${n(W) + 168} ${n(D) + 190}" role="img" aria-label="Floor plan of the bedroom: the bed against the top wall with two paintings above it and a nightstand on each side, a reading chair in the corner by the window, a desk and its chair under the window on the left wall, a bench at the foot of the bed on an ochre rug, and a dresser on the right wall">
   <rect x="-96" y="-72" width="${n(W) + 168}" height="${n(D) + 190}" fill="#fbf9f3"/>
-  ${room}${rug}${art}${bed}${bench}${set1}${set2}${set3}${spots}
+  ${room}${rug}${art}${bed}${bench}${set1}${set2}${set3}${set4}${spots}
 </svg>`;
 }
 
@@ -383,22 +384,25 @@ function dinPlan() {
     `<text x="${n(W / 2)}" y="${n(D) + 76}" text-anchor="middle" class="plan-label">the picture above looks in from this side</text>`;
   const art = rect(TX - 0.533, 0.012, TX + 0.533, 0.062, OAK);
   // the sideboard changes with the second switch: hw half its width, d its depth, fx where the small frame stands
-  const board = (id, hw, d, fx, books) => `<g style="display:var(--${id}-d)">` + rect(TX - hw, -0.012 - d, TX + hw, -0.012, WOOD, 'rx="4"') +
+  const board = (id, hw, d, fx, books, rx) => `<g style="display:var(--${id}-d)">` + rect(TX - hw, -0.012 - d, TX + hw, -0.012, WOOD, `rx="${rx || 4}"`) +
     disc(TX - hw + 0.17, -d / 2, 0.14, GREEN) + disc(TX - hw + 0.17, -d / 2, 0.035, BRASS) +
     disc(TX - 0.11, -d / 2 - 0.03, 0.12, '#9a6a48', `stroke="${WOOD_DK}" stroke-width="4"`) + disc(TX - 0.14, -d / 2 - 0.01, 0.04, '#cdbf7a') + disc(TX - 0.07, -d / 2 - 0.05, 0.04, '#cdbf7a') +
     (books ? rect(TX + 0.07, -d / 2 - 0.12, TX + 0.25, -d / 2 + 0.02, '#51626b') + rect(TX + 0.09, -d / 2 - 0.11, TX + 0.23, -d / 2 + 0.01, '#c9b68f') : '') +
     rect(TX + fx - 0.152, -0.085, TX + fx + 0.152, -0.035, OAK, 'stroke="rgba(0,0,0,.3)" stroke-width="2"') +
     spot(4, TX + (books ? 0.42 : 0.16), -d + 0.06) + spot(6, TX - hw + 0.17, -d / 2) + spot(7, TX + fx + 0.02, -0.19) + `</g>`;
-  const boards = board('b1', 0.61, 0.46, 0.37, false) + board('b2', 0.90, 0.42, 0.66, true) + board('b3', 0.66, 0.528, 0.42, false);
+  const boards = board('b1', 0.61, 0.46, 0.37, false) + board('b2', 0.90, 0.42, 0.66, true) + board('b3', 0.66, 0.528, 0.42, false) + board('b4', 0.85, 0.445, 0.61, true, 86);
   const tree = leaves(0.50, -0.50, 0.46, 9) + disc(0.50, -0.50, 0.17, '#e2dbcc', 'stroke="rgba(0,0,0,.2)" stroke-width="3"') + disc(0.50, -0.50, 0.05, '#6b4a30');
   const vase = leaves(TX - 0.12, TY + 0.03, 0.20, 3) + disc(TX - 0.12, TY + 0.03, 0.07, '#f3f0e8');
   const lampRing = `<circle cx="${n(TX)}" cy="${n(-TY)}" r="${n(0.26)}" fill="none" stroke="${INK}" stroke-width="5" stroke-dasharray="14 12"/>`;
-  // the table changes with the first switch: hw, hd half its width and depth, gap the spacing of the chairs, rx the rounding of its corners
-  const tableSet = (id, hw, hd, gap, rx) => { const sd = hd + 0.085;
-    return `<g style="display:var(--${id}-d)">` + chair(TX - gap, TY + sd, 3) + chair(TX + 0.01, TY + sd + 0.01, -2) + chair(TX + gap + 0.01, TY + sd + 0.02, -4) +
-      chair(TX - gap - 0.01, TY - sd, 177) + chair(TX - 0.01, TY - sd - 0.02, 182) + chair(TX + gap - 0.01, TY - sd - 0.11, 188) +
+  // the table changes with the first switch: hw, hd half its width and depth, gap the spacing of the chairs, rx the rounding of its corners; ends puts two of the six chairs at the ends
+  const tableSet = (id, hw, hd, gap, rx, ends) => { const sd = hd + 0.085;
+    return `<g style="display:var(--${id}-d)">` + (ends
+      ? chair(TX - gap, TY + sd, 3) + chair(TX + gap + 0.01, TY + sd + 0.02, -4) + chair(TX - gap - 0.01, TY - sd, 177) + chair(TX + gap - 0.01, TY - sd - 0.09, 188) +
+        chair(TX - hw - 0.115, TY + 0.01, 93) + chair(TX + hw + 0.135, TY - 0.02, -95)
+      : chair(TX - gap, TY + sd, 3) + chair(TX + 0.01, TY + sd + 0.01, -2) + chair(TX + gap + 0.01, TY + sd + 0.02, -4) +
+        chair(TX - gap - 0.01, TY - sd, 177) + chair(TX - 0.01, TY - sd - 0.02, 182) + chair(TX + gap - 0.01, TY - sd - 0.11, 188)) +
       rect(TX - hw, TY - hd, TX + hw, TY + hd, WOOD, `rx="${rx}" stroke="rgba(0,0,0,.25)" stroke-width="3"`) + spot(3, TX - gap, TY + sd + 0.10) + `</g>`; };
-  const tables = tableSet('a1', 1.27, 0.576, 0.70, 6) + tableSet('a2', 1.067, 0.508, 0.60, 70) + tableSet('a3', 1.10, 0.50, 0.66, 6);
+  const tables = tableSet('a1', 1.27, 0.576, 0.70, 6) + tableSet('a2', 1.067, 0.508, 0.60, 70) + tableSet('a3', 1.10, 0.50, 0.66, 6) + tableSet('a4', 0.80, 0.4445, 0.31, 6, true);
   const spots = spot(1, TX, 0.04) + spot(2, TX + 0.50, TY - 0.14) + spot(5, TX + 0.26, TY + 0.22) + spot(8, 0.50, -0.50) + spot(9, 0.55, -3.0) +
     spot(10, TX - 0.12, TY + 0.03) + spot(11, -0.02, -1.26) + spot(12, 3.56, -3.2);
   return `<svg id="sketch" class="plan" viewBox="-96 -72 ${n(W) + 168} ${n(D) + 190}" role="img" aria-label="Floor plan of the dining room: a sideboard against the top wall with one large framed drawing above it and a small frame standing on it, a rectangular table with chairs along its two long sides in the middle of a bare wood floor under a pendant light, and a tall plant in the corner by the window on the left wall">
@@ -419,14 +423,14 @@ function shot(room, c, alt, says) {
   return { src: 'render/pk-' + room + '-' + k + '.jpg', alt: alt + says(k[0], k[1]),
     pending: k === want ? '' : 'The picture for this combination is still rendering, so this one shows ' + says(k[0], k[1]) + '.' };
 }
-const shown = c => { const o = {}; for (const f of ['a', 'b']) for (const k of ['1', '2', '3']) o['--' + f + k + '-d'] = c[f] === k ? 'inline' : 'none'; return o; };
+const shown = c => { const o = {}; for (const f of ['a', 'b']) for (const k of ['1', '2', '3', '4']) o['--' + f + k + '-d'] = c[f] === k ? 'inline' : 'none'; return o; };
 const nth = (k, list) => list[Number(k) - 1] || list[0];
 const ROOMS = {
   living: {
     name: 'Living room', pre: '', pieces: PIECES, brief: BRIEF, evidence: EVIDENCE, sketch,
     toggles: [['a', LIV_A, 'Sofa'], ['b', LIV_B, 'Chair and table']], defaults: { a: '1', b: '1' },
     eyebrow: 'Draft 2, with the pieces you ranked', title: 'Daylight naturalist',
-    lead: 'Your votes describe a bright mid-century room: warm wood, a cognac or moss sofa, a tidy wall of frames, a flat rug, a couple of plants. They also reject the usual home for bird prints and neuron drawings, the dark ornate study. So this draft keeps the naturalist’s subjects and drops the gloom. The room stays light, and your warbler poster is the one dark thing in it. The wall, rug, lamp and shelves are those of the first draft. The sofa, lounge chair and coffee table are now the ones you ranked first on the Pick pieces tab, and the two switches swap in your second and third choices.',
+    lead: 'Your votes describe a bright mid-century room: warm wood, a cognac or moss sofa, a tidy wall of frames, a flat rug, a couple of plants. They also reject the usual home for bird prints and neuron drawings, the dark ornate study. So this draft keeps the naturalist’s subjects and drops the gloom. The room stays light, and your warbler poster is the one dark thing in it. The wall, rug, lamp and shelves are those of the first draft. The sofa, lounge chair and coffee table are now the ones you ranked first on the Pick pieces tab, and the two switches swap in your second, third and fourth choices.',
     on: 'Mid-century shapes (6 of 7 upvoted). Leather against greenery. Frames hung close and orderly. Wood tones. Rooms that feel lived in.',
     off: 'Dark walls and moody light. Cabins, castles and anything Japanese-inspired. Shag, macramé, antlers, pipe shelving. Crowds of plants. Bare minimal rooms.',
     sec: 'The sofa wall', walk: WALKS.includes('liv'),
@@ -434,36 +438,37 @@ const ROOMS = {
     sketchCap: 'A flat front view, drawn to scale at an assumed 15-foot wall. It shows where things go and is not a likeness of the pieces. Numbers match the cards below; click one to jump to it. A floor plan comes once I know the room’s size.',
     swatches: [['#f2ede2', 'Warm white'], ['#8a5a3c', 'Walnut'], ['#a9552a', 'Toffee leather'], ['#172019', 'Poster black-green'], ['#dcae3c', 'Warbler yellow'], ['#5d7482', 'Slate blue'], ['#8fa37f', 'Sage'], ['#ecdfc6', 'Cream']],
     summaryHead: 'StyleRefresh living room draft 2, my answers', about: 'About the room:',
-    shot: c => shot('liv', c, 'Rendered view of the sofa wall: ', (a, b) => nth(a, ['the New Standard sofa in toffee leather', 'the Kendra sofa in cognac', 'the Thuma Classic sofa in ivory']) +
-      nth(b, [' with the Eim chair and the Iris oval coffee table', ' with the Addie chair in rust and the Beam coffee table', ' with the Thuma Classic lounge chair and the Swole coffee table'])),
-    vars: c => { const s = nth(c.a, [['#a9552a', '#8f4722', '#b96539'], ['#b5733f', '#9a5f33', '#c28250'], ['#e2dccd', '#cfc7b5', '#ece7da']]); return {
+    shot: c => shot('liv', c, 'Rendered view of the sofa wall: ', (a, b) => nth(a, ['the New Standard sofa in toffee leather', 'the Kendra sofa in cognac', 'the Thuma Classic sofa in ivory', 'the Kano sofa in cognac leather']) +
+      nth(b, [' with the Eim chair and the Iris oval coffee table', ' with the Addie chair in rust and the Beam coffee table', ' with the Thuma Classic lounge chair and the Swole coffee table', ' with the Lala chair in green and the Sino coffee table'])),
+    vars: c => { const s = nth(c.a, [['#a9552a', '#8f4722', '#b96539'], ['#b5733f', '#9a5f33', '#c28250'], ['#e2dccd', '#cfc7b5', '#ece7da'], ['#b5733f', '#9a5f33', '#c28250']]); return {
       '--wall': '#f2ede2',
       '--sofa': s[0], '--sofa-dk': s[1], '--sofa-lt': s[2],
-      '--p1': '#8fa37f', '--p2': '#5d7482', '--p3': '#dcae3c', '--p4': c.a === '3' ? '#a9572f' : '#ecdfc6', '--chair': nth(c.b, ['#c2a25a', '#a44f2c', '#e2dccd']) }; },
+      '--p1': '#8fa37f', '--p2': '#5d7482', '--p3': '#dcae3c', '--p4': c.a === '3' ? '#a9572f' : '#ecdfc6', '--chair': nth(c.b, ['#c2a25a', '#a44f2c', '#e2dccd', '#5d7462']) }; },
   },
   bedroom: {
     name: 'Bedroom', pre: 'bed-', pieces: BED_PIECES, brief: BED_BRIEF, evidence: BED_EVIDENCE, sketch: bedPlan,
     toggles: [['a', BED_A, 'Bed'], ['b', BED_B, 'Other furniture']], defaults: { a: '1', b: '1' },
     eyebrow: 'Draft 3, with the pieces you ranked', title: 'White room, two paintings',
-    lead: 'You rated 46 bedrooms and upvoted 12. Two of the 12 are the same room, plates B12 and B20, and you called it “the look of cohesiveness that this process should aspire to”. So this draft drops the first one and starts from what you pinned there: a pair of paintings that set the colors, pillows that repeat them, and the green lamp. Then it adds what you asked for on other plates: a seat at the foot of the bed and a chair for reading. In this version the bed, nightstands, dresser and chair are the ones you ranked first on the Pick pieces tab, and the desk you ranked takes the place of the bookshelf under the window. The second switch swaps the dresser, nightstands, chair and desk for your second or third choices all at once.',
+    lead: 'You rated 46 bedrooms and upvoted 12. Two of the 12 are the same room, plates B12 and B20, and you called it “the look of cohesiveness that this process should aspire to”. So this draft drops the first one and starts from what you pinned there: a pair of paintings that set the colors, pillows that repeat them, and the green lamp. Then it adds what you asked for on other plates: a seat at the foot of the bed and a chair for reading. In this version the bed, nightstands, dresser and chair are the ones you ranked first on the Pick pieces tab, and the desk you ranked takes the place of the bookshelf under the window. The second switch swaps the dresser, nightstands, chair and desk for your second, third or fourth choices all at once.',
     rate: 'Rate more bedrooms', rateDeck: 'bedroom',
     on: 'White walls, with the color carried by paintings, pillows and a rug. Walnut. One strong pair of paintings as the focal point. A couple of high-contrast pieces on the bed. Somewhere to sit and read.',
     off: 'Gray rooms and gray tufted headboards. Blue, green and teal walls. Dark rooms. Printed bedspreads and paisley. Pale pink and all-pastel schemes. Curtains. Anything that looks expensive for its own sake.',
     sec: 'The room', walk: WALKS.includes('bed'), walkNote: ' to see it from other angles (choose Bedroom at the top of that page).', sketchClass: 'narrow',
-    renderCap: 'A 3D model of this layout, lit by an assumed window on the left with afternoon sun. It follows the two switches above. The Cursive and Open Plan desks, the Nook bed and the Clad dresser are Blu Dot’s own 3D models of the products. The other beds, dressers and desk, the nightstands and the reading chairs are models I built from each store’s photos and listed sizes, so they are close likenesses and not exact. The bench, lamps and rug are carried over from the last draft. ',
+    renderCap: 'A 3D model of this layout, lit by an assumed window on the left with afternoon sun. It follows the two switches above. The Cursive and Open Plan desks, the Nook bed and the Clad dresser are Blu Dot’s own 3D models of the products. The other beds, dressers and desks, the nightstands and the reading chairs are models I built from each store’s photos and listed sizes, so they are close likenesses and not exact. The bench, lamps and rug are carried over from the last draft. ',
     sketchCap: 'A floor plan, drawn to scale for an assumed room of 13 × 12½ feet with the window on the left wall. It follows the Other furniture switch. The gold bars on the walls are the framed pieces. Numbers match the cards below; click one to jump to it. With a queen bed, two nightstands, a dresser, a desk and a chair, a room this size is full, so I will redraw it once I know the real one.',
     swatches: [['#f2ede2', 'Warm white'], ['#8a5a3c', 'Walnut'], ['#c9a36f', 'Oak'], ['#2f4a33', 'Oak green'], ['#c2932f', 'Mustard'], ['#b4552d', 'Poppy orange'], ['#b8923f', 'Ochre'], ['#c9a24c', 'Gilt']],
     summaryHead: 'StyleRefresh bedroom draft 3, my answers', about: 'About the bedroom:',
     shot: c => shot('bed', c, 'Rendered view of the bedroom: white bedding with mustard and green pillows under two landscape paintings, with ', (a, b) =>
-      nth(a, ['the Marcel bed', 'the Thuma Classic bed', 'the Nook bed in moss velvet']) + nth(b, [' and your first picks: oak Leif nightstands, the Stadium dresser, the Adalyn chair and the Cursive desk',
-        ' and your second picks: walnut nightstands, the Marcel dresser, the Ridge chair and the Open Plan desk', ' and your third picks: Atten nightstands, the Clad dresser, the Classic club chair and the Kendall desk'])),
+      nth(a, ['the Marcel bed', 'the Thuma Classic bed', 'the Nook bed in moss velvet', 'the Lyra bed with cane panels']) + nth(b, [' and your first picks: oak Leif nightstands, the Stadium dresser, the Adalyn chair and the Cursive desk',
+        ' and your second picks: walnut nightstands, the Marcel dresser, the Ridge chair and the Open Plan desk', ' and your third picks: Atten nightstands, the Clad dresser, the Classic club chair and the Kendall desk',
+        ' and your fourth picks: Tromso nightstands, the Stanley dresser, the Lunet chair and the Render desk'])),
     vars: shown,
   },
   dining: {
     name: 'Dining room', pre: 'din-', pieces: DIN_PIECES, brief: DIN_BRIEF, evidence: DIN_EVIDENCE, sketch: dinPlan,
     toggles: [['a', DIN_A, 'Table'], ['b', DIN_B, 'Chairs and sideboard']], defaults: { a: '1', b: '1' },
     eyebrow: 'Draft 3, with the pieces you ranked', title: 'A long wooden table and low chairs',
-    lead: 'You upvoted 22 of the 97 dining rooms, and they agree with each other more than the other two decks did. Most of them are a rectangular wooden table on a bare floor in a bright room with very little on the walls. Your four pins are about wood and about chairs with low, open backs. So this draft drops the round table, the rug, the lemons and three of the four frames from the first one. It keeps the walnut, the sideboard, the globe pendant, the green lamp and the tree, and it adds the kind of chair you pinned. In this version the table, chairs and sideboard are the ones you ranked first on the Pick pieces tab, and the two switches swap in your second and third choices. What is left to settle is how long a table the real room can take.',
+    lead: 'You upvoted 22 of the 97 dining rooms, and they agree with each other more than the other two decks did. Most of them are a rectangular wooden table on a bare floor in a bright room with very little on the walls. Your four pins are about wood and about chairs with low, open backs. So this draft drops the round table, the rug, the lemons and three of the four frames from the first one. It keeps the walnut, the sideboard, the globe pendant, the green lamp and the tree, and it adds the kind of chair you pinned. In this version the table, chairs and sideboard are the ones you ranked first on the Pick pieces tab, and the two switches swap in your second, third and fourth choices. What is left to settle is how long a table the real room can take.',
     rate: 'Rate dining rooms', rateDeck: 'dining',
     on: 'A sturdy rectangular wooden table. Low chairs with open wooden backs. Wood on wood, with a bare floor. Big windows and daylight. One quiet picture. A plain pendant. A sideboard. One plant, or branches in a vase.',
     off: 'Padded shell chairs and tall upholstered backs. Round and pedestal tables. Glass, marble and black tabletops. Chandeliers. Walls of frames and bright abstract art. Colored rugs. Dark rooms. Heavy drapes and formal, traditional rooms. Banquettes and nooks.',
@@ -473,7 +478,7 @@ const ROOMS = {
     swatches: [['#f2ede2', 'Warm white'], ['#8a5a3c', 'Walnut'], ['#c9a36f', 'Oak frame'], ['#2f4a33', 'Lamp green'], ['#5f9a55', 'Leaf green']],
     summaryHead: 'StyleRefresh dining room draft 3, my answers', about: 'About the dining room:',
     shot: c => shot('din', c, 'Rendered view of the dining room on a bare wood floor under one large framed drawing: ', (a, b) =>
-      nth(a, ['the 100-inch Keeps table', 'the 84-inch Danu table', 'the 87-inch Adira table']) + nth(b, [' with six Piper chairs and the slatted Plank sideboard', ' with six Studio chairs and the fluted Render sideboard', ' with six Malone arm chairs and the Shale credenza'])),
+      nth(a, ['the 100-inch Keeps table', 'the 84-inch Danu table', 'the 87-inch Adira table', 'the 63-inch Alpine table']) + nth(b, [' with six Piper chairs and the slatted Plank sideboard', ' with six Studio chairs and the fluted Render sideboard', ' with six Malone arm chairs and the Shale credenza', ' with six Dinah wishbone chairs and the oval Harlan sideboard'])),
     vars: shown,
   },
 };
