@@ -135,7 +135,8 @@ a globe pendant, the green lamp and one tall plant.
   are built in the script; the pendant, plants, bowls and fruit are Poly
   Haven models. Same arguments as `scene_real.py`, with
   `--table rect|round --seat leather|cord`. Stills are published as
-  `app/render/din-<table>-<seat>.jpg`; they are not committed.
+  `app/render/din-<table>-<seat>.jpg` and walkaround frames as
+  `viewer/frames-din-<table>-<seat>/`; neither is committed.
 
 ### Pick pieces
 
