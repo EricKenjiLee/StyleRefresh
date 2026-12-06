@@ -25,7 +25,7 @@ def mats():
             "toffee": pbr("toffee leather", "brown_leather", 0.5, tint="#7d4320", coords="Object", nor=0.5, rough=0.48, coat=0.08),
             "cognac": pbr("cognac leather", "brown_leather", 0.5, tint="#8a5631", nor=0.5, rough=0.5, coat=0.06),
             "ochre": pbr("ochre weave", "rough_linen", 0.22, tint="#a58a52", nor=1.0, rough=0.93, sheen=0.5),
-            "rust": pbr("rust velvet", "velour_velvet", 0.35, tint="#9a4a2a", nor=1.0, rough=0.9, sheen=0.9),
+            "rust": pbr("rust velvet", "velour_velvet", 0.35, tint="#7c3a20", nor=1.0, rough=0.9, sheen=0.9),
             "swan": pbr("pale grey weave", "rough_linen", 0.22, tint="#c4c0b8", nor=1.0, rough=0.93, sheen=0.4),
             "tweed": pbr("grey tweed", "rough_linen", 0.14, tint="#7d8585", nor=1.6, rough=0.95, sheen=0.4),
             "cane": pbr("cane", "rough_linen", 0.05, tint="#d2b075", nor=5.0, rough=0.8),

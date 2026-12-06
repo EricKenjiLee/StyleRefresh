@@ -162,6 +162,41 @@ table, living room chair, dining table, dining chairs, sideboard).
   winning side, `tie` or `none`. A downvote takes a piece out of the
   running. The ranking is an Elo rating replayed over the rounds.
 
-Next: read the verdicts and the head-to-head picks, then build the drafts
-around the winning pieces, sized to the rooms once their dimensions are
-known.
+### Rooms rebuilt from the picks
+
+All eleven categories were ranked, and the three rooms now hold the pieces
+that came first and second.
+
+- `render/pieces.py` builds the 22 pieces. Four are the maker's own models:
+  Blu Dot publishes a downloads pack with a `.3ds` file on each product
+  page (New Standard 92 in sofa, Cursive desk, Open Plan small desk, Keeps
+  dining table). `render/tds.py` reads them, since this Blender build has no
+  `.3ds` importer. The files are Blu Dot's, so they are not committed and
+  `fetch_assets.py` does not fetch them: put them in `<assets>/bludot/`.
+  The other eighteen pieces are modelled from the stores' photos and listed
+  sizes. They are likenesses.
+- Each scene takes `--a 1|2 --b 1|2` in place of its old switches. 1 shows
+  the first-ranked pieces and 2 the second-ranked ones.
+  - Living room (`scene_real.py`): a is the sofa (New Standard / Kendra), b
+    is the lounge chair and coffee table (Eim and Iris / Addie and Beam).
+    Walls are white.
+  - Bedroom (`scene_bedroom.py`): a is the bed (Marcel / Thuma Classic), b
+    is everything else (Stadium dresser, Leif nightstands, Adalyn chair and
+    Cursive desk / Marcel dresser, Avocado nightstands, Ridge chair and Open
+    Plan desk). A pair of nightstands replaces the nightstand and round
+    table, the desk stands under the window where the bookshelf was, and the
+    dresser moved past the foot of the bed.
+  - Dining room (`scene_dining.py`): a is the table (Keeps, 100 in / Danu,
+    84 in), b is the chairs and sideboard (Piper and Plank / Studio and
+    Render). Six chairs either way.
+- Stills are published as `app/render/pk-<liv|bed|din>-<a><b>.jpg` and
+  walkaround frames as `viewer/frames-pk-<liv|bed|din>-<a><b>/`; neither is
+  committed. `SHOTS` and `WALKS` in `app/room.js`, and `ready` in
+  `viewer/index.html`, list what has been rendered and published.
+- On the Room drafts tab the cards for these pieces show the two products
+  (photo, store, price, link) and say which are the maker's model and which
+  are likenesses. The sections above describe the earlier drafts, whose
+  scene code is in the history of these files.
+
+Next: the real room sizes. The 100 in table and the bedroom with a desk
+both fill the assumed rooms.

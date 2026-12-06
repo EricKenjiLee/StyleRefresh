@@ -101,13 +101,16 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
       <svg viewBox="-36 -14 210 180" role="img" aria-label="Plan of the room from above, with the camera position on its arc">
         <g id="plan-living">
           <rect x="0" y="0" width="140.1" height="156" fill="#1e2921" stroke="#3b4b3f" stroke-width="1.5"/>
-          <line class="plan-wall" x1="0" y1="0" x2="140.1" y2="0" stroke="#b3c2a6" stroke-width="4"/>
+          <line x1="0" y1="0" x2="140.1" y2="0" stroke="#f1ece1" stroke-width="4"/>
           <line x1="0" y1="30" x2="0" y2="105" stroke="#8fb6d9" stroke-width="4"/>
           <rect x="18.3" y="21.2" width="82.2" height="54.9" fill="none" stroke="#5a6a5d" stroke-width="1" stroke-dasharray="3 3"/>
-          <rect class="plan-main" x="27.5" y="1.5" width="64" height="26" rx="3" fill="#8a4a26"/>
-          <rect x="41.9" y="40.2" width="36.6" height="16.8" rx="1.5" fill="#6b4630"/>
+          <rect data-a="1" x="22.8" y="1.5" width="70.1" height="27.4" rx="2" fill="#8a4a26"/>
+          <rect data-a="2" x="27.4" y="1.5" width="64" height="26.7" rx="4" fill="#9a6238"/>
+          <ellipse data-b="1" cx="60.2" cy="48.6" rx="20.6" ry="10.7" fill="#6b4630"/>
+          <rect data-b="2" x="41.9" y="39.5" width="36.6" height="18.3" rx="1" fill="#6b4630"/>
           <rect x="105.9" y="0.5" width="27.4" height="9" fill="#6b4630"/>
-          <rect x="-11" y="-11" width="22" height="22" rx="4" transform="translate(117.6 51.6) rotate(62)" fill="#b98a2f"/>
+          <rect data-b="1" x="-11" y="-11.5" width="22" height="23" rx="4" transform="translate(114 49.2) rotate(62)" fill="#b3975a"/>
+          <rect data-b="2" x="-11" y="-11.5" width="22" height="23" rx="5" transform="translate(114 49.2) rotate(62)" fill="#8e4526"/>
           <circle cx="12.9" cy="13.2" r="7.5" fill="#3f7a44"/>
           <circle cx="98.7" cy="12.6" r="4" fill="#101010"/>
         </g>
@@ -116,44 +119,49 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
           <line x1="0" y1="0" x2="118.9" y2="0" stroke="#f1ece1" stroke-width="4"/>
           <line x1="0" y1="36" x2="0" y2="90" stroke="#8fb6d9" stroke-width="4"/>
           <rect x="41.7" y="27" width="63" height="75" fill="#8a6d2c" stroke="#b8a98a" stroke-width="1"/>
-          <rect class="plan-main" x="47.3" y="0.4" width="51.8" height="2.6" fill="#8a5a3c"/>
-          <rect x="49.2" y="3" width="48" height="60.4" rx="2" fill="#f1eee6"/>
+          <rect x="48" y="0.4" width="50.4" height="64.6" rx="1" fill="#8a5a3c"/>
+          <rect x="49.9" y="3" width="46.6" height="60.4" rx="2" fill="#f1eee6"/>
           <rect x="51" y="5" width="21" height="11" rx="3" fill="#fbfaf6" stroke="#cfc9bb" stroke-width=".5"/><rect x="74.4" y="5" width="21" height="11" rx="3" fill="#fbfaf6" stroke="#cfc9bb" stroke-width=".5"/>
           <rect x="57.5" y="11" width="14" height="8" rx="2" fill="#c2932f"/><rect x="75" y="11" width="14" height="8" rx="2" fill="#c2932f"/>
           <rect x="56" y="17" width="14" height="8" rx="2" fill="#2f4a33"/><rect x="76.5" y="17" width="14" height="8" rx="2" fill="#2f4a33"/>
           <rect x="63.5" y="23.5" width="18" height="6.5" rx="2" fill="#c2932f"/>
-          <line class="plan-wall" x1="49.2" y1="53.4" x2="97.2" y2="53.4" stroke="#b4552d" stroke-width="12"/>
+          <line x1="49.9" y1="53.4" x2="96.5" y2="53.4" stroke="#b4552d" stroke-width="12"/>
           <rect x="54.9" y="67.6" width="36.6" height="11.4" rx="1" fill="#6b4630"/><rect x="56.4" y="68.9" width="33.6" height="8.8" fill="#dccba2"/>
-          <rect x="33.5" y="0.9" width="15" height="12" fill="#6b4630"/><circle cx="39" cy="6.3" r="4" fill="#2f4a33"/>
-          <circle cx="104.6" cy="9" r="6.5" fill="#dcd7cb" stroke="#101010" stroke-width="1"/>
-          <rect x="-11" y="-11.5" width="22" height="23" rx="4" transform="translate(18 21.6) rotate(-52)" fill="#a95f33"/>
-          <rect x="0.5" y="42.6" width="9.6" height="42" fill="#6b4630"/><circle cx="5.3" cy="51.6" r="5.5" fill="#3f7a44"/><circle cx="5.3" cy="70.2" r="3" fill="#3f7a44"/>
-          <rect x="104.6" y="40.5" width="13.8" height="42" fill="#6b4630"/><circle cx="112.6" cy="47.7" r="4" fill="#2f4a33"/>
+          <g data-b="1">
+            <rect x="30.9" y="0.9" width="19.4" height="12.2" fill="#b08d5c"/><rect x="99.1" y="0.9" width="19.4" height="12.2" fill="#b08d5c"/>
+            <circle cx="42.4" cy="5.7" r="4" fill="#2f4a33"/><circle cx="105.2" cy="5.7" r="4" fill="#2f4a33"/>
+            <rect x="104" y="63.6" width="14.4" height="48" fill="#b08d5c"/><circle cx="112.4" cy="70.8" r="4" fill="#2f4a33"/>
+            <rect x="0.6" y="57.2" width="21.9" height="48.9" fill="#6b4630"/><circle cx="6" cy="63.8" r="3" fill="#3f7a44"/>
+            <rect x="21.4" y="84.1" width="13" height="13" rx="2" fill="#8a5a3c"/>
+            <rect x="-10.5" y="-12.5" width="21" height="25" rx="4" transform="translate(18 32.4) rotate(-48)" fill="#d9d5cc"/>
+          </g>
+          <g data-b="2">
+            <rect x="28.4" y="0.9" width="18.3" height="13.8" fill="#6b4630"/><rect x="99.1" y="0.9" width="18.3" height="13.8" fill="#6b4630"/>
+            <circle cx="41.2" cy="6.6" r="4" fill="#2f4a33"/><circle cx="104.6" cy="6.6" r="4" fill="#2f4a33"/>
+            <rect x="103.4" y="61.3" width="15" height="50.3" fill="#6b4630"/><circle cx="112.1" cy="68.5" r="4" fill="#2f4a33"/>
+            <rect x="0.6" y="59" width="15.3" height="32" fill="#6b4630"/><circle cx="6" cy="65.6" r="3" fill="#3f7a44"/>
+            <rect x="14.8" y="68.5" width="13" height="13" rx="2" fill="#8a5a3c"/>
+            <rect x="-11.5" y="-12" width="23" height="24" rx="4" transform="translate(18 32.4) rotate(-48)" fill="#8a9292"/>
+          </g>
         </g>
         <g id="plan-dining" hidden>
           <rect x="0" y="0" width="118.9" height="105" fill="#1e2921" stroke="#3b4b3f" stroke-width="1.5"/>
           <line x1="0" y1="0" x2="118.9" y2="0" stroke="#f1ece1" stroke-width="4"/>
           <line x1="0" y1="33" x2="0" y2="87" stroke="#8fb6d9" stroke-width="4"/>
-          <line x1="118.9" y1="41.1" x2="118.9" y2="66.9" stroke="#c9a24c" stroke-width="3"/>
-          <rect x="14.4" y="23.3" width="90" height="70.5" fill="#6c7d60" stroke="#b8a98a" stroke-width="1"/>
-          <rect x="32" y="0.4" width="54.9" height="13.2" rx="1" fill="#6b4630"/><circle cx="37.1" cy="6.3" r="4" fill="#2f4a33"/>
+          <g data-b="1"><rect x="41.1" y="0.4" width="36.6" height="13.8" rx="1" fill="#6b4630"/><circle cx="46.2" cy="7.2" r="4" fill="#2f4a33"/></g>
+          <g data-b="2"><rect x="32.4" y="0.4" width="54" height="12.6" rx="1" fill="#6b4630"/><circle cx="37.5" cy="6.6" r="4" fill="#2f4a33"/></g>
           <circle cx="15" cy="15" r="9" fill="#3f7a44"/>
-          <g id="din-rect">
-            <g class="plan-seat" fill="#a2582f">
-              <rect x="39.7" y="35.7" width="13" height="13" rx="2"/><rect x="66.4" y="35.1" width="13" height="13" rx="2"/>
-              <rect x="39.4" y="68.3" width="13" height="13" rx="2"/><rect x="65.8" y="71" width="13" height="13" rx="2"/>
-              <rect x="83.5" y="51.7" width="13" height="13" rx="2"/><rect x="21.4" y="52.6" width="13" height="13" rx="2"/>
-            </g>
-            <rect x="32" y="44.8" width="54.9" height="27.4" rx="1.5" fill="#8a5a3c"/>
+          <g data-a="1">
+            <g fill="#9a6a48"><rect x="31.9" y="32.2" width="13" height="13" rx="2"/><rect x="53.2" y="32.2" width="13" height="13" rx="2"/><rect x="74.2" y="32.2" width="13" height="13" rx="2"/>
+              <rect x="31.9" y="71.8" width="13" height="13" rx="2"/><rect x="53.2" y="71.8" width="13" height="13" rx="2"/><rect x="74.2" y="74" width="13" height="13" rx="2"/></g>
+            <rect x="21.3" y="41.2" width="76.2" height="34.6" rx="1" fill="#8a5a3c"/>
           </g>
-          <g id="din-round" hidden>
-            <g class="plan-seat" fill="#a2582f">
-              <rect x="-6.5" y="-6.5" width="13" height="13" rx="2" transform="translate(76 46.9) rotate(35)"/><rect x="-6.5" y="-6.5" width="13" height="13" rx="2" transform="translate(43.5 45.1) rotate(-40)"/>
-              <rect x="-6.5" y="-6.5" width="13" height="13" rx="2" transform="translate(44.4 72.1) rotate(42)"/><rect x="-6.5" y="-6.5" width="13" height="13" rx="2" transform="translate(76.7 74.1) rotate(-42)"/>
-            </g>
-            <circle cx="59.4" cy="58.5" r="18.3" fill="#8a5a3c"/>
+          <g data-a="2">
+            <g fill="#9a6a48"><rect x="34.9" y="34.2" width="13" height="13" rx="2"/><rect x="53.2" y="34.2" width="13" height="13" rx="2"/><rect x="71.2" y="34.2" width="13" height="13" rx="2"/>
+              <rect x="34.9" y="69.8" width="13" height="13" rx="2"/><rect x="53.2" y="69.8" width="13" height="13" rx="2"/><rect x="71.2" y="72" width="13" height="13" rx="2"/></g>
+            <rect x="27.4" y="43.3" width="64" height="30.5" rx="8" fill="#8a5a3c"/>
           </g>
-          <circle cx="58.2" cy="57.9" r="4" fill="#e3c84a"/>
+          <circle cx="55.8" cy="57.6" r="3" fill="#f3f0e8"/>
         </g>
         <path id="arc" d="" fill="none" stroke="#a4ae9f" stroke-width="1" stroke-dasharray="2 3"/>
         <line id="sight" x1="69" y1="151.5" x2="69" y2="28.5" stroke="#e8c23f" stroke-width="1" opacity=".55"/>
@@ -173,49 +181,41 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
 <script>
 (function () {
   var N = 25, SPAN = 96, W = 1280, H = 800;
-  // Each room has two switches (a and b) and one folder of 25 frames per combination.
-  // ready lists the combinations that have been rendered and uploaded.
+  // Each room has two switches (a and b) and one folder of 25 frames per combination. Value 1 of a switch shows the
+  // pieces ranked first, value 2 the ones ranked second. ready lists the combinations that have been rendered and uploaded.
   var ROOMS = {
     living: {
-      name: 'Living room', eyebrow: 'StyleRefresh, living room draft 1', title: 'Daylight naturalist', right: 'bookcase', centre: [2.30, 0.95], radius: 4.1,
-      a: { label: 'Sofa', opts: { leather: ['Cognac leather', 'cognac leather sofa', '#8a4a26'], moss: ['Moss fabric', 'moss fabric sofa', '#566a3c'] } },
-      b: { label: 'Wall', opts: { sage: ['Sage', 'sage wall', '#b3c2a6'], white: ['Warm white', 'warm white wall', '#f1ece1'] } },
-      dir: function (a, b) { return a === 'leather' && b === 'sage' ? 'frames/' : 'frames-' + a + '-' + b + '/'; },
-      ready: { 'leather-sage': true, 'moss-sage': true, 'leather-white': true, 'moss-white': true },
-      cap: 'The living room from above. The yellow dot is where you are standing. The thick line along the top is the sofa wall, and the blue line is the window.',
+      name: 'Living room', tag: 'liv', eyebrow: 'StyleRefresh, living room draft 2', title: 'Daylight naturalist', right: 'bookcase', centre: [2.30, 0.95], radius: 4.1,
+      a: { label: 'Sofa', opts: { 1: ['New Standard, toffee leather', 'New Standard sofa in toffee leather'], 2: ['Kendra, cognac', 'Kendra sofa in cognac'] } },
+      b: { label: 'Chair and table', opts: { 1: ['Eim chair, Iris table', 'Eim chair and Iris coffee table'], 2: ['Addie chair, Beam table', 'Addie chair and Beam coffee table'] } },
+      ready: { '1-1': false, '2-2': false, '1-2': false, '2-1': false },
+      cap: 'The living room from above. The yellow dot is where you are standing. The sofa wall is along the top, and the blue line is the window.',
       views: ' on a 96° arc, 4.1 m from the middle of the room, at eye height for someone seated.',
-      models: 'The sofa, chair, books and shelf objects are free library models close to each spec, not the exact products. The monstera albo was built for this scene. The window and afternoon sun are assumed, and the landscapes in the oak frames stand in for personal photos.'
+      models: 'The furniture is what was ranked first and second in a head-to-head of real pieces. The New Standard sofa is Blu Dot’s own 3D model of the product. The Kendra sofa (Mid in Mod), the Eim chair and Iris table (Medley), the Addie chair (EQ3) and the Beam table (Thuma) were modelled for this scene from the stores’ photos and listed sizes, so they are likenesses and not exact. The monstera albo was built for this scene. The books and shelf objects are free library models. The window and afternoon sun are assumed, and the landscapes in the oak frames stand in for personal photos.'
     },
     bedroom: {
-      name: 'Bedroom', eyebrow: 'StyleRefresh, bedroom draft 2', title: 'White room, two paintings', right: 'dresser', centre: [2.14, 1.2], radius: 3.7,
-      a: { label: 'Headboard', opts: { wood: ['Walnut', 'walnut headboard', '#8a5a3c'], cream: ['Cream', 'cream upholstered headboard', '#d9d0bc'] } },
-      b: { label: 'Throw', opts: { rust: ['Poppy orange', 'poppy-orange throw', '#b4552d'], none: ['None', 'no throw', '#f1eee6'] } },
-      dir: function (a, b) { return 'frames-bed2-' + a + '-' + b + '/'; },
-      ready: { 'wood-rust': true, 'wood-none': true, 'cream-rust': true, 'cream-none': true },
-      cap: 'The bedroom from above. The yellow dot is where you are standing. The bed wall is along the top, and the blue line is the window.',
+      name: 'Bedroom', tag: 'bed', eyebrow: 'StyleRefresh, bedroom draft 3', title: 'White room, two paintings', right: 'dresser', centre: [2.14, 1.2], radius: 3.7,
+      a: { label: 'Bed', opts: { 1: ['Marcel, EQ3', 'Marcel bed'], 2: ['Classic, Thuma', 'Thuma Classic bed'] } },
+      b: { label: 'Other furniture', opts: { 1: ['First picks', 'first-ranked dresser, nightstands, chair and desk'], 2: ['Second picks', 'second-ranked dresser, nightstands, chair and desk'] } },
+      ready: { '1-1': false, '2-2': false, '1-2': false, '2-1': false },
+      cap: 'The bedroom from above. The yellow dot is where you are standing. The bed wall is along the top, and the blue line is the window, with the desk under it.',
       views: ' on a 96° arc, 3.7 m from the middle of the bed, a little below standing eye height.',
-      models: 'The bed, nightstand, bench, bookshelf, dresser and lamps were modelled for this draft. The reading chair, plants and small objects are free library models. None are the exact products, and the headboard stands in for the one already owned. The bedding was draped with a cloth simulation. The window and afternoon sun are assumed. The paintings are Granville Redmond’s “California poppy field” (1915) and “Afternoon (Study)” (1917), and the drawing over the dresser is Cajal’s Purkinje cells of the pigeon cerebellum.'
+      models: 'The furniture is what was ranked first and second in a head-to-head of real pieces. The two desks (Cursive and Open Plan) are Blu Dot’s own 3D models of the products. The beds (EQ3 Marcel, Thuma Classic), dressers (EQ3 Stadium and Marcel), nightstands (Edloe Finch Leif, Avocado) and reading chairs (Edloe Finch Adalyn, Medley Ridge) were modelled for this scene from the stores’ photos and listed sizes, so they are likenesses and not exact. The bedding was draped with a cloth simulation. The window and afternoon sun are assumed. The paintings are Granville Redmond’s “California poppy field” (1915) and “Afternoon (Study)” (1917), and the drawing over the dresser is Cajal’s Purkinje cells of the pigeon cerebellum.'
     },
     dining: {
-      name: 'Dining room', eyebrow: 'StyleRefresh, dining room draft 1', title: 'Three plates over the sideboard', right: 'drawing', centre: [1.98, 1.55], radius: 3.7,
-      a: { label: 'Table', opts: { rect: ['Rectangular', 'rectangular table', '#8a5a3c'], round: ['Round', 'round table', '#8a5a3c'] } },
-      b: { label: 'Seats', opts: { leather: ['Cognac leather', 'cognac leather seats', '#a2582f'], cord: ['Woven cord', 'woven cord seats', '#c9b184'] } },
-      dir: function (a, b) { return 'frames-din-' + a + '-' + b + '/'; },
-      ready: { 'rect-leather': true, 'round-leather': true, 'rect-cord': true, 'round-cord': true },
-      plan: function (g, a, b) {
-        g.querySelector('#din-rect').toggleAttribute('hidden', a !== 'rect');
-        g.querySelector('#din-round').toggleAttribute('hidden', a !== 'round');
-        Array.prototype.forEach.call(g.querySelectorAll('.plan-seat'), function (s) { s.setAttribute('fill', b === 'cord' ? '#c9b184' : '#a2582f'); });
-      },
-      cap: 'The dining room from above. The yellow dot is where you are standing. The sideboard wall is along the top, the blue line is the window, and the gold line is the framed drawing on the far wall.',
+      name: 'Dining room', tag: 'din', eyebrow: 'StyleRefresh, dining room draft 3', title: 'A long wooden table and low chairs', right: 'bare wall', centre: [1.98, 1.55], radius: 3.7,
+      a: { label: 'Table', opts: { 1: ['Keeps, 100 in', '100-inch Keeps table'], 2: ['Danu, 84 in', '84-inch Danu table'] } },
+      b: { label: 'Chairs and sideboard', opts: { 1: ['Piper chairs, Plank sideboard', 'Piper chairs and Plank sideboard'], 2: ['Studio chairs, Render sideboard', 'Studio chairs and Render sideboard'] } },
+      ready: { '1-1': false, '2-2': false, '1-2': false, '2-1': false },
+      cap: 'The dining room from above. The yellow dot is where you are standing. The sideboard wall is along the top, and the blue line is the window.',
       views: ' on a 96° arc, 3.7 m from the middle of the room, a little below standing eye height.',
-      models: 'The table, chairs and sideboard were modelled for this draft. The pendant, plants, bowls and fruit are free library models. None are the exact products. The window and afternoon sun are assumed. Over the sideboard are Audubon’s plate 425 (the “Columbian Humming Bird”), Cajal’s section through the optic tectum of a sparrow, and Audubon’s plate 395 (three warblers). The large drawing on the far wall is Cajal’s hippocampus.'
+      models: 'The furniture is what was ranked first and second in a head-to-head of real pieces. The Keeps table is Blu Dot’s own 3D model of the product. The Danu table (Medley), the Piper chairs and Render sideboard (Mid in Mod), the Studio chairs (Thuma) and the Plank sideboard (EQ3) were modelled for this scene from the stores’ photos and listed sizes, so they are likenesses and not exact. The pendant, plants, bowl and fruit are free library models. The window and afternoon sun are assumed. Over the sideboard is Cajal’s drawing of the hippocampus, and the small frame leaning on it is Audubon’s plate 395 (three warblers).'
     }
   };
   var canvas = document.getElementById('view'), ctx = canvas.getContext('2d');
   var slider = document.getElementById('angle'), badge = document.getElementById('badge');
   var loading = document.getElementById('loading'), sweepBtn = document.getElementById('sweep');
-  var room = 'living', pick = {}, store = {}, failed = false;
+  var room = 'living', pick = {}, store = {}, failed = false;   // room becomes the first one with a finished version, below
   var imgs = [], ready = [];   // frames of the version on show
   var pos = 12;                 // fractional frame index, 0 = far window side, 24 = far side opposite the window
   var anim = 0, sweeping = false, sweepDir = 1;
@@ -226,6 +226,7 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
     var first = Object.keys(ROOMS[r].ready).filter(function (k) { return ROOMS[r].ready[k]; })[0] || Object.keys(ROOMS[r].ready)[0];
     pick[r] = first.split('-');
   });
+  room = Object.keys(ROOMS).filter(isReady)[0] || room;
   function key() { return room + ':' + pick[room][0] + '-' + pick[room][1]; }
 
   function nearestReady(i) {
@@ -331,7 +332,7 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
     room = r; pick[r] = [a, b];
     if (changedRoom) { stopSweep(); cancelAnimationFrame(anim); pos = 12; }
     var k = key();
-    if (!store[k]) load(k, R.dir(a, b));
+    if (!store[k]) load(k, 'frames-pk-' + R.tag + '-' + a + b + '/');
     else if (store[k].loaded) { imgs = store[k].imgs; ready = store[k].ready; }
     fill('g-room', null, Object.keys(ROOMS).map(function (id) {
       var ok = isReady(id);
@@ -352,10 +353,9 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
     note.textContent = 'Still rendering for this room: ' + waiting.join(', ') + '. Each one is switched on here when its views are finished.';
     Object.keys(ROOMS).forEach(function (id) { document.getElementById('plan-' + id).toggleAttribute('hidden', id !== room); });
     var plan = document.getElementById('plan-' + room);
-    var main = plan.querySelector('.plan-main'), wall = plan.querySelector('.plan-wall');
-    if (main) main.setAttribute('fill', R.a.opts[a][2]);
-    if (wall) wall.setAttribute('stroke', R.b.opts[b][2]);
-    if (R.plan) R.plan(plan, a, b);
+    Array.prototype.forEach.call(plan.querySelectorAll('[data-a], [data-b]'), function (el) {     // the pieces that belong to one switch value
+      el.toggleAttribute('hidden', el.hasAttribute('data-a') ? el.getAttribute('data-a') !== a : el.getAttribute('data-b') !== b);
+    });
     var d = '';
     for (var i = 0; i < N; i++) { var c = camAt(i); d += (i ? 'L' : 'M') + c[0].toFixed(1) + ' ' + c[1].toFixed(1); }
     document.getElementById('arc').setAttribute('d', d);
