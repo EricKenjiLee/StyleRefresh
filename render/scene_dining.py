@@ -1,13 +1,17 @@
-"""Dining room draft 1, rendered with the same materials and light as the other two rooms.
+"""Dining room draft 2, rendered with the same materials and light as the other two rooms.
 
     python render/scene_dining.py --assets <asset dir> --tex <art dir> --out dining.png --wall white
-                                  [--width 1920 --samples 400] [--table rect|round] [--seat leather|cord]
+                                  [--width 1920 --samples 400] [--table long|compact] [--seat cream|leather]
                                   [--orbit-dir <folder> ...]
+
+Draft 2 follows the dining-room votes: a sturdy rectangular table, low open-backed chairs, a bare
+floor, and one large drawing where draft 1 had four frames. Draft 1 (round table, cord seats, rug,
+three plates) is in the history of this file.
 
 Shares its helpers, materials, lights and render settings with scene_real.py, and the green
 lamp and roller shade with scene_bedroom.py. The table and chairs are built here; the
-pendant, tree, bowls, vase and fruit come from Poly Haven. The art directory needs
-audubon425.jpg, tectum.jpg, audubon395.jpg (fetch_assets.py makes them) and hippo.jpg.
+pendant, tree, bowl, vase and fruit come from Poly Haven. The art directory needs
+hippo.jpg and audubon395.jpg (fetch_assets.py makes the second).
 """
 import argparse
 import math
@@ -20,10 +24,10 @@ import scene_bedroom as Bd  # noqa: E402  (its lamp, shade and materials; its ro
 from scene_real import IN, M, R, Vector, bmesh, bpy, box, col, curve_tube, cyl, finish, flat, lin, pbr, place, rnd, scene  # noqa: E402
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--table", default="rect")
-ap.add_argument("--seat", default="leather")
+ap.add_argument("--table", default="long")
+ap.add_argument("--seat", default="cream")
 dargs, _ = ap.parse_known_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
-ROUND, CORD = dargs.table == "round", dargs.seat == "cord"
+COMPACT, LEATHER = dargs.table == "compact", dargs.seat == "leather"
 
 S.ROOM_W, S.ROOM_D = 156 * IN, 3.5          # 13 ft along the sideboard wall, 11.5 ft deep
 S.WINDOW = (-2.9, -1.1, 0.9, 2.25)
@@ -34,40 +38,13 @@ SB_W, SB_D, SB_H = 1.83, 0.44, 0.75         # sideboard, 72 in wide
 B = Bd.B
 D_ = {
     "seat leather": pbr("seat leather", "brown_leather", 0.5, tint="#6f3d22", nor=0.6, rough=0.5, coat=0.06),
-    "seat cord": pbr("paper cord", "rough_linen", 0.07, tint="#b39a6b", nor=4.0, rough=0.88),
-    "rug": pbr("dining rug", "rough_linen", 0.5, tint="#5b6648", nor=2.0, rough=0.97, sheen=0.4),
+    "seat cream": pbr("seat cream", "rough_linen", 0.25, tint="#d3c7ad", nor=0.9, rough=0.93, sheen=0.4),
     "pot": flat("cream pot", "#e2dbcc", 0.5, coat=0.3),
     "soil": flat("soil", "#2b2118", 0.95),
-    "black": M["blackwood"],
 }
 
 
 # ---------------------------------------------------------------- shapes
-def disc(name, r, t, loc, mat, n=128, bevel=0.006):
-    """A round table top with UVs in metres, so the grain runs straight across it."""
-    bm = bmesh.new()
-    bmesh.ops.create_circle(bm, cap_ends=True, radius=r, segments=n)
-    geom = bmesh.ops.extrude_face_region(bm, geom=bm.faces[:])
-    bmesh.ops.translate(bm, verts=[v for v in geom["geom"] if isinstance(v, bmesh.types.BMVert)], vec=(0, 0, t))
-    bm.normal_update()
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    uv = bm.loops.layers.uv.new("UVMap")
-    for f in bm.faces:
-        flat_face = abs(f.normal.z) > 0.5
-        for l in f.loops:
-            c = l.vert.co
-            l[uv].uv = (c.y + 1.3, c.x + 0.7) if flat_face else (c.z, math.atan2(c.y, c.x) * r)
-    me = bpy.data.meshes.new(name)
-    bm.to_mesh(me)
-    bm.free()
-    o = bpy.data.objects.new(name, me)
-    col.objects.link(o)
-    o.location = (loc[0], loc[1], loc[2] - t / 2)
-    mod = o.modifiers.new("bevel", "BEVEL")
-    mod.width, mod.segments, mod.limit_method, mod.harden_normals = bevel, 4, "ANGLE", True
-    return finish(o, mat)
-
-
 def leg_between(name, top, foot, r_top, r_foot, mat):
     """A tapered round leg from one point to another."""
     a, b = Vector(foot), Vector(top)
@@ -109,23 +86,21 @@ def arc_slab(name, chord, sag, height, thick, mat, n=20):
 
 # ---------------------------------------------------------------- chairs and table
 def chair_master():
-    """A walnut dining chair with tapered legs, a bent back rail and a padded seat. It faces -y; the seat centre is the origin."""
+    """A low-backed walnut dining chair: tapered legs, a padded seat, and one wide bent rail that stops just above
+    the tabletop and wraps a little way round the sitter. It faces -y; the seat centre is the origin."""
     wal, legs = M["walnut"], M["walnut_obj"]
     parts = []
     for sx in (-1, 1):
         parts.append(leg_between("ch front leg", (sx * 0.185, -0.175, 0.415), (sx * 0.205, -0.195, 0.0), 0.019, 0.011, legs))
-        parts.append(curve_tube("ch back post", [(sx * 0.195, 0.235, 0.0), (sx * 0.185, 0.195, 0.25), (sx * 0.183, 0.19, 0.44),
-                                                 (sx * 0.185, 0.215, 0.62), (sx * 0.19, 0.25, 0.80)], 0.0155, legs))
+        parts.append(curve_tube("ch back post", [(sx * 0.197, 0.235, 0.0), (sx * 0.187, 0.20, 0.25), (sx * 0.185, 0.195, 0.44),
+                                                 (sx * 0.185, 0.214, 0.60), (sx * 0.186, 0.234, 0.735)], 0.0155, legs))
         parts.append(box("ch side rail", (0.024, 0.37, 0.048), (sx * 0.185, 0.008, 0.398), wal, grain="y", bevel=0.005))
     for y in (-0.172, 0.185):
         parts.append(box("ch cross rail", (0.36, 0.024, 0.048), (0, y, 0.398), wal, grain="x", bevel=0.005))
-    if CORD:
-        parts.append(box("ch seat", (0.445, 0.425, 0.026), (0, 0.0, 0.432), D_["seat cord"], bevel=0.011, segs=4))
-    else:
-        parts.append(box("ch seat", (0.44, 0.42, 0.05), (0, -0.002, 0.446), D_["seat leather"], bevel=0.02, segs=5))
-    back = arc_slab("ch back rail", 0.385, 0.05, 0.105, 0.02, wal)
-    back.location = (0, 0.232, 0.735)
-    back.rotation_euler = (R(-9), 0, 0)
+    parts.append(box("ch seat", (0.45, 0.43, 0.05), (0, -0.002, 0.446), D_["seat leather" if LEATHER else "seat cream"], bevel=0.02, segs=5))
+    back = arc_slab("ch back rail", 0.45, 0.085, 0.11, 0.02, wal)
+    back.location = (0, 0.192, 0.715)
+    back.rotation_euler = (R(-8), 0, 0)
     parts.append(back)
     root = bpy.data.objects.new("chair", None)
     col.objects.link(root)
@@ -150,52 +125,43 @@ def chair_at(master, x, y, yaw, first):
 
 
 def table_and_chairs():
-    wal, legs = M["walnut"], M["walnut_obj"]
+    """A sturdy walnut table: a thick top on square legs at the corners, with the chairs along the two long sides
+    so the ends stay clear. Long is 80 x 36 in with six chairs, compact is 60 x 34 in with four."""
+    wal = M["walnut"]
     master = chair_master()
-    seats = []
-    if ROUND:
-        r = 24 * IN                                  # a 48 in top, four seats
-        disc("table top", r, 0.03, (TX, TY, TOP - 0.015), wal)
-        for k in range(4):
-            a = R(45 + 90 * k)
-            cx, sy = math.cos(a), math.sin(a)
-            leg_between("table leg", (TX + cx * 0.24, TY + sy * 0.24, TOP - 0.03), (TX + cx * 0.47, TY + sy * 0.47, 0.0), 0.03, 0.015, legs)
-        for a in (45, -45):
-            box("table brace", (0.66, 0.06, 0.035), (TX, TY, TOP - 0.047), wal, grain="x", rot=(0, 0, R(a)), bevel=0.004)
-        rc = r + 0.215 - 0.15
-        for phi, jit, out in ((35, 4, 0.0), (140, -5, 0.02), (222, 3, 0.0), (318, -4, 0.10)):
-            p = R(phi)
-            seats.append((TX + (rc + out) * math.cos(p), TY + (rc + out) * math.sin(p), math.atan2(-math.cos(p), math.sin(p)) + R(jit)))
-    else:
-        tw, td = 72 * IN, 36 * IN                    # six seats
-        box("table top", (tw, td, 0.03), (TX, TY, TOP - 0.015), wal, grain="x", bevel=0.008, segs=4)
-        for sx in (-1, 1):
-            box("table apron", (0.022, td - 0.34, 0.06), (TX + sx * (tw / 2 - 0.20), TY, TOP - 0.06), wal, grain="y", bevel=0.003, segs=2)
-            for sy in (-1, 1):
-                leg_between("table leg", (TX + sx * (tw / 2 - 0.20), TY + sy * (td / 2 - 0.15), TOP - 0.03),
-                            (TX + sx * (tw / 2 - 0.12), TY + sy * (td / 2 - 0.09), 0.0), 0.029, 0.015, legs)
+    tw, td = (60 * IN, 34 * IN) if COMPACT else (80 * IN, 36 * IN)
+    thick, leg, inset, apron = 0.045, 0.072, 0.045, 0.085
+    box("table top", (tw, td, thick), (TX, TY, TOP - thick / 2), wal, grain="x", bevel=0.009, segs=4)
+    lx, ly = tw / 2 - inset - leg / 2, td / 2 - inset - leg / 2
+    for sx in (-1, 1):
         for sy in (-1, 1):
-            box("table apron", (tw - 0.42, 0.022, 0.06), (TX, TY + sy * (td / 2 - 0.15), TOP - 0.06), wal, grain="x", bevel=0.003, segs=2)
-        side = td / 2 + 0.215 - 0.13
-        end = tw / 2 + 0.215 - 0.11
-        seats += [(TX - 0.44, TY + side, R(3)), (TX + 0.45, TY + side + 0.02, R(-4)),
-                  (TX - 0.45, TY - side, R(180 - 3)), (TX + 0.43, TY - side - 0.09, R(180 + 7)),
-                  (TX + end, TY + 0.01, R(-90 + 3)), (TX - end - 0.03, TY - 0.02, R(90 + 4))]
+            box("table leg", (leg, leg, TOP - thick), (TX + sx * lx, TY + sy * ly, (TOP - thick) / 2), wal, grain="z", bevel=0.006, segs=3)
+        box("table apron", (0.026, 2 * ly - leg, apron), (TX + sx * lx, TY, TOP - thick - apron / 2), wal, grain="y", bevel=0.003, segs=2)
+    for sy in (-1, 1):
+        box("table apron", (2 * lx - leg, 0.026, apron), (TX, TY + sy * ly, TOP - thick - apron / 2), wal, grain="x", bevel=0.003, segs=2)
+    side = td / 2 + 0.215 - 0.13
+    if COMPACT:
+        seats = [(TX - 0.34, TY + side, R(3)), (TX + 0.35, TY + side + 0.02, R(-4)),
+                 (TX - 0.35, TY - side, R(180 - 3)), (TX + 0.33, TY - side - 0.10, R(180 + 8))]
+    else:
+        seats = [(TX - 0.61, TY + side, R(3)), (TX + 0.01, TY + side + 0.01, R(-2)), (TX + 0.62, TY + side + 0.02, R(-4)),
+                 (TX - 0.62, TY - side, R(180 - 3)), (TX - 0.01, TY - side - 0.02, R(180 + 2)), (TX + 0.60, TY - side - 0.11, R(180 + 8))]
     for i, (x, y, yaw) in enumerate(seats):
         chair_at(master, x, y, yaw, i == 0)
-    # a bowl of lemons in the middle of the table
-    lo, hi = place(S.ph_model("wooden_bowl_02"), TX - 0.04, TY + 0.02, TOP, scale=2.3)
-    rim = hi.z
-    for k, (dx, dy, dz, yaw, tilt) in enumerate(((-0.055, 0.02, 0.035, 20, 70), (0.05, -0.035, 0.04, 140, 80), (0.03, 0.06, 0.045, 250, 65),
-                                                 (-0.015, -0.01, 0.10, 80, 85), (0.0, -0.075, 0.05, 300, 75))):
-        place(S.ph_model("lemon"), TX - 0.04 + dx, TY + 0.02 + dy, TOP + dz, rot=(R(tilt), 0, R(yaw)), scale=1.0)
-    print("bowl rim %.3f" % (rim - TOP))
+    # one vase of leaves on the table, a little off centre
+    vlo, vhi = place(S.ph_model("ceramic_vase_04"), TX - 0.12, TY + 0.03, TOP, rot=R(140), scale=0.9)
+    stems = S.ph_model("anthurium_botany_01")            # the file holds six plants on one spot: keep one
+    keep = [o for o in stems if o.name.endswith("_04_d")]
+    for o in stems:
+        if o not in keep:
+            bpy.data.objects.remove(o)
+    place(keep, TX - 0.12, TY + 0.03, vhi.z - 0.07, rot=R(120), scale=1.0)
 
 
 # ---------------------------------------------------------------- sideboard wall
 def sideboard(books):
     """A 72 in walnut sideboard on tapered legs: a door at each end and three drawers between them.
-    On it: the green lamp, a jug of leaves, a bowl of pears and two books."""
+    On it: the green lamp, a bowl of pears, two books, and a small framed plate leaning on the wall (see art)."""
     wal = M["walnut"]
     w, d, z0, z1 = SB_W, SB_D, 0.19, SB_H
     x0, yb = W / 2, -0.012
@@ -226,13 +192,6 @@ def sideboard(books):
     lo, hi = Vector((x0 - w / 2, yb - d, 0)), Vector((x0 + w / 2, yb, z1))
     top, yc = hi.z, (lo.y + hi.y) / 2
     Bd.dome_lamp(W / 2 - SB_W / 2 + 0.17, yc + 0.02, top)
-    vlo, vhi = place(S.ph_model("ceramic_vase_04"), W / 2 + 0.52, yc + 0.03, top, rot=R(140), scale=0.9)
-    stems = S.ph_model("anthurium_botany_01")            # the file holds six plants on one spot: keep one
-    keep = [o for o in stems if o.name.endswith("_04_d")]
-    for o in stems:
-        if o not in keep:
-            bpy.data.objects.remove(o)
-    place(keep, W / 2 + 0.52, yc + 0.03, vhi.z - 0.07, rot=R(120), scale=1.0)
     blo, bhi = place(S.ph_model("wooden_bowl_01"), W / 2 - 0.12, yc - 0.02, top, scale=1.0)
     pears = S.ph_model("food_pears_asian_01")
     place(pears, W / 2 - 0.12, yc - 0.02, top + 0.035, rot=R(40), scale=1.0)
@@ -243,32 +202,30 @@ def sideboard(books):
     return top
 
 
-def wall_frame_right(yc, cz, w, h, frame_mat, m, image, bar):
-    """A framed print on the right wall: frame_at builds it on the back wall, then it is turned to face -x."""
+def leaning_frame(x, z, w, h, frame_mat, m, image, bar, lean=6):
+    """A framed print standing on a shelf at height z and leaning back against the wall: frame_at builds it flat on
+    the back wall with its bottom edge at the floor, then it is tipped and lifted."""
     before = set(col.objects)
-    S.frame_at(0.0, cz, w, h, frame_mat, m, image, bar=bar)
-    root = bpy.data.objects.new("right wall frame", None)
+    S.frame_at(0.0, h / 2, w, h, frame_mat, m, image, bar=bar)
+    root = bpy.data.objects.new("leaning frame", None)
     col.objects.link(root)
     for o in set(col.objects) - before:
         if o is not root and o.parent is None:
             o.parent = root
-            o["hide_with"] = "right"
-    root.rotation_euler = (0, 0, R(-90))
-    root.location = (W, yc, 0)
+    root.rotation_euler = (R(-lean), 0, 0)
+    root.location = (x, -(h * math.sin(R(lean)) + 0.002), z)
     bpy.context.view_layer.update()
 
 
 def art():
-    """Two Audubon plates either side of Cajal's sparrow optic tectum, in thin black frames with wide mats, over the
-    sideboard; Cajal's hippocampus drawing in a gilt frame on the right wall."""
-    fw, fh, gap = 20 * IN, 26 * IN, 2.75 * IN
-    cz = 1.13 + fh / 2
-    for k, image in enumerate(("audubon425.jpg", "tectum.jpg", "audubon395.jpg")):
-        S.frame_at(W / 2 + (k - 1) * (fw + gap), cz, fw, fh, D_["black"], 2.3 * IN, image, bar=0.6 * IN)
-    wall_frame_right(-1.80, 1.45, 34 * IN, 27 * IN, B["gilt"], 3.4 * IN, "hippo.jpg", 0.8 * IN)
+    """One large drawing over the sideboard, Cajal's hippocampus in a thin oak frame with a wide mat, and one small
+    Audubon plate (395, three warblers) leaning on the wall at the far end of the sideboard. Nothing on the other walls."""
+    fw, fh = 42 * IN, 33 * IN
+    S.frame_at(W / 2, 1.10 + fh / 2, fw, fh, M["oak"], 4 * IN, "hippo.jpg", bar=0.8 * IN)
+    leaning_frame(W / 2 + 0.72, SB_H, 12 * IN, 16 * IN, M["oak"], 1.5 * IN, "audubon395.jpg", 0.5 * IN)
 
 
-# ---------------------------------------------------------------- pendant, tree, rug
+# ---------------------------------------------------------------- pendant, tree
 def pendant():
     objs = S.ph_model("modern_ceiling_lamp_01")
     lo, hi = place(objs, TX, TY, 0.0, scale=0.86)
@@ -323,12 +280,6 @@ def tree():
     cyl("pot saucer", 0.19, 0.20, 0.02, (px, py, 0.01), D_["pot"], verts=64)
 
 
-def rug():
-    # a flat-woven moss rug with a narrow cream border, the same make as the bedroom's
-    box("rug border", (3.0, 2.35, 0.010), (TX, TY, 0.005), B["rug edge"], bevel=0.004, segs=3)
-    box("rug", (3.0 - 0.14, 2.35 - 0.14, 0.011), (TX, TY, 0.0055), D_["rug"], bevel=0.002, segs=2)
-
-
 def corner_fill():
     """See scene_bedroom.corner_fill: a self-lit strip so a cut-away side wall does not leave a black band."""
     m = flat("wall end", "#efeadf", rough=0.9)
@@ -346,7 +297,6 @@ def main():
         outlet.location.x = W - 0.45
     corner_fill()
     Bd.roller_shade(win)
-    rug()
     table_and_chairs()
     rnd.seed(11)        # the same books and texture offsets whichever table and seats were built
     books = [o for o in S.ph_model("decorative_book_set_01") if o.type == "MESH"]

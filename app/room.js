@@ -128,8 +128,8 @@ const BED_PIECES = [
     spec: 'Warm white on all four walls. No accent wall.',
     why: 'The room you called perfect has white walls, and you voted down the gray, blue, green and teal ones. B9, with its terracotta walls, is the one colored room you upvoted, so say so on this card if you want to try that instead. The pale sage option from the first draft is gone. White needs no landlord.' },
 ];
-const TABLES = { rect: 'Rectangular, seats six', round: 'Round, seats four' };
-const SEATS = { leather: 'Cognac leather seats', cord: 'Woven cord seats' };
+const TABLES = { long: 'Long, seats six', compact: 'Compact, seats four' };
+const SEATS = { cream: 'Cream fabric seats', leather: 'Cognac leather seats' };
 const DIN_BRIEF = [
   ['size', 'Is the dining area its own room or part of the living room or kitchen? Rough size?', 'e.g. end of the living room, about 9 × 10 ft'],
   ['seats', 'How many people eat there on a normal day, and how many when friends come?', 'e.g. 2 most days, 6 a few times a year'],
@@ -139,50 +139,50 @@ const DIN_BRIEF = [
   ['budget', 'Budget for this room', 'a range is fine'],
 ];
 const DIN_PIECES = [
-  { key: 'din-plates', n: 1, title: 'Two Audubon plates and a Cajal',
-    imgs: [['art/audubon-425.jpg', 'Audubon’s plate 425, the “Columbian Humming Bird”'], ['art/cajal-sparrow-tectum.jpg', 'Cajal’s section through the optic tectum of a sparrow'], ['art/audubon-395.jpg', 'Audubon’s plate 395, three warblers']],
-    spec: 'Three prints in thin black frames with cream mats, each 20 × 26 inches overall, hung 2¾ inches apart with the bottom edge about 15 inches above the sideboard. Left: Audubon’s plate 425, the “Columbian Humming Bird”, which is Anna’s hummingbird. Middle: Cajal’s section through the optic tectum of a sparrow (1905). Right: Audubon’s plate 395, with Audubon’s, Hermit and Black-throated Gray warblers.',
-    why: 'These three were in the first bedroom draft and lost their wall when the bedroom went to landscapes. Here they are the focal point, the way the pair of paintings is on B12. A bird, the part of a bird’s midbrain that handles vision, and three more birds: your two subjects in one row. The frames are close and level because of your note on plate 27. All three are in the public domain.' },
+  { key: 'din-drawing', n: 1, title: 'One large Cajal',
+    imgs: [['art/cajal-hippocampus.jpg', 'Cajal’s drawing of the hippocampus']],
+    spec: 'Cajal’s drawing of the hippocampus, printed large in a wide cream mat and a thin oak frame, 42 × 33 inches overall, centered over the sideboard with its bottom edge about 14 inches above the top.',
+    why: 'The first draft had four frames in this room. You voted down eight of the nine rooms labelled “art by the table”, including the grid of frames on D24, and the rooms you upvoted have one quiet picture or a single wall hanging (D51, D62, D74, D31). So this is one piece, in ink on cream, in a wood frame instead of black or gilt. This drawing is also in the living-room gallery at a small size. If you would rather not see it twice, say so on this card and I will pick another Cajal.' },
   { key: 'din-table', n: 2, title: 'Dining table',
-    spec: 'Solid walnut on tapered, splayed legs. Either a rectangle of 72 × 36 inches, which seats six, or a round top 48 inches across, which seats four. Use the switch above the picture to compare.',
-    why: 'Walnut is the wood you upvoted in both decks. The rectangle suits a room like the assumed one and works as a desk. The round one leaves more floor and is better for conversation, and it is the one to pick if the dining area turns out to be a corner of another room.' },
-  { key: 'din-chairs', n: 3, title: 'Dining chairs',
-    spec: 'Walnut frames with a curved back rail and no arms. The seat is either a cognac leather pad or woven paper cord. Six with the rectangular table, four with the round one.',
-    why: 'On plate 29 you liked “the curve of the chairs with the lamp and all the wood tones”. Cognac leather was your favorite sofa, and it repeats the living room. Cord is lighter to look at and cooler to sit on in a warm climate, but it is less forgiving of spills.' },
+    spec: 'Solid walnut, or any warm mid-brown wood: a top 1¾ inches thick on square legs at the corners. Long is 80 × 36 inches and seats six along the sides, eight if you add a chair at each end. Compact is 60 × 34 inches and seats four, six with the ends. Use the switch above the picture to compare.',
+    why: 'Your pin on D77: “I do like a sturdy long wooden table but I don’t know I have the space.” Eighteen of the 22 rooms you upvoted have a rectangular table, nearly all of them wood, and the glass and white marble tops went down (D36, D37, D84), so the round option is gone. The switch is now the question you raised. The long one needs a clear space of about 12 × 9 feet to pull chairs out on both sides. The compact one needs about 10 × 9.' },
+  { key: 'din-chairs', n: 3, title: 'Low-backed chairs',
+    spec: 'Walnut frames, no arms. The back is one curved wooden rail on two posts that stops about an inch above the tabletop, 30 inches from the floor, with open space under it. Only the seat is padded, in cream fabric or cognac leather.',
+    why: 'Your pins: “These low backed chairs without upholstered backs is what I like” on D67, “I like these chairs and all the wood” on D51, and “I do also like these chairs” on D74. All three are low, show their wooden frame and have an open back. The chairs you voted down are the opposite: padded shells and tall upholstered backs (D6, D24, D36, D49, D82). Cream seats are what D51 and D77 have. Leather is the alternative because it repeats the living-room sofa and wipes clean.' },
   { key: 'din-sideboard', n: 4, title: 'Sideboard',
     spec: 'Walnut, 72 inches long, 17 inches deep and 30 inches high, on tapered legs. A door at each end, three drawers between them, brass pulls.',
-    why: 'It gives the three plates something to sit over, holds plates and glasses, and is a place to put dishes down during a meal. It is the same walnut and brass as the bedroom dresser, so the two rooms read as one home.' },
+    why: 'D51, D52 and D55 all have a wooden sideboard against the wall by the table. It holds plates and glasses, is a place to put dishes down during a meal, and is the same walnut and brass as the bedroom dresser.' },
   { key: 'din-pendant', n: 5, title: 'Light over the table',
     spec: 'One opal glass globe pendant on a thin stem, centered over the table, with its underside about 3 feet above the tabletop. Warm bulb, on a dimmer if the wiring allows.',
-    why: 'A table needs its own light, and a single plain globe does it without competing with the pictures. It hangs a little higher than usual so it does not cut across the plates from where you sit. If there is no ceiling light where the table goes, an arc floor lamp like the living room’s does the same job with no wiring.' },
+    why: 'The lights in the rooms you upvoted are plain: globes on D31, D51 and D77, simple cones on D55. The crystal chandeliers went down (D10, D12, D34, D80). If there is no ceiling light where the table goes, an arc floor lamp like the living room’s does the same job with no wiring.' },
   { key: 'din-lamp', n: 6, title: 'Green dome lamp',
     spec: 'The small dark green table lamp with a dome shade and brass fittings from the bedroom, at the window end of the sideboard.',
-    why: 'Your pin on B12: “The choice of lamp is incredible too.” It lights the plates in the evening and gives the room a low, warm light for when the pendant is too much.' },
-  { key: 'din-cajal', n: 7, title: 'Cajal’s hippocampus, large',
-    imgs: [['art/cajal-hippocampus.jpg', 'Cajal’s drawing of the hippocampus']],
-    spec: 'Cajal’s drawing of the hippocampus, printed at about 27 × 20 inches in a wide cream mat and a thin gilt frame, 34 × 27 inches overall, on the wall opposite the window.',
-    why: 'The long wall needs one thing on it, and one large piece is calmer than a second group. The gilt frame is the one from B12. This drawing is also in the living-room gallery at a small size. If you would rather not see it twice, say so on this card and I will pick another Cajal.' },
+    why: 'Your pin on B12: “The choice of lamp is incredible too.” D51 also has a lamp at the end of its sideboard. It gives the room a low, warm light for when the pendant is too much.' },
+  { key: 'din-plate', n: 7, title: 'One small Audubon, leaning',
+    imgs: [['art/audubon-395.jpg', 'Audubon’s plate 395, three warblers']],
+    spec: 'Audubon’s plate 395, with Audubon’s, Hermit and Black-throated Gray warblers, in a 12 × 16 inch oak frame, standing on the sideboard and leaning against the wall.',
+    why: 'This keeps a bird in the room without adding a second thing to the wall. D51 and D52 both have a small frame standing on the sideboard. The warblers tie it to the poster in the living room. Mark it No if one drawing is enough.' },
   { key: 'din-tree', n: 8, title: 'Money tree',
     spec: 'A money tree (Pachira), about 5 feet tall, in a plain cream ceramic pot, in the corner between the window and the sideboard.',
-    why: 'You like a plant or two and no more: “A little too white but I like the plants” on B19, and the crowded rooms in the first deck went down. One tall plant fills the corner and softens the end of the sideboard.' },
-  { key: 'din-rug', n: 9, title: 'Rug',
-    spec: 'Flat-woven wool in moss green with a narrow cream border, about 8 × 10 feet, large enough that the chairs stay on it when pulled out.',
-    why: 'Plate 17: “I love the wall and sofa contrast with a flat rug.” Moss is the other sofa color you liked, and it is the green of the lamp and the leaves. A flat weave lets chairs slide and is easy to clean under a table. If you would rather have a bare floor under a dining table, mark this one No.' },
+    why: 'The rooms you upvoted have a plant on the floor, a vase of branches, or both, and no more (D1, D31, D48, D81). One tall plant fills the corner and softens the end of the sideboard.' },
+  { key: 'din-floor', n: 9, title: 'Bare floor, no rug',
+    spec: 'The wood floor is left bare under the table. Felt pads under the chair and table legs.',
+    why: 'The moss rug from the first draft is gone. Most of the rooms you upvoted have a bare floor under the table (D1, D31, D51, D52, D77), and “all the wood” on D51 includes the floor. Bright and patterned rugs went down (D17, D63). If the real floor is tile or carpet, say so on this card and I will look again.' },
   { key: 'din-objects', n: 10, title: 'On the table and sideboard',
-    spec: 'A turned wooden bowl of lemons on the table. On the sideboard: a white jug with one large leaf, a low bowl of pears, and two books.',
-    why: 'A few useful things, grouped, and nothing that has to be moved to eat. The yellow of the lemons is the one bright note in the room, as warbler yellow is in the living room.' },
+    spec: 'One white vase with a few large leaves or branches on the table. On the sideboard: a low wooden bowl of pears and two books.',
+    why: 'A vase of branches is the centerpiece on D77, D81, D83 and D51. The bowl of lemons from the first draft is gone, since every room labelled colorful went down.' },
   { key: 'din-shade', n: 11, title: 'Window shade',
     spec: 'A white roller shade fitted inside the window frame, as in the bedroom.',
-    why: 'You pinned “I don’t like curtains like this” on B10, and B12 has a plain roller shade.' },
+    why: 'You pinned “I don’t like curtains like this” on B10. The rooms you upvoted here have bare windows or thin white sheers, and the heavy drapes went down (D4, D65, D92).' },
   { key: 'din-walls', n: 12, title: 'Walls',
     spec: 'Warm white on all four walls.',
-    why: 'The same white as the other two rooms, so the pictures and the rug carry the color. White needs no landlord.' },
+    why: 'Most of the rooms you upvoted are white, and all six rooms labelled dark went down. The exception is D51, which has sage green walls, and it is one of the rooms you pinned. If you want to try sage here, say so on this card. White needs no landlord.' },
 ];
 const DIN_EVIDENCE = [
-  ['B12', '“This is the look of cohesiveness that this process should aspire to.”'],
-  [27, '“This again is the type of photo arrangement I love.”'],
-  [29, '“…the curve of the chairs with the lamp and all the wood tones.”'],
-  [17, '“I love the wall and sofa contrast with a flat rug.”'],
+  ['D51', '“I like these chairs and all the wood.”'],
+  ['D67', '“These low backed chairs without upholstered backs is what I like.”'],
+  ['D77', '“I do like a sturdy long wooden table but I don’t know I have the space.”'],
+  ['D74', '“I do also like these chairs.”'],
 ];
 const BED_EVIDENCE = [
   ['B12', '“This is the look of cohesiveness that this process should aspire to.”'],
@@ -361,30 +361,27 @@ function dinPlan() {
     `<rect x="-36" y="${n(1.1)}" width="36" height="${n(1.8)}" fill="#bcd3e0"/><rect x="-14" y="${n(1.1)}" width="8" height="${n(1.8)}" fill="#fbf9f3"/>` +
     `<text x="-48" y="${n(2.0)}" transform="rotate(-90 -48 ${n(2.0)})" text-anchor="middle" class="plan-label">window</text>` +
     `<text x="${n(W / 2)}" y="${n(D) + 76}" text-anchor="middle" class="plan-label">the picture above looks in from this side</text>`;
-  const fw = 0.508, gap = 0.07;
-  const art = [-1, 0, 1].map(k => rect(TX + k * (fw + gap) - fw / 2, 0.012, TX + k * (fw + gap) + fw / 2, 0.062, INK)).join('') + rect(W + 0.012, -2.23, W + 0.062, -1.37, '#c9a24c');
-  const rug = rect(TX - 1.5, TY - 1.175, TX + 1.5, TY + 1.175, '#ddd3bd') + rect(TX - 1.43, TY - 1.105, TX + 1.43, TY + 1.105, '#7c8f6f');
+  const art = rect(TX - 0.533, 0.012, TX + 0.533, 0.062, OAK);
   const sideboard = rect(TX - 0.915, -0.452, TX + 0.915, -0.012, WOOD, 'rx="4"') +
     disc(TX - 0.745, -0.21, 0.14, GREEN) + disc(TX - 0.745, -0.21, 0.035, BRASS) +
     disc(TX - 0.12, -0.25, 0.13, '#9a6a48', `stroke="${WOOD_DK}" stroke-width="4"`) + disc(TX - 0.15, -0.23, 0.04, '#cdbf7a') + disc(TX - 0.08, -0.27, 0.04, '#cdbf7a') +
     rect(TX + 0.07, -0.34, TX + 0.25, -0.20, '#51626b') + rect(TX + 0.09, -0.33, TX + 0.23, -0.22, '#c9b68f') +
-    leaves(TX + 0.52, -0.20, 0.20, 3) + disc(TX + 0.52, -0.20, 0.07, '#f3f0e8');
+    rect(TX + 0.72 - 0.152, -0.085, TX + 0.72 + 0.152, -0.035, OAK, 'stroke="rgba(0,0,0,.3)" stroke-width="2"');
   const tree = leaves(0.50, -0.50, 0.46, 9) + disc(0.50, -0.50, 0.17, '#e2dbcc', 'stroke="rgba(0,0,0,.2)" stroke-width="3"') + disc(0.50, -0.50, 0.05, '#6b4a30');
-  const bowl = disc(TX - 0.04, TY + 0.02, 0.16, '#9a6a48', `stroke="${WOOD_DK}" stroke-width="4"`) +
-    [[-0.055, 0.02], [0.05, -0.035], [0.03, 0.06], [0, -0.075]].map(([dx, dy]) => disc(TX - 0.04 + dx, TY + 0.02 + dy, 0.042, '#e3c84a')).join('');
+  const vase = leaves(TX - 0.12, TY + 0.03, 0.20, 3) + disc(TX - 0.12, TY + 0.03, 0.07, '#f3f0e8');
   const lampRing = `<circle cx="${n(TX)}" cy="${n(-TY)}" r="${n(0.26)}" fill="none" stroke="${INK}" stroke-width="5" stroke-dasharray="14 12"/>`;
-  const side = 0.457 + 0.085, end = 0.914 + 0.105, rc = 0.6096 + 0.065;
-  const rectSet = `<g opacity="var(--rect-o)">` + chair(TX - 0.44, TY + side, 3) + chair(TX + 0.45, TY + side + 0.02, -4) + chair(TX - 0.45, TY - side, 177) + chair(TX + 0.43, TY - side - 0.09, 187) +
-    chair(TX + end, TY + 0.01, -87) + chair(TX - end - 0.03, TY - 0.02, 94) + rect(TX - 0.914, TY - 0.457, TX + 0.914, TY + 0.457, WOOD, 'rx="10" stroke="rgba(0,0,0,.25)" stroke-width="3"') + `</g>`;
-  const roundSet = `<g opacity="var(--round-o)">` + [[35, 4, 0], [140, -5, 0.02], [222, 3, 0], [318, -4, 0.10]].map(([phi, jit, out]) => { const p = phi * Math.PI / 180;
-    return chair(TX + (rc + out) * Math.cos(p), TY + (rc + out) * Math.sin(p), Math.atan2(-Math.cos(p), Math.sin(p)) * 180 / Math.PI + jit); }).join('') +
-    disc(TX, TY, 0.6096, WOOD, 'stroke="rgba(0,0,0,.25)" stroke-width="3"') + `</g>`;
-  const P = { 1: [TX, 0.04], 2: [TX + 0.50, TY - 0.14], 3: [TX - 0.47, TY + 0.56], 4: [TX + 0.76, -0.36], 5: [TX + 0.26, TY + 0.22], 6: [TX - 0.745, -0.21], 7: [W + 0.03, -1.80], 8: [0.50, -0.50],
-    9: [TX - 1.36, TY - 1.02], 10: [TX - 0.12, -0.40], 11: [-0.02, -1.26], 12: [3.56, -3.54] };
+  const top = (hw, hd) => rect(TX - hw, TY - hd, TX + hw, TY + hd, WOOD, 'rx="6" stroke="rgba(0,0,0,.25)" stroke-width="3"');
+  const sL = 0.457 + 0.085, sC = 0.432 + 0.085;
+  const longSet = `<g opacity="var(--long-o)">` + chair(TX - 0.61, TY + sL, 3) + chair(TX + 0.01, TY + sL + 0.01, -2) + chair(TX + 0.62, TY + sL + 0.02, -4) +
+    chair(TX - 0.62, TY - sL, 177) + chair(TX - 0.01, TY - sL - 0.02, 182) + chair(TX + 0.60, TY - sL - 0.11, 188) + top(1.016, 0.457) + `</g>`;
+  const compactSet = `<g opacity="var(--compact-o)">` + chair(TX - 0.34, TY + sC, 3) + chair(TX + 0.35, TY + sC + 0.02, -4) +
+    chair(TX - 0.35, TY - sC, 177) + chair(TX + 0.33, TY - sC - 0.10, 188) + top(0.762, 0.432) + `</g>`;
+  const P = { 1: [TX, 0.04], 2: [TX + 0.50, TY - 0.14], 3: [TX - 0.47, TY + 0.66], 4: [TX + 0.40, -0.38], 5: [TX + 0.26, TY + 0.22], 6: [TX - 0.745, -0.21], 7: [TX + 0.72, -0.19], 8: [0.50, -0.50],
+    9: [0.55, -3.0], 10: [TX - 0.12, TY + 0.03], 11: [-0.02, -1.26], 12: [3.56, -3.2] };
   const spots = Object.entries(P).map(([k, [x, y]]) => `<g class="spot" data-n="${k}" tabindex="0" role="button" aria-label="Piece ${k}"><circle cx="${n(x)}" cy="${n(-y)}" r="27"/><text x="${n(x)}" y="${n(-y) + 8}" text-anchor="middle">${k}</text></g>`).join('');
-  return `<svg id="sketch" class="plan" viewBox="-96 -72 ${n(W) + 168} ${n(D) + 190}" role="img" aria-label="Floor plan of the dining room: a sideboard against the top wall with three framed prints above it, a table and chairs on a green rug in the middle of the room under a pendant light, a tall plant in the corner by the window on the left wall, and one large framed drawing on the right wall">
+  return `<svg id="sketch" class="plan" viewBox="-96 -72 ${n(W) + 168} ${n(D) + 190}" role="img" aria-label="Floor plan of the dining room: a sideboard against the top wall with one large framed drawing above it and a small frame standing on it, a rectangular table with chairs along its two long sides in the middle of a bare wood floor under a pendant light, and a tall plant in the corner by the window on the left wall">
   <rect x="-96" y="-72" width="${n(W) + 168}" height="${n(D) + 190}" fill="#fbf9f3"/>
-  ${room}${rug}${art}${sideboard}${tree}${rectSet}${roundSet}${bowl}${lampRing}${spots}
+  ${room}${art}${sideboard}${tree}${longSet}${compactSet}${vase}${lampRing}${spots}
 </svg>`;
 }
 
@@ -392,7 +389,7 @@ function dinPlan() {
 const WALK = 'https://claude.ai/artifact/FWLSbBs6fcMZpkB6W5CfWZ';
 // Bedroom stills that are published. A combination not listed here shows the first one, with a note.
 const BED_SHOTS = ['wood-rust', 'wood-none', 'cream-rust', 'cream-none'];
-const DIN_SHOTS = ['rect-leather', 'round-leather', 'rect-cord', 'round-cord'];
+const DIN_SHOTS = ['long-cream', 'compact-cream', 'long-leather', 'compact-leather'];
 const ROOMS = {
   living: {
     name: 'Living room', pre: '', pieces: PIECES, brief: BRIEF, evidence: EVIDENCE, sketch,
@@ -435,23 +432,23 @@ const ROOMS = {
   },
   dining: {
     name: 'Dining room', pre: 'din-', pieces: DIN_PIECES, brief: DIN_BRIEF, evidence: DIN_EVIDENCE, sketch: dinPlan,
-    toggles: [['table', TABLES, 'Table'], ['seat', SEATS, 'Chairs']], defaults: { table: 'rect', seat: 'leather' },
-    eyebrow: 'Draft 1, from your living room and bedroom votes', title: 'Three plates over the sideboard',
-    lead: 'You have not rated any dining rooms yet, so this draft is built from what you told me in the other two rooms: white walls, walnut, one strong group of pictures, cognac leather, a flat rug, a plant or two, and the green lamp. The birds and the neurons meet here, with two Audubon plates on either side of Cajal’s drawing of a sparrow’s optic tectum. There is now a deck of dining rooms to rate. When you have been through it I will redo this room from those votes, as I did with the bedroom.',
+    toggles: [['table', TABLES, 'Table'], ['seat', SEATS, 'Chairs']], defaults: { table: 'long', seat: 'cream' },
+    eyebrow: 'Draft 2, from your 97 dining room votes', title: 'A long wooden table and low chairs',
+    lead: 'You upvoted 22 of the 97 dining rooms, and they agree with each other more than the other two decks did. Most of them are a rectangular wooden table on a bare floor in a bright room with very little on the walls. Your four pins are about wood and about chairs with low, open backs. So this draft drops the round table, the rug, the lemons and three of the four frames from the first one. It keeps the walnut, the sideboard, the globe pendant, the green lamp and the tree, and it adds the kind of chair you pinned. What is left for you to decide is how long a table the room can take.',
     rate: 'Rate dining rooms', rateDeck: 'dining',
-    on: 'White walls, with the color carried by pictures and a rug. Walnut. Frames hung close and level. Cognac leather. Curved chair backs. The green lamp. One or two plants.',
-    off: 'Dark walls and moody light. Gray upholstery. Curtains. Prints and busy patterns. Shag. Crowds of plants. Anything that looks expensive for its own sake.',
-    sec: 'The room', walk: true, walkNote: ' to see it from other angles (choose Dining room at the top of that page).', sketchClass: 'narrow',
-    renderCap: 'A 3D model of this layout, lit by an assumed window on the left with afternoon sun. It follows the two switches above. The table, chairs and sideboard were modelled for this draft to the specs below. The pendant, plants, bowls and fruit are free library models. None of them are the exact products you would buy. The Pick pieces tab is where you choose those. ',
-    sketchCap: 'A floor plan, drawn to scale for an assumed room of 13 × 11½ feet with the window on the left wall. The dark bars on the top wall are the three framed plates and the gold bar on the right wall is the Cajal. The dashed ring is the pendant overhead. Numbers match the cards below; click one to jump to it. I will redraw it once I know the real room.',
-    swatches: [['#f2ede2', 'Warm white'], ['#8a5a3c', 'Walnut'], ['#a2582f', 'Cognac'], ['#7c8f6f', 'Moss'], ['#2f4a33', 'Lamp green'], ['#1d1b18', 'Black frames'], ['#c9a24c', 'Gilt'], ['#e3c84a', 'Lemon']],
-    summaryHead: 'StyleRefresh dining room draft 1, my answers', about: 'About the dining room:',
+    on: 'A sturdy rectangular wooden table. Low chairs with open wooden backs and padded seats only. Wood on wood, with a bare floor. Big windows and daylight. One quiet picture. A plain pendant. A sideboard. One plant, or branches in a vase.',
+    off: 'Padded shell chairs and tall upholstered backs. Round and pedestal tables. Glass, marble and black tabletops. Chandeliers. Walls of frames and bright abstract art. Colored rugs. Dark rooms. Heavy drapes and formal, traditional rooms. Banquettes and nooks.',
+    sec: 'The room', walk: false, walkNote: ' to see it from other angles (choose Dining room at the top of that page).', sketchClass: 'narrow',
+    renderCap: 'A 3D model of this layout, lit by an assumed window on the left with afternoon sun. It follows the two switches above. The table, chairs and sideboard were modelled for this draft to the specs below. The pendant, plants, bowl and fruit are free library models. None of them are the exact products you would buy. The Pick pieces tab is where you choose those. ',
+    sketchCap: 'A floor plan, drawn to scale for an assumed room of 13 × 11½ feet with the window on the left wall. The pale bar on the top wall is the Cajal and the short one on the sideboard is the leaning Audubon. The dashed ring is the pendant overhead. Numbers match the cards below; click one to jump to it. I will redraw it once I know the real room.',
+    swatches: [['#f2ede2', 'Warm white'], ['#8a5a3c', 'Walnut'], ['#d3c7ad', 'Cream seat'], ['#a2582f', 'Cognac'], ['#c9a36f', 'Oak frame'], ['#2f4a33', 'Lamp green'], ['#5f9a55', 'Leaf green']],
+    summaryHead: 'StyleRefresh dining room draft 2, my answers', about: 'About the dining room:',
     shot: c => { const want = c.table + '-' + c.seat, k = DIN_SHOTS.includes(want) ? want : DIN_SHOTS[0], [table, seat] = k.split('-');
-      const says = (table === 'round' ? 'a round walnut table with four chairs' : 'a rectangular walnut table with six chairs') + ' with ' + (seat === 'cord' ? 'woven cord' : 'cognac leather') + ' seats';
-      return { src: 'render/din-' + k + '.jpg',
-        alt: 'Rendered view of the dining room: ' + says + ' on a moss green rug, in front of a walnut sideboard under three framed prints',
+      const says = (table === 'compact' ? 'a compact walnut table with four low-backed chairs' : 'a long walnut table with six low-backed chairs') + ' with ' + (seat === 'leather' ? 'cognac leather' : 'cream fabric') + ' seats';
+      return { src: 'render/din2-' + k + '.jpg',
+        alt: 'Rendered view of the dining room: ' + says + ' on a bare wood floor, in front of a walnut sideboard under one large framed drawing',
         pending: k === want ? '' : 'The picture for this combination is still rendering, so this one shows ' + says + '. The plan below follows the switches.' }; },
-    vars: c => ({ '--rect-o': c.table === 'round' ? '0' : '1', '--round-o': c.table === 'round' ? '1' : '0', '--seat': c.seat === 'cord' ? '#c9b184' : '#a2582f' }),
+    vars: c => ({ '--long-o': c.table === 'compact' ? '0' : '1', '--compact-o': c.table === 'compact' ? '1' : '0', '--seat': c.seat === 'leather' ? '#a2582f' : '#d3c7ad' }),
   },
 };
 let room = 'living';

@@ -119,24 +119,29 @@ replaces it and is built from the 46 bedroom-deck ratings.
   frames go in `viewer/frames-bed2-<headboard>-<throw>/`; neither is
   committed.
 
-### Dining room draft 1
+### Dining room draft 2
 
-A third room on the Room drafts tab, built from the living-room and bedroom
-votes because no dining rooms had been rated yet: a walnut table and chairs
-on a moss rug, a walnut sideboard under two Audubon plates and Cajal's
-sparrow optic tectum, Cajal's hippocampus in a gilt frame on the long wall,
-a globe pendant, the green lamp and one tall plant.
+Draft 1 was built from the living-room and bedroom votes. Draft 2 follows
+the 97 dining-room votes (22 up, 75 down) and four pins, which asked for
+wood, a sturdy rectangular table and low chairs with open backs:
 
-- Switches for the table (rectangular for six / round for four) and the
-  chair seats (cognac leather / woven cord). Answers are stored under
-  `design/din-<key>`.
+- A solid walnut table on square legs with chairs along the two long
+  sides, six low-backed walnut chairs with padded seats, a bare floor, a
+  walnut sideboard, one large Cajal (the hippocampus) in an oak frame over
+  it, one small Audubon plate leaning on it, a globe pendant, the green
+  lamp and one tall plant. The round table, the rug and three of the four
+  frames from draft 1 are gone.
+- Switches for the table (long, 80 x 36 in, seats six / compact, 60 x 34
+  in, seats four) and the chair seats (cream fabric / cognac leather).
+  Answers are stored under `design/din-<key>`.
 - `render/scene_dining.py` renders it with the helpers of `scene_real.py`
   and a few pieces from `scene_bedroom.py`. The table, chairs and sideboard
-  are built in the script; the pendant, plants, bowls and fruit are Poly
+  are built in the script; the pendant, plants, bowl and fruit are Poly
   Haven models. Same arguments as `scene_real.py`, with
-  `--table rect|round --seat leather|cord`. Stills are published as
-  `app/render/din-<table>-<seat>.jpg` and walkaround frames as
-  `viewer/frames-din-<table>-<seat>/`; neither is committed.
+  `--table long|compact --seat cream|leather`. Stills are published as
+  `app/render/din2-<table>-<seat>.jpg` and walkaround frames as
+  `viewer/frames-din2-<table>-<seat>/`; neither is committed. Draft 1 of
+  the scene is in the file's history.
 
 ### Pick pieces
 
@@ -157,6 +162,6 @@ table, living room chair, dining table, dining chairs, sideboard).
   winning side, `tie` or `none`. A downvote takes a piece out of the
   running. The ranking is an Elo rating replayed over the rounds.
 
-Next: read the verdicts and the head-to-head picks, redo the dining room
-from its own deck, then build the drafts around the winning pieces, sized
-to the rooms once their dimensions are known.
+Next: read the verdicts and the head-to-head picks, then build the drafts
+around the winning pieces, sized to the rooms once their dimensions are
+known.
