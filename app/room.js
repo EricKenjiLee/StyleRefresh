@@ -441,7 +441,7 @@ const ROOMS = {
     rate: 'Rate dining rooms', rateDeck: 'dining',
     on: 'White walls, with the color carried by pictures and a rug. Walnut. Frames hung close and level. Cognac leather. Curved chair backs. The green lamp. One or two plants.',
     off: 'Dark walls and moody light. Gray upholstery. Curtains. Prints and busy patterns. Shag. Crowds of plants. Anything that looks expensive for its own sake.',
-    sec: 'The room', walk: false, walkNote: ' to see it from other angles (choose Dining room at the top of that page).', sketchClass: 'narrow',
+    sec: 'The room', walk: true, walkNote: ' to see it from other angles (choose Dining room at the top of that page).', sketchClass: 'narrow',
     renderCap: 'A 3D model of this layout, lit by an assumed window on the left with afternoon sun. It follows the two switches above. The table, chairs and sideboard were modelled for this draft to the specs below. The pendant, plants, bowls and fruit are free library models. None of them are the exact products you would buy. The Pick pieces tab is where you choose those. ',
     sketchCap: 'A floor plan, drawn to scale for an assumed room of 13 × 11½ feet with the window on the left wall. The dark bars on the top wall are the three framed plates and the gold bar on the right wall is the Cajal. The dashed ring is the pendant overhead. Numbers match the cards below; click one to jump to it. I will redraw it once I know the real room.',
     swatches: [['#f2ede2', 'Warm white'], ['#8a5a3c', 'Walnut'], ['#a2582f', 'Cognac'], ['#7c8f6f', 'Moss'], ['#2f4a33', 'Lamp green'], ['#1d1b18', 'Black frames'], ['#c9a24c', 'Gilt'], ['#e3c84a', 'Lemon']],
