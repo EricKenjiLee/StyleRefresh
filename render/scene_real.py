@@ -30,8 +30,8 @@ ap.add_argument("--out", default="")
 ap.add_argument("--width", type=int, default=1920)
 ap.add_argument("--samples", type=int, default=400)
 ap.add_argument("--wall", default="white")
-ap.add_argument("--a", default="1", help="first switch, 1 to 4: which ranked piece to show (here, the sofa)")
-ap.add_argument("--b", default="1", help="second switch, 1 to 4 (here, the lounge chair and the coffee table)")
+ap.add_argument("--a", default="1", help="first switch, 1 to 5: which ranked piece to show (here, the sofa)")
+ap.add_argument("--b", default="1", help="second switch, 1 to 5 (here, the lounge chair and the coffee table)")
 ap.add_argument("--save-blend", default="")
 ap.add_argument("--orbit-dir", default="", help="also render a sweep of views around the room into this folder")
 ap.add_argument("--orbit-frames", type=int, default=25)
@@ -205,7 +205,7 @@ def image_mat(name, path, plane_aspect):
     return m
 
 
-PA, PB = (int(v) if v in ("1", "2", "3", "4") else 1 for v in (args.a, args.b))     # the rank each switch shows: 1 to 4
+PA, PB = (int(v) if v in ("1", "2", "3", "4", "5") else 1 for v in (args.a, args.b))     # the rank each switch shows: 1 to 5
 
 
 def picked():
@@ -542,11 +542,11 @@ def make_pillow(size=0.5, n=30, ratio=1.0, pressure=4.5):
 def sofa():
     """The first-ranked sofa is Blu Dot's New Standard 92 in in toffee leather (the maker's own model); the second
     is Mid in Mod's Kendra 84 in in cognac; the third is Thuma's Classic sofa in ivory; the fourth is Mid in Mod's
-    Kano sofa in cognac. Each stands with its back to
+    Kano sofa in cognac; the fifth is Mid in Mod's Kirby sofa in olive velvet. Each stands with its back to
     the gallery wall, with four pillows."""
     P = picked()
     cx = (76.0 if PA == 1 else 78.0) * IN
-    root = P.put((P.sofa_new_standard, P.sofa_kendra, P.sofa_thuma, P.sofa_kano)[PA - 1](), cx, 0.0)
+    root = P.put((P.sofa_new_standard, P.sofa_kendra, P.sofa_thuma, P.sofa_kano, P.sofa_kirby)[PA - 1](), cx, 0.0)
     lo, hi = bbox(P.kids(root))
     P.put(root, cx, -0.05 - hi.y)
     lo, hi = bbox(P.kids(root))
@@ -583,10 +583,11 @@ def rug():
 
 def coffee_table(books):
     """First-ranked: Medley's Iris oval table. Second: Thuma's Beam table. Third: Blu Dot's Swole table (the
-    maker's own model). Fourth: Medley's Sino table with a stone top. Two books and a bowl on each."""
+    maker's own model). Fourth: Medley's Sino table with a stone top. Fifth: Blu Dot's Open Plan coffee table (the maker's own model),
+    which is 45 in square, so it stands further from the sofa. Two books and a bowl on each."""
     P = picked()
-    cx, cy = 79.0 * IN, (-1.62, -1.62, -1.70, -1.68)[PB - 1]
-    root, top = (P.coffee_iris, P.coffee_beam, P.coffee_swole, P.coffee_sino)[PB - 1]()
+    cx, cy = 79.0 * IN, (-1.62, -1.62, -1.70, -1.68, -1.95)[PB - 1]
+    root, top = (P.coffee_iris, P.coffee_beam, P.coffee_swole, P.coffee_sino, P.coffee_open_plan)[PB - 1]()
     P.put(root, cx, cy)
     z = top
     for i, yaw in enumerate((8, -6)):
@@ -681,12 +682,13 @@ def bookcase(books):
 
 def chair():
     """First-ranked: Medley's Eim chair. Second: EQ3's Addie chair in rust. Third: Thuma's Classic lounge chair.
-    Fourth: Medley's Lala chair, which is larger, so it stands a little further out. It faces the coffee table from the right."""
+    Fourth: Medley's Lala chair, which is larger, so it stands a little further out. Only four lounge chairs were ranked, so the fifth setting
+    shows the Eim again. It faces the coffee table from the right."""
     P = picked()
     if PB == 4:
         P.put(P.chair_lala(), 3.84, -1.72, R(-62))
     else:
-        P.put((P.chair_eim, P.chair_addie, P.chair_lounge_thuma)[PB - 1](), 3.80, -1.64, R(-62))
+        P.put((P.chair_eim, P.chair_addie, P.chair_lounge_thuma, None, P.chair_eim)[PB - 1](), 3.80, -1.64, R(-62))
 
 
 def leaf_material(k):

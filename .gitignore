@@ -13,3 +13,4 @@ viewer/frames*/
 
 # Retailer product photos are the stores' own: published privately with the artifact, never committed
 app/goods/
+viewer/*.png

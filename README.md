@@ -165,45 +165,47 @@ table, living room chair, dining table, dining chairs, sideboard).
 ### Rooms rebuilt from the picks
 
 All eleven categories were ranked, and the three rooms now hold the pieces
-that came first, second, third and fourth. Each further round adds the
+that came first to fifth. Each further round adds the
 next-ranked piece of each category as one more option on the switches.
 
-- `render/pieces.py` builds the 44 pieces. Eight are the maker's own models:
-  Blu Dot publishes a downloads pack with a `.3ds` file on each product
-  page (New Standard 92 in sofa, Cursive desk, Open Plan small desk, Keeps
-  dining table, Nook bed, Clad dresser, Swole coffee table, Shale
-  credenza). `render/tds.py` reads them, since this Blender build has no
+- `render/pieces.py` builds the 52 pieces. Eleven are the maker's own
+  models: Blu Dot publishes a downloads pack with a `.3ds` file on each
+  product page (New Standard 92 in sofa, Cursive desk, Open Plan small desk,
+  Keeps dining table, Nook bed, Clad dresser, Swole coffee table, Shale
+  credenza, Series 11 dresser, Clad nightstand, Open Plan coffee table). `render/tds.py` reads them, since this Blender build has no
   `.3ds` importer. The files are Blu Dot's, so they are not committed and
   `fetch_assets.py` does not fetch them: put them in `<assets>/bludot/`.
-  The other 36 pieces are modelled from the stores' photos and listed
+  The other 41 pieces are modelled from the stores' photos and listed
   sizes. They are likenesses.
-- Each scene takes `--a 1|2|3|4 --b 1|2|3|4` in place of its old switches:
-  the rank of the pieces to show.
+- Each scene takes `--a 1..5 --b 1..5` in place of its old switches: the
+  rank of the pieces to show.
   - Living room (`scene_real.py`): a is the sofa (New Standard / Kendra /
-    Thuma Classic / Kano), b is the lounge chair and coffee table (Eim and
-    Iris / Addie and Beam / Thuma Classic lounge chair and Swole / Lala and
-    Sino). Walls are white.
+    Thuma Classic / Kano / Kirby), b is the lounge chair and coffee table
+    (Eim and Iris / Addie and Beam / Thuma Classic lounge chair and Swole /
+    Lala and Sino / Eim again and Open Plan). Walls are white.
   - Bedroom (`scene_bedroom.py`): a is the bed (Marcel / Thuma Classic /
-    Nook / Lyra), b is everything else (Stadium dresser, Leif nightstands,
+    Nook / Lyra / Leif platform), b is everything else (Stadium dresser, Leif nightstands,
     Adalyn chair and Cursive desk / Marcel dresser, Avocado nightstands,
     Ridge chair and Open Plan desk / Clad dresser, Atten nightstands, Thuma
     Classic club chair and Kendall desk / Stanley dresser, Tromso
-    nightstands, Lunet chair and Render desk). A pair of nightstands
+    nightstands, Lunet chair and Render desk / Series 11 dresser, Clad
+    nightstands, Adalyn chair and Cursive desk again). A pair of nightstands
     replaces the nightstand and round table, the desk stands under the
     window where the bookshelf was, and the dresser moved past the foot of
-    the bed.
+    the bed. The Leif platform is wider than the mattress, so that bed
+    stands 13 cm further from the dresser wall.
   - Dining room (`scene_dining.py`): a is the table (Keeps, 100 in / Danu,
-    84 in / Adira, 87 in / Alpine, 63 in), b is the chairs and sideboard
-    (Piper and Plank / Studio and Render / Malone and Shale / Dinah and
-    Harlan). Six chairs: three along each side, or two along each side and
+    84 in / Adira, 87 in / Alpine, 63 in / Pillar, 80 in), b is the chairs
+    and sideboard (Piper and Plank / Studio and Render / Malone and Shale /
+    Dinah and Harlan / Nora and Emilia). Six chairs: three along each side, or two along each side and
     one at each end of the 63 in table.
 - Stills are published as `app/render/pk-<liv|bed|din>-<a><b>.jpg` and
   walkaround frames as `viewer/frames-pk-<liv|bed|din>-<a><b>/`; neither is
   committed. `SHOTS` and `WALKS` in `app/room.js`, and `ready` in
   `viewer/index.html`, list what has been rendered and published. A
   combination that is not there yet shows the nearest one that is. The
-  matched sets (11, 22, 33, 44) are rendered first.
-- On the Room drafts tab the cards for these pieces show the four products
+  matched sets (11, 22, 33, 44, 55) are rendered first.
+- On the Room drafts tab the cards for these pieces show the five products
   (photo, store, price, link) and say which are the maker's model and which
   are likenesses. The sections above describe the earlier drafts, whose
   scene code is in the history of these files.
@@ -211,7 +213,8 @@ next-ranked piece of each category as one more option on the switches.
   tuple of builders in the three scenes, one more value to the toggle maps,
   `goods` lists, plans and `nth(...)` lists in `app/room.js`, and to
   `opts`, `ready` and the plan in `viewer/index.html`. Three categories
-  (bedroom chair, desk, living-room chair) were ranked only four deep.
+  (bedroom chair, desk, living-room chair) were ranked only four deep, so
+  from the fifth round on their setting shows the first-ranked piece again.
 
 Next: the real room sizes. The 100 in table and the bedroom with a desk
 both fill the assumed rooms.

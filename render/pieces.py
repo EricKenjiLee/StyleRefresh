@@ -1,9 +1,11 @@
 """The furniture picked on the Pick pieces tab, as 3D pieces for the three room scenes: the pieces ranked first,
-second, third and fourth in each of the eleven categories.
+second, third and fourth in each of the eleven categories, and fifth in the eight categories that were ranked
+that deep.
 
-Eight of them are the maker's own models: Blu Dot publishes a downloads pack with a .3ds file on each product
+Eleven of them are the maker's own models: Blu Dot publishes a downloads pack with a .3ds file on each product
 page, and `bludot()` reads those (New Standard 92" sofa, Cursive desk, Open Plan small desk, Keeps dining
-table, Nook bed, Clad dresser, Swole coffee table, Shale credenza). They are not redistributed here; fetch_assets.py does not download them either. Put the .3ds files in
+table, Nook bed, Clad dresser, Swole coffee table, Shale credenza, Series 11 dresser, Clad nightstand, Open Plan
+coffee table). They are not redistributed here; fetch_assets.py does not download them either. Put the .3ds files in
 <assets>/bludot/ yourself. Everything else is modelled here from the stores' photos and listed dimensions, so
 those are likenesses, not the products.
 
@@ -42,6 +44,9 @@ def mats():
             "brass": flat("brass", "#b3915a", 0.3, metallic=1.0),
             "honey": pbr("honey oak", "oak_veneer_01", 0.9, nor=0.6, value=0.74, sat=1.1),
             "oak_obj": pbr("oak legs", "oak_veneer_01", 0.9, coords="Object", nor=0.6, value=1.0),
+            "kirby": pbr("olive velvet", "velour_velvet", 0.35, tint="#3d501e", coords="Object", nor=1.0, rough=0.9, sheen=0.5),
+            "boucle": pbr("white boucle", "knitted_fleece", 0.18, tint="#ece7dc", nor=1.8, rough=0.97, sheen=0.6),
+            "chrome": flat("chrome", "#d6d6d6", 0.08, metallic=1.0),
         })
     return _P
 
@@ -469,12 +474,17 @@ def nightstand_avocado():
     return group("Avocado nightstand", parts), w, d, h
 
 
+LEIF_W, LEIF_TOP = 75 * IN, 0.27                  # the Leif platform: its width, and the height the mattress lies at
+
+
 def bed_frame(kind, cx, mw, ml, head_y=-0.05):
     """The frame of a queen bed built in place: its headboard against the back wall at x = cx, the mattress (mw x ml)
     running toward -y from head_y. kind is 'marcel' (EQ3 Marcel, a framed walnut panel on a low rail frame with square
     legs), 'thuma' (Thuma Classic with its wooden headboard: thick rounded rails and legs, a plain rounded board) or
     'lyra' (Edloe Finch Lyra: a headboard and a low footboard of three woven cane panels each in a wooden frame; the
-    store lists no assembled size, so it is drawn as a standard queen frame with a 46 in headboard)."""
+    store lists no assembled size, so it is drawn as a standard queen frame with a 46 in headboard) or 'leif' (Edloe
+    Finch Leif platform bed in oak: a low platform wider and longer than the mattress on angled round legs, with a
+    plain headboard that has a short wing at each end; 75 W x 86 L x 42 H in)."""
     wal = M["walnut"]
     parts = []
     if kind == "thuma":
@@ -503,6 +513,18 @@ def bed_frame(kind, cx, mw, ml, head_y=-0.05):
             for k in (1, 2):
                 parts.append(box("lyra mullion", (0.04, 0.035, z1 - z0 - 0.11), (cx - span / 2 + k * (pw + 0.04) - 0.02, y, (z0 + z1) / 2 + 0.005), wood, grain="z", bevel=0.003, segs=2))
             parts.append(box("lyra cane", (span, 0.008, z1 - z0 - 0.10), (cx, y, (z0 + z1) / 2 + 0.005), P["cane"]))
+    elif kind == "leif":
+        oak, pw, top, pt, hh = M["oak"], LEIF_W, LEIF_TOP, 0.075, 42 * IN
+        pl = 86 * IN - 0.04                           # the platform, in front of the headboard
+        y0 = head_y - pl
+        parts.append(box("leif platform", (pw, pl, pt), (cx, head_y - pl / 2, top - pt / 2), oak, grain="y", bevel=0.006, segs=3))
+        parts.append(box("leif headboard", (pw - 0.10, 0.04, hh - top + pt), (cx, head_y + 0.02, (hh + top - pt) / 2), oak, grain="x", bevel=0.004, segs=2))
+        for sx in (-1, 1):
+            parts.append(box("leif wing", (0.03, 0.16, hh - top), (cx + sx * (pw / 2 - 0.05 - 0.015), head_y - 0.08, (hh + top) / 2), oak, grain="z", bevel=0.004, segs=2))
+            for y in (head_y - 0.12, head_y - pl / 2, y0 + 0.12):
+                parts.append(leg_between("leif leg", (cx + sx * (pw / 2 - 0.16), y, top - pt + 0.004), (cx + sx * (pw / 2 - 0.10), y + (0.03 if y > head_y - pl / 2 else -0.03 if y < head_y - pl / 2 else 0.0), 0.0),
+                                         0.024, 0.013, mats()["oak_obj"]))
+        return parts
     else:
         rw, rh, rz, ov = 0.035, 0.13, 0.275, 0.03
         ox = mw / 2 + ov + rw / 2
@@ -1109,3 +1131,124 @@ def sideboard_harlan():
         for sy in (-1, 1):
             parts.append(leg_between("harlan leg", (x, sy * (d / 2 - 0.075), z0 + 0.004), (x, sy * (d / 2 - 0.075), 0.0), 0.016, 0.011, M["walnut_obj"]))
     return group("Harlan sideboard", parts), w, d, h
+
+
+# ================================================================ the fifth-ranked pieces
+# Eight categories were ranked five deep. Three of the eight are Blu Dot's own models.
+def dresser_series11():
+    """Blu Dot Series 11 six-drawer dresser in walnut on a black steel sled base. The maker's model.
+    56 W x 21 D x 29 H in. Returns (root, width, depth, height)."""
+    P = mats()
+    root = bludot("SE1-6DRWDR_Series_11_6_Drawer_Dresser.3DS", "Series 11 dresser", lambda n, z0, z1, mn: P["steel"] if n.startswith("S12162Ba") else M["walnut_obj"])
+    lo, hi = S.bbox(kids(root))
+    return root, hi.x - lo.x, hi.y - lo.y, hi.z
+
+
+def nightstand_clad():
+    """Blu Dot Clad nightstand: two walnut drawers in a dark steel wrap on steel legs. The maker's model.
+    24 W x 18 D x 23 H in. Returns (root, width, depth, height)."""
+    P = mats()
+    root = bludot("CD1-NTDSTD_Clad_Nightstand.3DS", "Clad nightstand", lambda n, z0, z1, mn: M["walnut_obj"] if mn.endswith("#25") else P["steel"])
+    lo, hi = S.bbox(kids(root))
+    return root, hi.x - lo.x, hi.y - lo.y, hi.z
+
+
+def coffee_open_plan():
+    """Blu Dot Open Plan coffee table in walnut: a square top over a square shelf in an open frame. The maker's
+    model. 45 x 45 x 14 in. Returns (root, height of the top)."""
+    P = mats()
+    root = bludot("OP1-COFTBL_Open_Plan_Coffee_Table.3ds", "Open Plan coffee table", lambda n, z0, z1, mn: P["steel"] if mn.endswith("#26") else M["walnut_obj"])
+    return root, S.bbox(kids(root))[1].z
+
+
+def sofa_kirby():
+    """Mid in Mod Kirby sofa in olive green velvet: square arms, two seat cushions, two back cushions tufted with
+    buttons, a bolster at each arm, on tapered walnut legs. 85 W x 33.9 D x 32.3 H in, seat 17.7 in high and
+    67.7 in between the arms, arms 25.6 in high."""
+    P = mats()
+    g, legs = P["kirby"], M["walnut_obj"]
+    w, d, h, seat, inner, arm_h, leg = 85 * IN, 33.9 * IN, 32.3 * IN, 17.7 * IN, 67.7 * IN, 25.6 * IN, 7.1 * IN
+    arm, base1, yb = (w - inner) / 2, leg + 0.10, d / 2 - 0.02
+    parts = []
+    for x in (-w / 2 + 0.09, w / 2 - 0.09):
+        for sy in (-1, 1):
+            parts.append(leg_between("kirby leg", (x, sy * (d / 2 - 0.10), leg + 0.01), (x + (0.03 if x > 0 else -0.03), sy * (d / 2 - 0.07), 0.0), 0.024, 0.012, legs))
+    parts.append(box("kirby base", (w - 0.01, d - 0.04, base1 - leg), (0, 0, (leg + base1) / 2), g, bevel=0.02, segs=4))
+    parts.append(box("kirby back", (w, 0.15, arm_h - base1 + 0.01), (0, yb - 0.075, (arm_h + base1) / 2 - 0.005), g, bevel=0.028, segs=5))
+    for sx in (-1, 1):
+        parts.append(box("kirby arm", (arm, d - 0.04, arm_h - base1 + 0.01), (sx * (w / 2 - arm / 2), 0, (arm_h + base1) / 2 - 0.005), g, bevel=0.028, segs=5))
+    y0, y1 = -d / 2 + 0.015, yb - 0.15
+    bh, lean, sw = h - seat + 0.02, 9, inner / 2
+    for k in (-1, 1):
+        xc = k * sw / 2
+        parts.append(cushion("kirby seat", (sw - 0.006, y1 - y0, seat - base1 + 0.012), (xc, (y0 + y1) / 2, (seat + base1) / 2 - 0.006), g, soft=0.045))
+        yc, zc = y1 - 0.09 + math.sin(R(lean)) * bh / 2, seat - 0.02 + bh / 2 * math.cos(R(lean))
+        parts.append(cushion("kirby back cushion", (sw - 0.006, 0.16, bh), (xc, yc, zc), g, rot=(R(-lean), 0, 0), soft=0.055))
+        for i in range(4):
+            for r in (-1, 1):
+                up = r * bh * 0.17
+                parts.append(cyl("kirby button", 0.011, 0.011, 0.012, (xc + sw * (i - 1.5) / 4.6, yc - 0.082 + up * math.sin(R(lean)), zc + up * math.cos(R(lean))), g, rot=(R(90 - lean), 0, 0), verts=20))
+        parts.append(cyl("kirby bolster", 0.078, 0.078, 0.46, (k * (inner / 2 - 0.082), y1 - 0.40, seat + 0.07), g, rot=(R(90), 0, 0), verts=40))
+    return group("Kirby sofa", parts)
+
+
+def table_pillar():
+    """Thuma Pillar rectangular dining table, 80 in, in walnut: a plain top on two wide slab legs set in from the
+    ends, with a beam under the top between them. 80 x 40 x 30 in, 48 in between the legs.
+    Returns (root, width, depth, top height)."""
+    wal = M["walnut"]
+    w, d, top, t, between, lt, lw = 80 * IN, 40 * IN, 30 * IN, 0.032, 48 * IN, 0.05, 0.70
+    parts = [box("pillar top", (w, d, t), (0, 0, top - t / 2), wal, grain="x", bevel=0.006, segs=3),
+             box("pillar beam", (between, 0.045, 0.09), (0, 0, top - t - 0.045), wal, grain="x", bevel=0.003, segs=2)]
+    for sx in (-1, 1):
+        parts.append(box("pillar leg", (lt, lw, top - t), (sx * (between / 2 + lt / 2), 0, (top - t) / 2), wal, grain="z", bevel=0.005, segs=3))
+    return group("Pillar table", parts), w, d, top
+
+
+def chair_nora():
+    """Edloe Finch Nora dining chair: a cantilevered frame of chromed steel tube, a seat in white boucle and a
+    back of woven cane in an oak frame. 19 W x 20 D x 33 H in. Faces -y."""
+    P, oak = mats(), M["oak"]
+    x, r, seat = 0.225, 0.0125, 0.47
+    parts = []
+    for sx in (-1, 1):
+        parts.append(curve_tube("nora frame", [(sx * x, 0.222, 0.80), (sx * x, 0.205, 0.62), (sx * x, 0.19, seat - 0.02), (sx * x, 0.17, seat - 0.045), (sx * x, 0.0, seat - 0.045),
+                                              (sx * x, -0.20, seat - 0.045), (sx * x, -0.235, seat - 0.06), (sx * x, -0.235, 0.25), (sx * x, -0.235, 0.03), (sx * x, -0.21, r),
+                                              (sx * x, 0.0, r), (sx * x, 0.225, r)], r, P["chrome"]))
+    parts.append(cyl("nora floor bar", r, r, 2 * x, (0, 0.225, r), P["chrome"], rot=(0, R(90), 0), verts=20))
+    parts.append(slab("nora seat", oval(x + 0.012, 0.225, power=5.0), 0.065, seat, P["boucle"], bevel=0.022))
+    bw, bh, zc, lean = 2 * x + 0.02, 0.27, 0.70, 8
+    back = [box("nora back top", (bw, 0.024, 0.035), (0, 0, bh / 2 - 0.0175), oak, grain="x", bevel=0.008, segs=3),
+            box("nora back bottom", (bw, 0.024, 0.035), (0, 0, -bh / 2 + 0.0175), oak, grain="x", bevel=0.008, segs=3),
+            box("nora cane", (bw - 0.05, 0.006, bh - 0.05), (0, 0, 0), P["cane"])]
+    for sx in (-1, 1):
+        back.append(box("nora back stile", (0.035, 0.024, bh), (sx * (bw / 2 - 0.0175), 0, 0), oak, grain="z", bevel=0.008, segs=3))
+    holder = bpy.data.objects.new("nora back", None)
+    col.objects.link(holder)
+    for o in back:
+        o.parent = holder
+    holder.location = (0, 0.20, zc)
+    holder.rotation_euler = (R(-lean), 0, 0)
+    parts.append(holder)
+    return group("Nora chair", parts)
+
+
+def sideboard_emilia():
+    """Medley Emilia two-door cabinet in walnut: two plain doors in a case, on a base with an arched front rail
+    and four round tapered legs. 40 W x 20 D x 29 H in. Returns (root, width, depth, height)."""
+    P, wal = mats(), M["walnut"]
+    w, d, h, z0, t = 40 * IN, 20 * IN, 29 * IN, 0.21, 0.022
+    parts = [box("emilia case", (w, d - 0.012, h - z0), (0, 0.006, (h + z0) / 2), wal, grain="x", bevel=0.004, segs=2)]
+    dw = (w - 2 * t - 0.006) / 2
+    for sx in (-1, 1):
+        parts.append(box("emilia door", (dw, 0.02, h - z0 - 2 * t), (sx * (dw + 0.003) / 2, -d / 2 + 0.006, (h + z0) / 2), wal, grain="z", bevel=0.002, segs=2))
+        for sy in (-1, 1):
+            parts.append(leg_between("emilia leg", (sx * (w / 2 - 0.07), sy * (d / 2 - 0.07), z0 - 0.005), (sx * (w / 2 - 0.045), sy * (d / 2 - 0.05), 0.0), 0.02, 0.011, M["walnut_obj"]))
+        parts.append(box("emilia side rail", (0.02, d - 0.14, 0.035), (sx * (w / 2 - 0.07), 0, z0 - 0.0175), wal, grain="y", bevel=0.003, segs=2))
+    parts.append(box("emilia gap", (0.004, 0.004, h - z0 - 2 * t), (0, -d / 2 - 0.002, (h + z0) / 2), P["dark"]))
+    for sy in (-1, 1):
+        arch = arc_slab("emilia arch", w - 0.16, 0.03, 0.02, 0.035, wal)
+        arch.rotation_euler = (R(90), 0, 0)
+        arch.location = (0, sy * (d / 2 - 0.07), z0 - 0.05)
+        parts.append(arch)
+    return group("Emilia cabinet", parts), w, d, h

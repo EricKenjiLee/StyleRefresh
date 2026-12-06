@@ -1,7 +1,7 @@
 """The bedroom, rendered with the pieces picked on the Pick pieces tab.
 
     python render/scene_bedroom.py --assets <asset dir> --tex <art dir> --out bedroom.png
-                                   [--width 1920 --samples 400] [--a 1|2|3|4] [--b 1|2|3|4] [--orbit-dir <folder> ...]
+                                   [--width 1920 --samples 400] [--a 1|2|3|4|5] [--b 1|2|3|4|5] [--orbit-dir <folder> ...]
 
 --a picks the bed (1: EQ3 Marcel, 2: Thuma Classic with its headboard, 3: Blu Dot Nook). --b picks the rest
 (1: EQ3 Stadium dresser, Edloe Finch Leif nightstands and Adalyn chair, Blu Dot Cursive desk; 2: EQ3 Marcel
@@ -22,13 +22,14 @@ from scene_real import IN, M, R, Vector, bmesh, bpy, box, col, curve_tube, cyl, 
 
 import pieces as P  # noqa: E402
 
-PA, PB = S.PA, S.PB                          # the rank each switch shows: 1 to 4
+PA, PB = S.PA, S.PB                          # the rank each switch shows: 1 to 5
 
 S.ROOM_W, S.ROOM_D = 156 * IN, 3.8          # a 13 ft bed wall, 12.5 ft deep
 S.WINDOW = (-3.0, -1.2, 0.9, 2.25)          # a higher sill than the living room, so furniture fits under it
 W, D = S.ROOM_W, S.ROOM_D
 MW, ML, MTOP = 1.524, 2.032, 0.55            # queen mattress, and the height of its top
-BX = W - 0.25 - 0.45 - 0.06 - MW / 2         # the bed sits toward the right wall, leaving the window corner for a chair
+# the bed sits toward the right wall, leaving the window corner for a chair; the Leif platform is wider, so it stands further left
+BX = W - 0.25 - 0.45 - 0.06 - MW / 2 - (0.13 if PA == 5 else 0.0)
 FOOT = -0.06 - ML
 
 
@@ -161,7 +162,8 @@ def prop_pillow(mesh, thick, x, back_y, base_z, height, k, lean, roll, yaw, mat)
 
 def bed():
     """First-ranked: EQ3's Marcel bed in walnut. Second: Thuma's Classic bed with its wooden headboard. Third:
-    Blu Dot's Nook bed in moss velvet (the maker's own model), a low platform, so its mattress sits lower. Fourth: Edloe Finch's Lyra bed with cane panels and a low footboard."""
+    Blu Dot's Nook bed in moss velvet (the maker's own model), a low platform, so its mattress sits lower. Fourth: Edloe Finch's Lyra bed with cane panels and a low footboard. Fifth: Edloe Finch's Leif
+    platform bed in oak, a low platform wider than the mattress."""
     wal = M["walnut"]
     if PA == 3:
         mtop = 0.48                                  # the platform is 8 in off the floor; a 10 in mattress on its slats
@@ -171,6 +173,11 @@ def bed():
         lo, hi = S.bbox(P.kids(root))
         head = -0.06
         frame_proxy = box("bed proxy", (hi.x - lo.x, hi.y - lo.y, 0.225), (BX, (lo.y + hi.y) / 2, 0.1125), wal)
+    elif PA == 5:
+        mtop = P.LEIF_TOP + 0.25
+        head = -0.05
+        P.bed_frame("leif", BX, MW, ML, head_y=head)
+        frame_proxy = box("bed proxy", (P.LEIF_W, ML + 0.14, P.LEIF_TOP), (BX, -0.05 - ML / 2 - 0.02, P.LEIF_TOP / 2), wal)
     else:
         mtop = MTOP
         head = -0.056 if PA == 2 else -0.05
@@ -227,10 +234,11 @@ def dome_lamp(x, y, z):
 
 def nightstands(books):
     """A matching pair, one each side of the bed, each with a green lamp. First-ranked: Edloe Finch's Leif in oak.
-    Second: Avocado's Mid-Century Modern nightstand in walnut. Third: Medley's Atten in walnut. Fourth: Mid in Mod's Tromso in walnut."""
+    Second: Avocado's Mid-Century Modern nightstand in walnut. Third: Medley's Atten in walnut. Fourth: Mid in Mod's Tromso in walnut. Fifth: Blu Dot's Clad nightstand (the maker's
+    own model). Beside the Leif platform bed they stand against the edge of the platform."""
     for sx in (-1, 1):
-        root, w, d, h = (P.nightstand_leif, P.nightstand_avocado, P.nightstand_atten, P.nightstand_tromso)[PB - 1]()
-        x = BX + sx * (MW / 2 + (0.12 if sx < 0 else 0.10) + w / 2)
+        root, w, d, h = (P.nightstand_leif, P.nightstand_avocado, P.nightstand_atten, P.nightstand_tromso, P.nightstand_clad)[PB - 1]()
+        x = BX + sx * ((P.LEIF_W / 2 + 0.02 if PA == 5 else MW / 2 + (0.12 if sx < 0 else 0.10)) + w / 2)
         yc = -0.03 - d / 2
         P.put(root, x, yc)
         dome_lamp(x - sx * 0.12, yc + 0.04, h)
@@ -266,11 +274,11 @@ def bench():
 def reading_chair():
     """In the corner by the window, turned toward the room. First-ranked: Edloe Finch's Adalyn chair.
     Second: Medley's Ridge chair. Third: Thuma's Classic club chair, which is wider, so it stands a little further out.
-    Fourth: Mid in Mod's Lunet chair in olive."""
+    Fourth: Mid in Mod's Lunet chair in olive. Only four were ranked, so the fifth setting shows the Adalyn again."""
     if PB == 3:
         P.put(P.chair_club(), 0.66, -1.12, R(48))
     else:
-        P.put((P.chair_adalyn, P.chair_ridge, None, P.chair_lunet)[PB - 1](), 0.60, -1.08, R(48))
+        P.put((P.chair_adalyn, P.chair_ridge, None, P.chair_lunet, P.chair_adalyn)[PB - 1](), 0.60, -1.08, R(48))
 
 
 def lit_back():
@@ -296,14 +304,15 @@ def lit_back():
 def desk(books):
     """Against the left wall, under the window, with a Piper dining chair. First-ranked: Blu Dot's Cursive desk.
     Second: Blu Dot's Open Plan small desk. Both are the maker's own models. Third: EQ3's Kendall desk.
-    Fourth: Mid in Mod's Render writing desk, which has a raised shelf along the back: the plant stands on that."""
-    root = P.put((P.desk_cursive, P.desk_open_plan, P.desk_kendall, P.desk_render)[PB - 1](), 0.0, 0.0, R(90))
+    Fourth: Mid in Mod's Render writing desk, which has a raised shelf along the back: the plant stands on that.
+    Only four desks were ranked, so the fifth setting shows the Cursive again."""
+    root = P.put((P.desk_cursive, P.desk_open_plan, P.desk_kendall, P.desk_render, P.desk_cursive)[PB - 1](), 0.0, 0.0, R(90))
     lo, hi = S.bbox(P.kids(root))
     w, d, top = hi.y - lo.y, hi.x - lo.x, hi.z
-    yc = (-2.72, -2.50, -2.72, -2.55)[PB - 1]
+    yc = (-2.72, -2.50, -2.72, -2.55, -2.72)[PB - 1]
     P.put(root, 0.02 + d / 2, yc, R(90))
     print("desk %.2f wide, %.2f deep, %.2f high" % (w, d, top))
-    P.put(P.chair_piper(), d + 0.20, yc - (0.30 if PB == 1 else 0.0), R(-90 + 12))
+    P.put(P.chair_piper(), d + 0.20, yc - (0.30 if PB in (1, 5) else 0.0), R(-90 + 12))
     shelf = PB == 4
     place(S.ph_model("potted_plant_04"), 0.13 if shelf else 0.20, yc + w / 2 - 0.22, top, rot=R(110), scale=1.0 if shelf else 1.3)
     z = P.DESK_RENDER_TOP if shelf else top
@@ -315,11 +324,12 @@ def desk(books):
 # ---------------------------------------------------------------- dresser wall
 def dresser(books):
     """Against the right wall, past the foot of the bed. First-ranked: EQ3's Stadium double dresser in oak and cane.
-    Second: EQ3's Marcel double dresser in walnut. Third: Blu Dot's Clad dresser (the maker's own model). Fourth: Mid in Mod's Stanley dresser with reeded fronts."""
-    root, w, d, z1 = (P.dresser_stadium, P.dresser_marcel, P.dresser_clad, P.dresser_stanley)[PB - 1]()
+    Second: EQ3's Marcel double dresser in walnut. Third: Blu Dot's Clad dresser (the maker's own model). Fourth: Mid in Mod's Stanley dresser with reeded fronts.
+    Fifth: Blu Dot's Series 11 dresser (the maker's own model)."""
+    root, w, d, z1 = (P.dresser_stadium, P.dresser_marcel, P.dresser_clad, P.dresser_stanley, P.dresser_series11)[PB - 1]()
     yc = -(D - 0.08 - w / 2)
     P.put(root, W - 0.015 - d / 2, yc, R(-90))
-    b0 = (0.12, 0.12, 0.24, 0.19)[PB - 1]         # the Clad stands on 9 in legs, the Stanley on 7 in legs
+    b0 = (0.12, 0.12, 0.24, 0.19, 0.17)[PB - 1]         # the Clad stands on 9 in legs, the Stanley on 7 in legs
     back = box("dr back outside", (0.003, w, z1 - b0), (W - 0.0125, yc, b0 + (z1 - b0) / 2), lit_back(), grain="y")
     # on top: a second green lamp, flowers, a short stack of books
     xt = W - 0.015 - d / 2
