@@ -26,10 +26,12 @@ MODELS = {  # Poly Haven model id: texture resolution
     "potted_plant_04": "1k", "vintage_microscope": "1k",
     "vintage_binocular": "1k", "decorative_book_set_01": "2k", "ceramic_vase_01": "1k", "ceramic_vase_02": "1k",
     "wooden_bowl_01": "1k",
-    "alarm_clock_01": "1k", "wicker_basket_02": "1k",   # bedroom
+    "alarm_clock_01": "1k", "wicker_basket_02": "1k", "anthurium_botany_01": "2k",   # bedroom
+    "modern_ceiling_lamp_01": "1k", "pachira_aquatica_01": "1k", "ceramic_vase_04": "1k", "wooden_bowl_02": "1k",   # dining room
+    "food_pears_asian_01": "1k", "lemon": "1k",
 }
 TEXTURES = ["laminate_floor_02", "walnut_veneer", "oak_veneer_01", "rough_linen", "velour_velvet", "knitted_fleece",
-            "painted_plaster_wall"]
+            "painted_plaster_wall", "brown_leather", "cotton_jersey"]
 SOFA = "https://files.sharetextures.com/file/Share-Textures/3D_sofa_6"
 # stand-in photo: (Poly Haven panorama, centre x, horizon y, width as a fraction of the panorama, aspect w/h)
 PHOTOS = {

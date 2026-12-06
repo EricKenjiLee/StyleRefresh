@@ -7,12 +7,14 @@ Working out a style for a new home, in two phases.
 `app/` is a single-page rating tool, published as a private Claude artifact
 ("StyleRefresh Room Plates", slug `37b94919-0560-4563-bf79-c8d3ce2199e0`).
 
-- Two decks, with a switch between them on the Rate, Rated and Taste profile
-  tabs. Living spaces: 148 photos across 18 styles (mid-century, dark
+- Three decks, with a switch between them on the Rate, Rated and Taste
+  profile tabs. Living spaces: 148 photos across 18 styles (mid-century, dark
   academia, home library, cabin, Japandi, plant-filled, and so on), plates 1
   to 148. Bedrooms: 110 photos (mid-century, art over the bed, bright and
   airy, earthy, vintage, colorful, boho, blue, green, dark, cabin and so
-  on), plates B1 to B110. Photos are shown one at a time.
+  on), plates B1 to B110. Dining rooms: 97 photos (mid-century, art by the
+  table, traditional, modern, colorful, dark, nooks, round tables and so
+  on), plates D1 to D97. Photos are shown one at a time.
 - Upvote or downvote each room, tag what you are reacting to, write a note,
   and click any piece in the photo to pin a comment on it ("want this" or
   "not for me").
@@ -26,7 +28,8 @@ Files:
 - `app/index.html` – the whole page (styles and script inline).
 - `app/photos.js` – the photo manifest, in display order: file, size, style
   label, photographer and Unsplash page for each photo. Living-space photos
-  come first (`p…` ids); bedroom photos follow (`b…` ids, `deck: "bedroom"`).
+  come first (`p…` ids); bedroom photos follow (`b…` ids, `deck: "bedroom"`),
+  then dining rooms (`d…` ids, `deck: "dining"`).
   Keep that order: plate numbers come from it.
 - `app/photos/` – the photos, resized to 1100 px on the long edge.
 
@@ -116,5 +119,43 @@ replaces it and is built from the 46 bedroom-deck ratings.
   frames go in `viewer/frames-bed2-<headboard>-<throw>/`; neither is
   committed.
 
-Next: read the verdicts, then turn approved pieces into real products with
-prices, sized to the room, and add a floor plan once dimensions are known.
+### Dining room draft 1
+
+A third room on the Room drafts tab, built from the living-room and bedroom
+votes because no dining rooms had been rated yet: a walnut table and chairs
+on a moss rug, a walnut sideboard under two Audubon plates and Cajal's
+sparrow optic tectum, Cajal's hippocampus in a gilt frame on the long wall,
+a globe pendant, the green lamp and one tall plant.
+
+- Switches for the table (rectangular for six / round for four) and the
+  chair seats (cognac leather / woven cord). Answers are stored under
+  `design/din-<key>`.
+- `render/scene_dining.py` renders it with the helpers of `scene_real.py`
+  and a few pieces from `scene_bedroom.py`. The table, chairs and sideboard
+  are built in the script; the pendant, plants, bowls and fruit are Poly
+  Haven models. Same arguments as `scene_real.py`, with
+  `--table rect|round --seat leather|cord`. Stills are published as
+  `app/render/din-<table>-<seat>.jpg`; they are not committed.
+
+### Pick pieces
+
+A fifth tab that shows real furniture two at a time, by category (bed
+frame, dresser, nightstand, bedroom chair, bedroom desk, sofa, coffee
+table, living room chair, dining table, dining chairs, sideboard).
+
+- `app/goods.js` lists 110 pieces, ten per category: name, store, product
+  page, the price of the finish in the photo and the range across the
+  finishes in stock, as each store listed them on 6 December 2026. The data
+  comes from the public catalogue feeds of stores that publish one. Stores
+  that refuse automated requests are left out.
+- The product photos (`app/goods/`) are the stores' own. They are published
+  privately with the artifact and are not committed.
+- `app/duel.js` and `app/duel.css` are the view. Each round is saved to the
+  artifact's database under `picks/<category>` as
+  `{duels: [{a, b, w, t}], votes: {id: 1 | -1}, note, t}`, where `w` is the
+  winning side, `tie` or `none`. A downvote takes a piece out of the
+  running. The ranking is an Elo rating replayed over the rounds.
+
+Next: read the verdicts and the head-to-head picks, redo the dining room
+from its own deck, then build the drafts around the winning pieces, sized
+to the rooms once their dimensions are known.
