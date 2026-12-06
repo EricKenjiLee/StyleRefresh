@@ -416,7 +416,7 @@ const WALK = 'https://claude.ai/artifact/FWLSbBs6fcMZpkB6W5CfWZ';
 // Pictures that are published, as the two switch values side by side. A combination not listed shows the nearest one that is, with a note.
 const SHOTS = { liv: ['11', '22', '12', '21'], bed: ['11', '22', '12', '21'], din: ['11', '22', '12', '21'] };
 // Rooms whose walkaround has been re-rendered with the picked pieces.
-const WALKS = ['liv', 'bed'];
+const WALKS = ['liv', 'bed', 'din'];
 function shot(room, c, alt, says) {
   const want = c.a + c.b, score = k => (k[0] === c.a ? 2 : 0) + (k[1] === c.b ? 1 : 0);   // a missing combination falls back to the nearest one
   const k = SHOTS[room].reduce((best, x) => score(x) > score(best) ? x : best, SHOTS[room][0]);

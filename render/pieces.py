@@ -37,7 +37,7 @@ def mats():
             "steel": flat("dark steel", "#232527", 0.45, metallic=0.6),
             "olive": pbr("olive leather", "brown_leather", 0.5, tint="#5e5a3d", coords="Object", nor=0.4, rough=0.5, coat=0.05),
             "sage": pbr("sage weave", "rough_linen", 0.2, tint="#435a4b", nor=1.5, rough=0.95, sheen=0.5),
-            "greige": pbr("grey-brown weave", "rough_linen", 0.12, tint="#6f625c", nor=1.8, rough=0.95, sheen=0.4),
+            "greige": pbr("grey-brown weave", "rough_linen", 0.12, tint="#5f534c", nor=1.8, rough=0.95, sheen=0.4),
             "marble": flat("white stone", "#ecebe6", 0.18, coat=0.5),
             "brass": flat("brass", "#b3915a", 0.3, metallic=1.0),
             "honey": pbr("honey oak", "oak_veneer_01", 0.9, nor=0.6, value=0.74, sat=1.1),

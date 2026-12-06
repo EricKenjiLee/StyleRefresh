@@ -242,7 +242,7 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
       name: 'Dining room', tag: 'din', eyebrow: 'StyleRefresh, dining room draft 3', title: 'A long wooden table and low chairs', right: 'bare wall', centre: [1.98, 1.55], radius: 3.7,
       a: { label: 'Table', opts: { 1: ['Keeps, 100 in', '100-inch Keeps table'], 2: ['Danu, 84 in', '84-inch Danu table'], 3: ['Adira, 87 in', '87-inch Adira table'], 4: ['Alpine, 63 in', '63-inch Alpine table'] } },
       b: { label: 'Chairs and sideboard', opts: { 1: ['Piper chairs, Plank sideboard', 'Piper chairs and Plank sideboard'], 2: ['Studio chairs, Render sideboard', 'Studio chairs and Render sideboard'], 3: ['Malone chairs, Shale credenza', 'Malone arm chairs and Shale credenza'], 4: ['Dinah chairs, Harlan sideboard', 'Dinah wishbone chairs and Harlan sideboard'] } },
-      ready: { '1-1': false, '2-2': false, '3-3': false, '4-4': false, '1-2': false, '2-1': false, '1-3': false, '3-1': false, '2-3': false, '3-2': false, '1-4': false, '4-1': false, '2-4': false, '4-2': false, '3-4': false, '4-3': false },
+      ready: { '1-1': true, '2-2': false, '3-3': false, '4-4': false, '1-2': false, '2-1': false, '1-3': false, '3-1': false, '2-3': false, '3-2': false, '1-4': false, '4-1': false, '2-4': false, '4-2': false, '3-4': false, '4-3': false },
       cap: 'The dining room from above. The yellow dot is where you are standing. The sideboard wall is along the top, and the blue line is the window.',
       views: ' on a 96° arc, 3.7 m from the middle of the room, a little below standing eye height.',
       models: 'The furniture is what was ranked first to fourth in a head-to-head of real pieces. The Keeps table and the Shale credenza are Blu Dot’s own 3D models of the products. The Danu table (Medley), the Adira and Alpine tables, Piper, Malone and Dinah chairs and Render and Harlan sideboards (Mid in Mod), the Studio chairs (Thuma) and the Plank sideboard (EQ3) were modelled for this scene from the stores’ photos and listed sizes, so they are likenesses and not exact. The pendant, plants, bowl and fruit are free library models. The window and afternoon sun are assumed. Over the sideboard is Cajal’s drawing of the hippocampus, and the small frame leaning on it is Audubon’s plate 395 (three warblers).'
@@ -391,7 +391,8 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
     var all = Object.keys(R.ready), waiting = all.filter(function (c) { return !R.ready[c]; });
     var note = document.getElementById('pending');
     note.hidden = !waiting.length;
-    note.textContent = (all.length - waiting.length) + ' of the ' + all.length + ' combinations of these two switches are finished for this room. ' +
+    var done = all.length - waiting.length;
+    note.textContent = done + ' of the ' + all.length + ' combinations of these two switches ' + (done === 1 ? 'is' : 'are') + ' finished for this room. ' +
       'The matched sets (first picks together, second picks together, and so on) are rendered first and the mixed ones after, so choosing a piece may change the other switch to a combination that is ready.';
     Object.keys(ROOMS).forEach(function (id) { document.getElementById('plan-' + id).toggleAttribute('hidden', id !== room); });
     var plan = document.getElementById('plan-' + room);
