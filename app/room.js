@@ -410,7 +410,7 @@ const WALK = 'https://claude.ai/artifact/FWLSbBs6fcMZpkB6W5CfWZ';
 // Pictures that are published, as the two switch values side by side. A combination not listed shows the first one, with a note.
 const SHOTS = { liv: ['11', '22', '12', '21'], bed: ['11', '22', '12', '21'], din: ['11', '22', '12', '21'] };
 // Rooms whose walkaround has been re-rendered with the picked pieces.
-const WALKS = [];
+const WALKS = ['liv'];
 function shot(room, c, alt, says) {
   const want = c.a + c.b, k = SHOTS[room].includes(want) ? want : SHOTS[room][0];
   return { src: 'render/pk-' + room + '-' + k + '.jpg', alt: alt + says(k[0], k[1]),
