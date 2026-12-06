@@ -408,7 +408,7 @@ function dinPlan() {
 /* ---------- the rooms ---------- */
 const WALK = 'https://claude.ai/artifact/FWLSbBs6fcMZpkB6W5CfWZ';
 // Pictures that are published, as the two switch values side by side. A combination not listed shows the first one, with a note.
-const SHOTS = { liv: ['11'], bed: ['11'], din: ['11'] };
+const SHOTS = { liv: ['11', '22'], bed: ['11', '22'], din: ['11', '22'] };
 // Rooms whose walkaround has been re-rendered with the picked pieces.
 const WALKS = [];
 function shot(room, c, alt, says) {
