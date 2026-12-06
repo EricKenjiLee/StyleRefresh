@@ -8,11 +8,12 @@ The view folder holds base.png and, for each layer, <name>.png, <name>.aux.png a
     base.jpg        the room with every slot empty
     <sheet>.jpg     the layers of one slot, one under the other: each layer's crop of the picture, its pieces in the room
     <sheet>.png     the same crops as data. Red: how much of the pixel the pieces cover. Green: their distance from
-                    the camera, 1 (near) to 255 (far). Blue: the shadow they throw on the room, 255 for none.
+                    the camera, 1 (near) to 255 (far). Blue: the shadow they throw on the room, 255 for none, at a
+                    quarter of the size in the crop's top left corner.
     layers.json     {"size": [w, h], "layers": {name: [x, y, w, h]}, "in": {name: [sheet, y in the sheet]}}
 
---strips packs the views of a walkaround, five to a file side by side: base.<g>.jpg, <name>.<g>.jpg and .png,
-and a layers.json that gives each layer's cell size and its crop in every view.
+--strips packs the views of a walkaround, a few to a file side by side: base.<g>.jpg (five views each), and
+<name>.<g>.jpg and .png (nine each), with a layers.json that gives each layer's cell size and its crop in every view.
 
 The page draws base.jpg, darkens it by the blue channel of every layer in use, then lays the pieces over it from
 the farthest to the nearest, pixel by pixel. compose() below does the same and is what --check writes (check.jpg),
@@ -80,6 +81,42 @@ def shadow(layer, base, alpha, at_edge):
     return 1.0 - (1.0 - s) * np.clip(fade, 0.0, 1.0)
 
 
+def pooled(a, n, how):
+    """a in n by n blocks, each block reduced by `how` (np.min, np.mean); the last blocks are filled out with the edge."""
+    h, w = a.shape
+    a = np.pad(a, ((0, -h % n), (0, -w % n)), mode="edge")
+    return how(how(a.reshape(a.shape[0] // n, n, a.shape[1] // n, n), 3), 1)
+
+
+def encode(col, data):
+    """A layer's two crops as they are stored. Colour: black wherever the pieces are not, which costs nothing in a
+    JPEG. Data: red is the cover as it is; green the distance, the same in each 2 by 2 block (the nearest of
+    the block); blue is 255 except in the top left corner, which holds the shadow at a quarter of the size."""
+    alpha, depth, shade = data[..., 0].astype(np.float64), data[..., 1].astype(np.float64), data[..., 2].astype(np.float64)
+    h, w = alpha.shape
+    near = blur((alpha > 0).astype(np.float64), 3.0) > 0.005
+    colour = (np.asarray(col) * near[..., None]).astype(np.uint8)
+    d = np.repeat(np.repeat(pooled(np.where(alpha > 0, depth, 255), 2, np.min), 2, 0), 2, 1)[:h, :w]
+    q = np.round(pooled(blur(shade, 1.0), 4, np.mean) / 2) * 2
+    q[q >= 254] = 255
+    blue = np.full((h, w), 255.0)
+    blue[:q.shape[0], :q.shape[1]] = q
+    return Image.fromarray(colour, "RGB"), Image.fromarray(np.stack([alpha, d, blue], axis=-1).astype(np.uint8), "RGB")
+
+
+def shade_of(data):
+    """The shadow of a stored data crop at full size: the quarter-size corner of the blue channel, stretched smoothly."""
+    h, w = data.shape[:2]
+    qh, qw = -(-h // 4), -(-w // 4)
+    q = data[:qh, :qw, 2].astype(np.float64)
+    v = np.clip((np.arange(h) + 0.5) / 4 - 0.5, 0, qh - 1)
+    u = np.clip((np.arange(w) + 0.5) / 4 - 0.5, 0, qw - 1)
+    j0, i0 = np.floor(v).astype(int), np.floor(u).astype(int)
+    j1, i1 = np.minimum(j0 + 1, qh - 1), np.minimum(i0 + 1, qw - 1)
+    fy, fx = (v - j0)[:, None], (u - i0)[None, :]
+    return (q[j0][:, i0] * (1 - fx) + q[j0][:, i1] * fx) * (1 - fy) + (q[j1][:, i0] * (1 - fx) + q[j1][:, i1] * fx) * fy
+
+
 def read_view(view):
     """The base picture of one view and its layers: {name: (rect, colour image, data array)}."""
     base = Image.open(os.path.join(view, "base.png")).convert("RGB")
@@ -134,8 +171,9 @@ def pack(view, out):
         data = Image.new("RGB", size, (0, 255, 255))
         for name, (s, y) in where.items():
             if s == sheet:
-                col.paste(layers[name][1], (0, y))
-                data.paste(Image.fromarray(layers[name][2], "RGB"), (0, y))
+                c, d = encode(layers[name][1], layers[name][2])
+                col.paste(c, (0, y))
+                data.paste(d, (0, y))
         col.save(os.path.join(out, sheet + ".jpg"), quality=90)
         data.save(os.path.join(out, sheet + ".png"), optimize=True)
     with open(os.path.join(out, "layers.json"), "w") as f:
@@ -143,30 +181,33 @@ def pack(view, out):
     return list(layers)
 
 
-def pack_strips(views, out, per=5):
+def pack_strips(views, out, per=9, base_per=5):
     """A walkaround: the views v00, v01, ... of one room, a few to a file, side by side (see app/mix.js, sheet)."""
     os.makedirs(out, exist_ok=True)
     got = [read_view(v) for v in views]
     W, H = got[0][0].size
     names = [n for n in got[0][1] if all(n in layers for _, layers in got)]       # only the layers every view has
     cells = {n: [max(layers[n][0][2] for _, layers in got), max(layers[n][0][3] for _, layers in got)] for n in names}
-    for g in range(0, len(got), per):
-        group = got[g:g + per]
+    for g in range(0, len(got), base_per):
+        group = got[g:g + base_per]
         strip = Image.new("RGB", (W * len(group), H))
         for i, (base, _) in enumerate(group):
             strip.paste(base, (i * W, 0))
-        strip.save(os.path.join(out, "base.%d.jpg" % (g // per)), quality=88)
+        strip.save(os.path.join(out, "base.%d.jpg" % (g // base_per)), quality=88)
+    for g in range(0, len(got), per):
+        group = got[g:g + per]
         for n in names:
             cw, ch = cells[n]
             col = Image.new("RGB", (cw * len(group), ch))
             data = Image.new("RGB", (cw * len(group), ch), (0, 255, 255))
             for i, (_, layers) in enumerate(group):
-                col.paste(layers[n][1], (i * cw, 0))
-                data.paste(Image.fromarray(layers[n][2], "RGB"), (i * cw, 0))
+                c, d = encode(layers[n][1], layers[n][2])
+                col.paste(c, (i * cw, 0))
+                data.paste(d, (i * cw, 0))
             col.save(os.path.join(out, "%s.%d.jpg" % (n, g // per)), quality=88)
             data.save(os.path.join(out, "%s.%d.png" % (n, g // per)), optimize=True)
     with open(os.path.join(out, "layers.json"), "w") as f:
-        json.dump({"size": [W, H], "frames": len(got), "per": per,
+        json.dump({"size": [W, H], "frames": len(got), "per": per, "base_per": base_per,
                    "layers": {n: {"cell": cells[n], "at": [layers[n][0] for _, layers in got]} for n in names}}, f, separators=(",", ":"))
     return names
 
@@ -183,7 +224,7 @@ def compose(out, names):
         sheet, sy = info["in"][name]
         col = np.asarray(Image.open(os.path.join(out, sheet + ".jpg")).convert("RGB")).astype(np.float64)[sy:sy + h, :w]
         data = np.asarray(Image.open(os.path.join(out, sheet + ".png")).convert("RGB")).astype(np.float64)[sy:sy + h, :w]
-        room[y:y + h, x:x + w] *= data[..., 2:3] / 255.0
+        room[y:y + h, x:x + w] *= shade_of(data)[..., None] / 255.0
         got.append((float(np.median(data[..., 1][data[..., 0] > 128])) if (data[..., 0] > 128).any() else 255.0, x, y, w, h, col, data))
     pieces = np.zeros((H, W, 3))
     cover = np.zeros((H, W))

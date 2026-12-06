@@ -2,7 +2,8 @@
    A folder (see render/mixpack.py) holds base.jpg, the room with every slot empty, and for each slot a sheet of
    its pieces one under the other: <sheet>.jpg, each piece's crop of the picture, and <sheet>.png, the same crops
    as data: red is how much of the pixel the piece covers, green its distance from the camera (1 near to 255 far),
-   blue the shadow it throws on the room. layers.json says where each crop sits in the picture and in its sheet:
+   blue the shadow it throws on the room (at a quarter of the size, in the crop's top left corner; 255 elsewhere).
+   layers.json says where each crop sits in the picture and in its sheet:
    {"size": [w, h], "layers": {name: [x, y, w, h]}, "in": {name: [sheet, y]}}.
 
    Mix.show(canvas, folder, names) draws base.jpg darkened by every piece's shadow, then the pieces over it,
@@ -21,6 +22,20 @@ function pixels(im, sx, sy, w, h) {
   sctx.drawImage(im, sx, sy, w, h, 0, 0, w, h);
   return sctx.getImageData(0, 0, w, h).data;
 }
+// the shadow of a piece at full size: it is kept at a quarter of the size in the top left corner of the blue channel
+function shade(data, w, h) {
+  const qw = Math.ceil(w / 4), qh = Math.ceil(h / 4), out = new Uint8Array(w * h);
+  const i0 = new Int32Array(w), i1 = new Int32Array(w), fx = new Float32Array(w);
+  for (let i = 0; i < w; i++) { const u = Math.min(qw - 1, Math.max(0, (i + 0.5) / 4 - 0.5)); i0[i] = Math.floor(u); i1[i] = Math.min(qw - 1, i0[i] + 1); fx[i] = u - i0[i]; }
+  for (let j = 0; j < h; j++) {
+    const v = Math.min(qh - 1, Math.max(0, (j + 0.5) / 4 - 0.5)), j0 = Math.floor(v), j1 = Math.min(qh - 1, j0 + 1), fy = v - j0, r0 = j0 * w, r1 = j1 * w, o = j * w;
+    for (let i = 0; i < w; i++) {
+      const a = data[(r0 + i0[i]) * 4 + 2], b = data[(r0 + i1[i]) * 4 + 2], c = data[(r1 + i0[i]) * 4 + 2], d = data[(r1 + i1[i]) * 4 + 2];
+      out[o + i] = (a + (b - a) * fx[i]) * (1 - fy) + (c + (d - c) * fx[i]) * fy + 0.5;
+    }
+  }
+  return out;
+}
 // the middle depth of a piece, to order the pieces from far to near
 function depthOf(data) {
   let sum = 0, n = 0;
@@ -31,10 +46,11 @@ function depthOf(data) {
 function compose(canvas, base, parts) {
   const W = base.W, H = base.H, out = new Uint8ClampedArray(base.data);
   for (const p of parts) {                                   // shadows on the room
+    const dark = shade(p.data, p.w, p.h);
     for (let j = 0; j < p.h; j++) {
-      let s = j * p.w * 4, o = ((p.y + j) * W + p.x) * 4;
-      for (let i = 0; i < p.w; i++, s += 4, o += 4) {
-        const k = p.data[s + 2];
+      let s = j * p.w, o = ((p.y + j) * W + p.x) * 4;
+      for (let i = 0; i < p.w; i++, s++, o += 4) {
+        const k = dark[s];
         if (k < 255) { out[o] = out[o] * k / 255; out[o + 1] = out[o + 1] * k / 255; out[o + 2] = out[o + 2] * k / 255; }
       }
     }
@@ -80,19 +96,19 @@ async function show(canvas, folder, names) {
   compose(canvas, base, parts);
   return { missing };
 }
-/* One frame of a walkaround. The folder's layers.json is {"size": [w, h], "frames": n, "per": k,
-   "layers": {name: {"cell": [w, h], "at": [[x, y, w, h] for each frame]}}}. Each file holds k frames side by side:
-   base.<g>.jpg has frames g*k to g*k+k-1, each w wide, and <name>.<g>.jpg and .png the same for a piece, each cell
-   cell[0] wide with the frame's crop in its top left corner. */
+/* One frame of a walkaround. The folder's layers.json is {"size": [w, h], "frames": n, "per": k, "base_per": b,
+   "layers": {name: {"cell": [w, h], "at": [[x, y, w, h] for each frame]}}}. Each file holds a few frames side by
+   side: base.<g>.jpg has frames g*b to g*b+b-1, each w wide, and <name>.<g>.jpg and .png have frames g*k to g*k+k-1
+   of a piece, each cell cell[0] wide with the frame's crop in its top left corner. */
 async function sheet(canvas, folder, names, frame) {
   const mine = {}; turn.set(canvas, mine);
-  const meta = await info(folder), [W, H] = meta.size, g = Math.floor(frame / meta.per), c = frame % meta.per;
+  const meta = await info(folder), [W, H] = meta.size, g = Math.floor(frame / meta.per), c = frame % meta.per, bp = meta.base_per;
   const have = names.filter(n => meta.layers[n]), missing = names.filter(n => !meta.layers[n]);
-  const [baseIm, ...ims] = await Promise.all([image(folder + 'base.' + g + '.jpg'), ...have.flatMap(n => [image(folder + n + '.' + g + '.jpg'), image(folder + n + '.' + g + '.png')])]);
+  const [baseIm, ...ims] = await Promise.all([image(folder + 'base.' + Math.floor(frame / bp) + '.jpg'), ...have.flatMap(n => [image(folder + n + '.' + g + '.jpg'), image(folder + n + '.' + g + '.png')])]);
   if (turn.get(canvas) !== mine) return { missing, stale: true };
   const parts = have.map((n, k) => { const L = meta.layers[n], [x, y, w, h] = L.at[frame], sx = c * L.cell[0], data = pixels(ims[2 * k + 1], sx, 0, w, h);
     return { x, y, w, h, col: pixels(ims[2 * k], sx, 0, w, h), data, depth: depthOf(data) }; });
-  compose(canvas, { W, H, data: pixels(baseIm, c * W, 0, W, H) }, parts);
+  compose(canvas, { W, H, data: pixels(baseIm, (frame % bp) * W, 0, W, H) }, parts);
   return { missing };
 }
 window.Mix = { show, sheet, info };
