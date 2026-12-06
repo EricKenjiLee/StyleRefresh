@@ -3,10 +3,9 @@
     python render/scene_dining.py --assets <asset dir> --tex <art dir> --out dining.png
                                   [--width 1920 --samples 400] [--a 1|2|3|4|5] [--b 1|2|3|4|5] [--orbit-dir <folder> ...]
 
---a picks the table (1: Blu Dot Keeps, 100 in; 2: Medley Danu, 84 in; 3: Mid in Mod Adira, 87 in; 4: Mid in Mod
-Alpine, 63 in; 5: Thuma Pillar, 80 in). --b picks the chairs and the sideboard (1: Mid in Mod Piper chairs and EQ3 Plank sideboard; 2: Thuma
-Studio chairs and Mid in Mod Render sideboard; 3: Mid in Mod Malone arm chairs and Blu Dot Shale credenza; 4: Mid in
-Mod Dinah wishbone chairs and Harlan sideboard; 5: Edloe Finch Nora chairs and Medley Emilia cabinet).
+The room has three slots: table, chairs and sideboard. --pick table=4,chairs=2,sideboard=5 chooses the ranked
+piece for each (0 leaves it out; the chairs need a table to stand at); --a sets the table and --b the chairs and
+sideboard together, as ranks 1 to 5. --mix renders one layer for the mix-and-match pages (see scene_real.py).
 All of them come from pieces.py. The layout is that of draft 2, which followed the dining-room votes: a long
 wooden table, low open-backed chairs along its sides, a bare floor and one large drawing.
 
@@ -26,6 +25,7 @@ from scene_real import IN, M, R, Vector, bmesh, bpy, box, col, curve_tube, cyl, 
 import pieces as P  # noqa: E402
 
 PA, PB = S.PA, S.PB                          # the rank each switch shows: 1 to 5
+PICK = S.PICK                                # slot -> rank, filled in by main(): table, chairs, sideboard
 
 S.ROOM_W, S.ROOM_D = 156 * IN, 3.5          # 13 ft along the sideboard wall, 11.5 ft deep
 S.WINDOW = (-2.9, -1.1, 0.9, 2.25)
@@ -47,36 +47,46 @@ def table_and_chairs():
     chairs: Mid in Mod's Dinah wishbone chair, the widest of them. Fifth-ranked table: Thuma's Pillar, 80 in, on two slab
     legs. Fifth-ranked chairs: Edloe Finch's Nora chair on a cantilevered steel frame. Three along each long side, except at the
     63 in table, which has two along each side and one at each end."""
-    if PA == 1:
-        root = P.put(P.table_keeps(), TX, TY)
-        lo, hi = S.bbox(P.kids(root))
-        tw, td, top = hi.x - lo.x, hi.y - lo.y, hi.z
-    else:
-        root, tw, td, top = (None, P.table_danu, P.table_adira, P.table_alpine, P.table_pillar)[PA - 1]()
-        P.put(root, TX, TY)
-    print("table %.2f x %.2f, top at %.2f" % (tw, td, top))
-    master = (P.chair_piper, P.chair_studio, P.chair_malone, P.chair_dinah, P.chair_nora)[PB - 1]()
-    out = (0.085, 0.085, 0.14, 0.16, 0.10)[PB - 1]         # how far a chair's centre stands outside the edge of the table
+    t, c = PICK["table"], PICK["chairs"]
+    if not t:                                        # the chairs stand where the table puts them, so no table, no chairs
+        return
+    with S.slot("table"):
+        if t == 1:
+            root = P.put(P.table_keeps(), TX, TY)
+            lo, hi = S.bbox(P.kids(root))
+            tw, td, top = hi.x - lo.x, hi.y - lo.y, hi.z
+        else:
+            root, tw, td, top = (None, P.table_danu, P.table_adira, P.table_alpine, P.table_pillar)[t - 1]()
+            P.put(root, TX, TY)
+        print("table %.2f x %.2f, top at %.2f" % (tw, td, top))
+        # one vase of leaves on the table, a little off centre
+        vlo, vhi = place(S.ph_model("ceramic_vase_04"), TX - 0.12, TY + 0.03, top, rot=R(140), scale=0.9)
+        stems = S.ph_model("anthurium_botany_01")            # the file holds six plants on one spot: keep one
+        keep = [o for o in stems if o.name.endswith("_04_d")]
+        for o in stems:
+            if o not in keep:
+                bpy.data.objects.remove(o)
+        place(keep, TX - 0.12, TY + 0.03, vhi.z - 0.07, rot=R(120), scale=1.0)
+    if c:
+        with S.slot("chairs"):
+            chairs(t, c, tw, td)
+
+
+def chairs(t, c, tw, td):
+    master = (P.chair_piper, P.chair_studio, P.chair_malone, P.chair_dinah, P.chair_nora)[c - 1]()
+    out = (0.085, 0.085, 0.14, 0.16, 0.10)[c - 1]          # how far a chair's centre stands outside the edge of the table
     side = td / 2 + out
-    if PA == 4:
-        gap, end = (0.30, 0.30, 0.31, 0.33, 0.30)[PB - 1], tw / 2 + out + 0.03
+    if t == 4:
+        gap, end = (0.30, 0.30, 0.31, 0.33, 0.30)[c - 1], tw / 2 + out + 0.03
         seats = [(TX - gap, TY + side, R(3)), (TX + gap + 0.01, TY + side + 0.02, R(-4)),
                  (TX - gap - 0.01, TY - side, R(180 - 3)), (TX + gap - 0.01, TY - side - 0.09, R(180 + 8)),
                  (TX - end, TY + 0.01, R(90 + 3)), (TX + end + 0.02, TY - 0.02, R(-90 - 5))]
     else:
-        gap = (0.70, (0.60, 0.60, 0.57, 0.59, 0.60)[PB - 1], 0.66, 0.0, 0.62)[PA - 1]
+        gap = (0.70, (0.60, 0.60, 0.57, 0.59, 0.60)[c - 1], 0.66, 0.0, 0.62)[t - 1]
         seats = [(TX - gap, TY + side, R(3)), (TX + 0.01, TY + side + 0.01, R(-2)), (TX + gap + 0.01, TY + side + 0.02, R(-4)),
                  (TX - gap - 0.01, TY - side, R(180 - 3)), (TX - 0.01, TY - side - 0.02, R(180 + 2)), (TX + gap - 0.01, TY - side - 0.11, R(180 + 8))]
     for i, (x, y, yaw) in enumerate(seats):
         P.put(master if i == 0 else P.clone(master), x, y, yaw)
-    # one vase of leaves on the table, a little off centre
-    vlo, vhi = place(S.ph_model("ceramic_vase_04"), TX - 0.12, TY + 0.03, top, rot=R(140), scale=0.9)
-    stems = S.ph_model("anthurium_botany_01")            # the file holds six plants on one spot: keep one
-    keep = [o for o in stems if o.name.endswith("_04_d")]
-    for o in stems:
-        if o not in keep:
-            bpy.data.objects.remove(o)
-    place(keep, TX - 0.12, TY + 0.03, vhi.z - 0.07, rot=R(120), scale=1.0)
 
 
 # ---------------------------------------------------------------- sideboard wall
@@ -84,8 +94,12 @@ def sideboard(books):
     """First-ranked: EQ3's Plank sideboard with a slatted sliding door. Second: Mid in Mod's Render fluted sideboard.
     Third: Blu Dot's Shale credenza (the maker's own model), which is a foot taller. Fourth: Mid in Mod's Harlan oval
     sideboard. Fifth: Medley's Emilia two-door cabinet, the narrowest. On it: the green lamp, a bowl of pears, a small framed plate leaning on the wall (see art) and, where there is
-    room, two books. Returns its width and height."""
-    root, w, d, top = (P.sideboard_plank, P.sideboard_render, P.sideboard_shale, P.sideboard_harlan, P.sideboard_emilia)[PB - 1]()
+    room, two books. The drawing over it and the small frame on it hang and stand by its size, so they are built
+    with it."""
+    k = PICK["sideboard"]
+    if not k:
+        return
+    root, w, d, top = (P.sideboard_plank, P.sideboard_render, P.sideboard_shale, P.sideboard_harlan, P.sideboard_emilia)[k - 1]()
     yc = -0.012 - d / 2
     P.put(root, W / 2, yc)
     wide = w > 1.5
@@ -98,7 +112,7 @@ def sideboard(books):
         for yaw in (4, -7):
             lo2, hi2 = place([books.pop()], W / 2 + 0.16, yc - 0.03, z, rot=(0, R(90), R(yaw)))
             z = hi2.z
-    return w, top
+    art(w, top)
 
 
 def leaning_frame(x, z, w, h, frame_mat, m, image, bar, lean=6):
@@ -190,6 +204,7 @@ def corner_fill():
 
 
 def main():
+    PICK.update(S.picks({"table": PA, "chairs": PB, "sideboard": PB}))
     win = S.shell()
     outlet = bpy.data.objects.get("outlet")
     if outlet:
@@ -197,14 +212,16 @@ def main():
     corner_fill()
     Bd.roller_shade(win)
     table_and_chairs()
-    rnd.seed(11)        # the same books and texture offsets whichever pieces were built
+    rnd.seed("books")   # each slot and each fixed thing restarts the random numbers, so it comes out the same whatever else was built
     books = [o for o in S.ph_model("decorative_book_set_01") if o.type == "MESH"]
     rnd.shuffle(books)
-    sb_w, sb_h = sideboard(books)
+    with S.slot("sideboard"):
+        sideboard(books)
     for leftover in books:
         bpy.data.objects.remove(leftover)
-    art(sb_w, sb_h)
+    rnd.seed("pendant")
     pendant()
+    rnd.seed("tree")
     tree()
     S.lights(win)
     bpy.data.lights["window light"].energy = 85

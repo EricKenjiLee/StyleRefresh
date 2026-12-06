@@ -39,7 +39,7 @@
 .spot:hover circle, .spot:focus-visible circle { fill: #fff; }
 .spot:focus { outline: none; }
 .render { margin: 0 0 22px; }
-.render img { display: block; width: 100%; height: auto; border-radius: 8px; background: var(--panel); box-shadow: 0 0 0 1px var(--line), 0 18px 40px rgba(0, 0, 0, .4); }
+.render img, .render canvas { display: block; width: 100%; height: auto; border-radius: 8px; background: var(--panel); box-shadow: 0 0 0 1px var(--line), 0 18px 40px rgba(0, 0, 0, .4); }
 .cap { color: var(--muted); font-size: 13px; margin: 10px 0 14px; max-width: 80ch; }
 .cap a { color: var(--warbler); text-underline-offset: 2px; }
 .swatches { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 0; margin: 0 0 26px; font-size: 13px; color: var(--muted); }

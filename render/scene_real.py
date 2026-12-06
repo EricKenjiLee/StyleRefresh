@@ -7,12 +7,15 @@ surfaces use photographed PBR textures. Fetch the assets first with fetch_assets
     python render/scene_real.py --assets <asset dir> --tex <art dir> --out room.png
                                 [--width 1920 --samples 400] [--a 1|2] [--b 1|2] [--wall white|sage]
 
---a picks the sofa (1: Blu Dot New Standard, 2: Mid in Mod Kendra) and --b the chair and coffee table
-(1: Medley Eim and Iris, 2: EQ3 Addie and Thuma Beam). The art directory holds poster.jpg, purkinje.jpg,
+The room has three slots: sofa, coffee and chair. --pick sofa=3,coffee=1,chair=0 puts the third-ranked sofa and
+the first-ranked coffee table in the room and leaves the chair out; --a (the sofa) and --b (the chair and the
+coffee table) set them together, as ranks 1 to 5. With --mix <folder> the script renders one layer for the
+mix-and-match pages in place of a whole picture: see mix_view() below and mixpack.py. The art directory holds poster.jpg, purkinje.jpg,
 chick.jpg, hippo.jpg and ph1.jpg .. ph7.jpg (photos for the small frames).
 """
 import argparse
 import glob
+import json
 import math
 import os
 import random
@@ -38,6 +41,12 @@ ap.add_argument("--orbit-frames", type=int, default=25)
 ap.add_argument("--orbit-span", type=float, default=96.0, help="degrees swept, centred on the straight-on view")
 ap.add_argument("--orbit-width", type=int, default=1280)
 ap.add_argument("--orbit-samples", type=int, default=96)
+ap.add_argument("--pick", default="", help="slot=rank,...: the ranked piece that stands in each slot, 0 for none. Overrides --a and --b")
+ap.add_argument("--mix", default="", help="render one layer for the mix-and-match pages into this folder, in place of whole pictures")
+ap.add_argument("--layer", default="", help="with --mix: the slots in this layer, comma separated. Empty: the room with every slot left out")
+ap.add_argument("--mix-name", default="", help="with --mix: the layer's file name")
+ap.add_argument("--mix-views", default="still", help="with --mix: still, orbit or both")
+ap.add_argument("--threads", type=int, default=0, help="render threads; 0 uses every core")
 args, _ = ap.parse_known_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])   # scene_bedroom.py adds its own
 
 IN = 0.0254
@@ -206,6 +215,7 @@ def image_mat(name, path, plane_aspect):
 
 
 PA, PB = (int(v) if v in ("1", "2", "3", "4", "5") else 1 for v in (args.a, args.b))     # the rank each switch shows: 1 to 5
+PICK = {}          # slot -> rank; each scene fills it in with picks()
 
 
 def picked():
@@ -357,6 +367,38 @@ def ph_model(asset_id):
     return append_blend(glob.glob(os.path.join(A, "ph_models", asset_id, "*.blend"))[0])
 
 
+def picks(defaults):
+    """The rank of the piece in each slot of a room: the scene's defaults (from --a and --b), then --pick."""
+    out = dict(defaults)
+    for part in filter(None, args.pick.split(",")):
+        key, value = part.split("=")
+        if key in out:
+            out[key] = int(value)
+    return out
+
+
+class slot:
+    """Everything built inside the block belongs to one slot of the room (the sofa, the coffee table, ...), so a
+    layer render can show that slot alone. The random numbers restart with the slot's name, so a piece comes out
+    the same whatever else was built."""
+    current = None
+
+    def __init__(self, name):
+        self.name = name
+
+    def __enter__(self):
+        self.before = {o.name for o in bpy.data.objects}
+        slot.current = self.name
+        rnd.seed(self.name)
+
+    def __exit__(self, *exc):
+        for o in bpy.data.objects:
+            if o.name not in self.before and "slot" not in o:
+                o["slot"] = self.name
+        slot.current = None
+        return False
+
+
 def bbox(objs):
     bpy.context.view_layer.update()
     lo, hi = Vector((1e9,) * 3), Vector((-1e9,) * 3)
@@ -380,6 +422,8 @@ def place(objs, x, y, z, rot=(0, 0, 0), scale=1.0, ax="c", ay="c"):
     for o in objs:
         if o.parent is None:
             o.parent = root
+        if slot.current:                         # a model loaded earlier and placed now (the books) joins the slot
+            o["slot"] = slot.current
     root.rotation_euler = rot if isinstance(rot, tuple) else (0, 0, rot)
     root.scale = (scale,) * 3
     lo, hi = bbox(objs)
@@ -545,8 +589,11 @@ def sofa():
     Kano sofa in cognac; the fifth is Mid in Mod's Kirby sofa in olive velvet. Each stands with its back to
     the gallery wall, with four pillows."""
     P = picked()
-    cx = (76.0 if PA == 1 else 78.0) * IN
-    root = P.put((P.sofa_new_standard, P.sofa_kendra, P.sofa_thuma, P.sofa_kano, P.sofa_kirby)[PA - 1](), cx, 0.0)
+    k = PICK["sofa"]
+    if not k:
+        return
+    cx = (76.0 if k == 1 else 78.0) * IN
+    root = P.put((P.sofa_new_standard, P.sofa_kendra, P.sofa_thuma, P.sofa_kano, P.sofa_kirby)[k - 1](), cx, 0.0)
     lo, hi = bbox(P.kids(root))
     P.put(root, cx, -0.05 - hi.y)
     lo, hi = bbox(P.kids(root))
@@ -554,7 +601,7 @@ def sofa():
 
     mesh, thick = make_pillow()
     spots = [(-0.60, 0.50, "p1", 6, 10), (-0.30, 0.44, "p2", -8, -14), (0.62, 0.50, "p3", -5, -8),
-             (0.33, 0.44, "p4r" if PA == 3 else "p4", 9, 13)]        # cream on the leather sofas, rust on the ivory one
+             (0.33, 0.44, "p4r" if k == 3 else "p4", 9, 13)]        # cream on the leather sofas, rust on the ivory one
     for dx, size, mat, roll, yaw in spots:
         x = cx + dx
         seat = ray((x, lo.y + 0.30, 1.5), (0, 0, -1))
@@ -572,7 +619,6 @@ def sofa():
         o.location = (x, back_y - thick * k / 2 - half * math.sin(R(lean)) * 0.45 - 0.01, seat_z + half * math.cos(R(lean)) - 0.035)
         sub = o.modifiers.new("sub", "SUBSURF")
         sub.levels = sub.render_levels = 1
-    return lo, hi
 
 
 # ---------------------------------------------------------------- rug, table
@@ -586,8 +632,12 @@ def coffee_table(books):
     maker's own model). Fourth: Medley's Sino table with a stone top. Fifth: Blu Dot's Open Plan coffee table (the maker's own model),
     which is 45 in square, so it stands further from the sofa. Two books and a bowl on each."""
     P = picked()
-    cx, cy = 79.0 * IN, (-1.62, -1.62, -1.70, -1.68, -1.95)[PB - 1]
-    root, top = (P.coffee_iris, P.coffee_beam, P.coffee_swole, P.coffee_sino, P.coffee_open_plan)[PB - 1]()
+    k = PICK["coffee"]
+    if not k:
+        del books[-2:]                  # so the bookcase gets the same books with or without a table
+        return
+    cx, cy = 79.0 * IN, (-1.62, -1.62, -1.70, -1.68, -1.95)[k - 1]
+    root, top = (P.coffee_iris, P.coffee_beam, P.coffee_swole, P.coffee_sino, P.coffee_open_plan)[k - 1]()
     P.put(root, cx, cy)
     z = top
     for i, yaw in enumerate((8, -6)):
@@ -685,10 +735,11 @@ def chair():
     Fourth: Medley's Lala chair, which is larger, so it stands a little further out. Only four lounge chairs were ranked, so the fifth setting
     shows the Eim again. It faces the coffee table from the right."""
     P = picked()
-    if PB == 4:
+    k = PICK["chair"]
+    if k == 4:
         P.put(P.chair_lala(), 3.84, -1.72, R(-62))
-    else:
-        P.put((P.chair_eim, P.chair_addie, P.chair_lounge_thuma, None, P.chair_eim)[PB - 1](), 3.80, -1.64, R(-62))
+    elif k:
+        P.put((P.chair_eim, P.chair_addie, P.chair_lounge_thuma, None, P.chair_eim)[k - 1](), 3.80, -1.64, R(-62))
 
 
 def leaf_material(k):
@@ -880,6 +931,9 @@ def render_setup():
 
 
 def render_to(path, width, samples, fmt="PNG"):
+    if args.threads:
+        scene.render.threads_mode = "FIXED"
+        scene.render.threads = args.threads
     scene.cycles.samples = samples
     scene.render.resolution_x = width
     scene.render.resolution_y = int(width * 10 / 16)
@@ -888,6 +942,157 @@ def render_to(path, width, samples, fmt="PNG"):
         scene.render.image_settings.quality = 88
     scene.render.filepath = os.path.abspath(path)
     bpy.ops.render.render(write_still=True)
+
+
+# ---------------------------------------------------------------- layers for the mix-and-match pages
+# The pages let every slot be changed on its own, which is too many combinations to render whole. So each piece
+# is rendered alone in the room, and the page puts the pieces together. For one view, --mix writes
+#   base.png            the room with every slot empty (no --layer)
+#   <name>.png          the room with this layer's pieces only, cropped to the part of the picture they can change
+#   <name>.aux.png      the same crop: alpha is how much of each pixel the pieces cover (things that stand in front
+#                       of them cut it away), and the colour is their distance from the camera, near black to far white
+#   <name>.json         where the crop sits in the picture
+# mixpack.py turns these into what the pages load.
+DEPTH_NEAR, DEPTH_FAR = 1.0, 8.5
+
+
+def depth_material(src):
+    """A material that shows only how far the surface is from the camera. Cut-out leaves stay cut out."""
+    name = "depth of " + (src.name if src else "nothing")
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    alpha = None
+    if src and src.use_nodes:
+        m = src.copy()
+        m.name = name
+        nt = m.node_tree
+        p = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if p and p.inputs["Alpha"].links:
+            alpha = p.inputs["Alpha"].links[0].from_socket
+        out = next((n for n in nt.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output), None)
+    if not alpha or not out:
+        if src and src.use_nodes:
+            bpy.data.materials.remove(m)
+        m = bpy.data.materials.new(name)
+        m.use_nodes = True
+        nt = m.node_tree
+        nt.nodes.clear()
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
+    cam = nt.nodes.new("ShaderNodeCameraData")
+    span = nt.nodes.new("ShaderNodeMapRange")
+    span.inputs["From Min"].default_value = DEPTH_NEAR
+    span.inputs["From Max"].default_value = DEPTH_FAR
+    glow = nt.nodes.new("ShaderNodeEmission")
+    nt.links.new(cam.outputs["View Z Depth"], span.inputs["Value"])
+    nt.links.new(span.outputs["Result"], glow.inputs["Color"])
+    surface = glow.outputs[0]
+    if alpha:
+        clear = nt.nodes.new("ShaderNodeBsdfTransparent")
+        mix = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(alpha, mix.inputs[0])
+        nt.links.new(clear.outputs[0], mix.inputs[1])
+        nt.links.new(glow.outputs[0], mix.inputs[2])
+        surface = mix.outputs[0]
+    for link in list(out.inputs["Displacement"].links):
+        nt.links.remove(link)
+    nt.links.new(surface, out.inputs["Surface"])
+    return m
+
+
+def frame_rect(objs, width, height):
+    """The pixel rectangle (left, top, right, bottom) that holds the objects and the floor and walls near them,
+    where their shadows fall."""
+    from bpy_extras.object_utils import world_to_camera_view
+    dg = bpy.context.evaluated_depsgraph_get()
+    pts = []
+    for o in objs:
+        if o.type in ("MESH", "CURVE"):
+            e = o.evaluated_get(dg)
+            pts += [e.matrix_world @ Vector(c) for c in e.bound_box]
+    lo = Vector([min(p[i] for p in pts) for i in range(3)])
+    hi = Vector([max(p[i] for p in pts) for i in range(3)])
+    steps = [i / 6 for i in range(7)]
+    grid = [Vector((lo.x - 0.6 + (hi.x - lo.x + 1.2) * u, lo.y - 0.6 + (hi.y - lo.y + 1.2) * v, 0.0)) for u in steps for v in steps]
+    grid += [Vector((x, y, z)) for x in (lo.x - 0.3, hi.x + 0.3) for y in (lo.y - 0.3, hi.y + 0.3) for z in (max(0.0, lo.z - 0.3), hi.z + 0.3)]
+    xs, ys, behind = [], [], False
+    for p in grid:
+        v = world_to_camera_view(scene, scene.camera, p)
+        if v.z < 0.25:
+            behind = True
+            continue
+        xs.append(v.x)
+        ys.append(v.y)
+    x0, x1 = max(0, int(min(xs) * width) - 8), min(width, math.ceil(max(xs) * width) + 8)
+    y0, y1 = max(0, int((1 - max(ys)) * height) - 8), min(height, math.ceil((1 - min(ys)) * height) + 8)
+    if behind:                                   # the floor around them runs out under the camera
+        y1 = height
+    return [x0, y0, max(x1, x0 + 16), max(y1, y0 + 16)]
+
+
+def aux_render(path, mine, width):
+    """Coverage and depth of the layer's own objects: everything else holds out, the picture is transparent."""
+    cy, vs, im = scene.cycles, scene.view_settings, scene.render.image_settings
+    keep = (cy.samples, cy.use_denoising, cy.use_adaptive_sampling, cy.max_bounces, scene.render.film_transparent, vs.view_transform, vs.look, im.color_mode)
+    swapped, added, held = [], [], []
+    for data in {o.data for o in mine if o.type in ("MESH", "CURVE")}:
+        if not len(data.materials):
+            data.materials.append(depth_material(None))
+            added.append(data)
+        else:
+            for i, m in enumerate(data.materials):
+                swapped.append((data, i, m))
+                data.materials[i] = depth_material(m)
+    for o in scene.objects:
+        if o.type in ("MESH", "CURVE") and o not in mine and not o.hide_render and not o.is_holdout:
+            o.is_holdout = True
+            held.append(o)
+    cy.use_denoising = cy.use_adaptive_sampling = False
+    cy.max_bounces = 0
+    scene.render.film_transparent = True
+    vs.look = "None"
+    vs.view_transform = "Raw"
+    im.color_mode = "RGBA"
+    render_to(path, width, 48)
+    for data, i, m in swapped:
+        data.materials[i] = m
+    for data in added:
+        data.materials.pop()
+    for o in held:
+        o.is_holdout = False
+    cy.samples, cy.use_denoising, cy.use_adaptive_sampling, cy.max_bounces, scene.render.film_transparent = keep[:5]
+    vs.view_transform = keep[5]
+    vs.look = keep[6]
+    im.color_mode = keep[7]
+
+
+def mix_view(folder, width, samples):
+    """One view of the layer named on the command line (see the note above)."""
+    os.makedirs(folder, exist_ok=True)
+    layer = [name for name in args.layer.split(",") if name]
+    height = int(width * 10 / 16)
+    r = scene.render
+    r.resolution_x, r.resolution_y = width, height
+    r.image_settings.color_mode = "RGB"
+    if not layer:
+        if not os.path.exists(os.path.join(folder, "base.png")):
+            render_to(os.path.join(folder, "base.png"), width, samples)
+        return
+    name = args.mix_name or "-".join("%s%d" % (key, PICK.get(key, 0)) for key in layer)
+    meta = os.path.join(folder, name + ".json")
+    if os.path.exists(meta):
+        return
+    mine = [o for o in scene.objects if o.get("slot") in layer]
+    x0, y0, x1, y1 = rect = frame_rect(mine, width, height)
+    r.use_border = r.use_crop_to_border = True
+    q = 0.25                                     # a quarter pixel in, so rounding cannot move an edge
+    r.border_min_x, r.border_max_x = (x0 + q) / width, (x1 + q) / width
+    r.border_min_y, r.border_max_y = (height - y1 + q) / height, (height - y0 + q) / height
+    render_to(os.path.join(folder, name + ".png"), width, samples)
+    aux_render(os.path.join(folder, name + ".aux.png"), mine, width)
+    r.use_border = r.use_crop_to_border = False
+    with open(meta, "w") as f:
+        json.dump({"name": name, "rect": rect, "size": [width, height]}, f)
+    print("mix", folder, name, rect, flush=True)
 
 
 ORBIT = {"target": (2.30, -0.95, 0.95), "radius": 4.1, "height": 1.25}
@@ -911,10 +1116,11 @@ def orbit():
         if o.get("hide_with") in groups:
             groups[o["hide_with"]].append(o)
     n = args.orbit_frames
-    os.makedirs(args.orbit_dir, exist_ok=True)
+    if not args.mix:
+        os.makedirs(args.orbit_dir, exist_ok=True)
     for i in range(n):
         dest = os.path.join(args.orbit_dir, "v%02d.jpg" % i)
-        if os.path.exists(dest):
+        if not args.mix and os.path.exists(dest):
             continue
         th = R(-args.orbit_span / 2 + args.orbit_span * i / (n - 1))
         cam.location = (target.x + radius * math.sin(th), target.y - radius * math.cos(th), height)
@@ -923,6 +1129,9 @@ def orbit():
         for key, objs in groups.items():
             for o in objs:
                 o.visible_camera = not behind[key]
+        if args.mix:
+            mix_view(os.path.join(args.mix, "v%02d" % i), args.orbit_width, args.orbit_samples)
+            continue
         render_to(dest, args.orbit_width, args.orbit_samples, "JPEG")
         print("orbit frame", i, "of", n, flush=True)
 
@@ -931,6 +1140,16 @@ def finish_and_render():
     render_setup()
     if args.save_blend:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.save_blend))
+    if args.mix:
+        layer = [name for name in args.layer.split(",") if name]
+        for o in scene.objects:                  # the other slots stay out of this layer's pictures
+            if o.get("slot") and o["slot"] not in layer:
+                o.hide_render = True
+        if args.mix_views in ("still", "both"):
+            mix_view(os.path.join(args.mix, "still"), args.width, args.samples)
+        if args.mix_views in ("orbit", "both"):
+            orbit()
+        return
     if args.out:
         render_to(args.out, args.width, args.samples)
         print("wrote", args.out, flush=True)
@@ -939,18 +1158,26 @@ def finish_and_render():
 
 
 def main():
+    PICK.update(picks({"sofa": PA, "coffee": PB, "chair": PB}))
     win = shell()
     gallery()
-    sofa()
-    rug()
+    with slot("sofa"):
+        sofa()
+    rnd.seed("rug")                     # each fixed thing starts the random numbers afresh too, so the room is
+    rug()                               # the same whichever pieces stand in it
     book_objs = [o for o in ph_model("decorative_book_set_01") if o.type == "MESH"]
     rnd.shuffle(book_objs)
-    coffee_table(book_objs)
+    with slot("coffee"):
+        coffee_table(book_objs)
+    rnd.seed("bookcase")
     bookcase(book_objs)
     for leftover in book_objs:
         bpy.data.objects.remove(leftover)
+    rnd.seed("lamp")
     lamp()
-    chair()
+    with slot("chair"):
+        chair()
+    rnd.seed("monstera")
     monstera()
     lights(win)
     camera()

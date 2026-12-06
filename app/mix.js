@@ -1,0 +1,97 @@
+/* Puts a picture of a room together from separately rendered pieces, so any piece can stand with any other.
+   A folder (see render/mixpack.py) holds base.jpg, the room with every slot empty, and for each piece
+   <name>.jpg, its crop of the picture, and <name>.png, the same crop as data: red is how much of the pixel the
+   piece covers, green its distance from the camera (1 near to 255 far), blue the shadow it throws on the room.
+   layers.json says where each crop sits: {"size": [w, h], "layers": {name: [x, y, w, h]}}.
+
+   Mix.show(canvas, folder, names) draws base.jpg darkened by every piece's shadow, then the pieces over it,
+   farthest first, pixel by pixel. It resolves to {missing: [names not in the folder yet]}.
+   Mix.sheet(...) does the same for one frame of a walkaround, where each file holds every frame side by side. */
+(() => {
+'use strict';
+const cache = new Map();
+const once = (key, make) => { if (!cache.has(key)) { const p = make(); p.catch(() => cache.delete(key)); cache.set(key, p); } return cache.get(key); };
+const info = folder => once(folder + 'layers.json', () => fetch(folder + 'layers.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('layers'); return r.json(); }));
+const image = url => once(url, () => new Promise((ok, no) => { const im = new Image(); im.decoding = 'async'; im.onload = () => ok(im); im.onerror = () => no(new Error(url)); im.src = url; }));
+const scratch = document.createElement('canvas'), sctx = scratch.getContext('2d', { willReadFrequently: true });
+// the pixels of part of an image
+function pixels(im, sx, sy, w, h) {
+  scratch.width = w; scratch.height = h;
+  sctx.drawImage(im, sx, sy, w, h, 0, 0, w, h);
+  return sctx.getImageData(0, 0, w, h).data;
+}
+// the middle depth of a piece, to order the pieces from far to near
+function depthOf(data) {
+  let sum = 0, n = 0;
+  for (let i = 0; i < data.length; i += 16) if (data[i] > 128) { sum += data[i + 1]; n++; }
+  return n ? sum / n : 255;
+}
+// base: {data, W, H}; parts: [{x, y, w, h, col, data}] with col and data the pixels of the two crops
+function compose(canvas, base, parts) {
+  const W = base.W, H = base.H, out = new Uint8ClampedArray(base.data);
+  for (const p of parts) {                                   // shadows on the room
+    for (let j = 0; j < p.h; j++) {
+      let s = j * p.w * 4, o = ((p.y + j) * W + p.x) * 4;
+      for (let i = 0; i < p.w; i++, s += 4, o += 4) {
+        const k = p.data[s + 2];
+        if (k < 255) { out[o] = out[o] * k / 255; out[o + 1] = out[o + 1] * k / 255; out[o + 2] = out[o + 2] * k / 255; }
+      }
+    }
+  }
+  const P = new Float32Array(W * H * 3), C = new Float32Array(W * H), Z = new Uint16Array(W * H).fill(256);
+  for (const p of parts.slice().sort((a, b) => b.depth - a.depth)) {      // the pieces, farthest first
+    for (let j = 0; j < p.h; j++) {
+      let s = j * p.w * 4, o = (p.y + j) * W + p.x;
+      for (let i = 0; i < p.w; i++, s += 4, o++) {
+        const a = p.data[s] / 255;
+        if (a === 0) continue;
+        const d = p.data[s + 1], q = o * 3;
+        if (d <= Z[o]) {                                       // in front of what is already there
+          P[q] = p.col[s] * a + P[q] * (1 - a); P[q + 1] = p.col[s + 1] * a + P[q + 1] * (1 - a); P[q + 2] = p.col[s + 2] * a + P[q + 2] * (1 - a);
+          C[o] = a + C[o] * (1 - a);
+          if (a > 0.5) Z[o] = d;
+        } else {                                               // behind it: only where it does not cover
+          const t = (1 - C[o]) * a;
+          P[q] += p.col[s] * t; P[q + 1] += p.col[s + 1] * t; P[q + 2] += p.col[s + 2] * t;
+          C[o] += t;
+        }
+      }
+    }
+  }
+  for (let o = 0, q = 0, i = 0; o < W * H; o++, q += 3, i += 4) {
+    const c = C[o];
+    if (c > 0) { out[i] = P[q] + out[i] * (1 - c); out[i + 1] = P[q + 1] + out[i + 1] * (1 - c); out[i + 2] = P[q + 2] + out[i + 2] * (1 - c); }
+  }
+  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+  canvas.getContext('2d').putImageData(new ImageData(out, W, H), 0, 0);
+}
+const turn = new WeakMap();        // the latest request for each canvas wins
+async function show(canvas, folder, names) {
+  const mine = {}; turn.set(canvas, mine);
+  const meta = await info(folder), [W, H] = meta.size;
+  const have = names.filter(n => meta.layers[n]), missing = names.filter(n => !meta.layers[n]);
+  const [baseIm, ...ims] = await Promise.all([image(folder + 'base.jpg'), ...have.flatMap(n => [image(folder + n + '.jpg'), image(folder + n + '.png')])]);
+  if (turn.get(canvas) !== mine) return { missing, stale: true };
+  const parts = have.map((n, k) => { const [x, y, w, h] = meta.layers[n], data = pixels(ims[2 * k + 1], 0, 0, w, h);
+    return { x, y, w, h, col: pixels(ims[2 * k], 0, 0, w, h), data, depth: depthOf(data) }; });
+  const base = await once(folder + 'base#px', async () => ({ W, H, data: pixels(baseIm, 0, 0, W, H) }));
+  compose(canvas, base, parts);
+  return { missing };
+}
+/* One frame of a walkaround. The folder's layers.json is {"size": [w, h], "frames": n, "cols": c,
+   "layers": {name: {"cell": [w, h], "at": [[x, y, w, h] per frame]}}}: base.jpg and each piece's two files hold the
+   frames in a grid, c across, each cell w by h with the frame's crop in its top left corner. */
+async function sheet(canvas, folder, names, frame) {
+  const mine = {}; turn.set(canvas, mine);
+  const meta = await info(folder), [W, H] = meta.size, cols = meta.cols;
+  const have = names.filter(n => meta.layers[n]), missing = names.filter(n => !meta.layers[n]);
+  const [baseIm, ...ims] = await Promise.all([image(folder + 'base.jpg'), ...have.flatMap(n => [image(folder + n + '.jpg'), image(folder + n + '.png')])]);
+  if (turn.get(canvas) !== mine) return { missing, stale: true };
+  const parts = have.map((n, k) => { const L = meta.layers[n], [x, y, w, h] = L.at[frame], sx = (frame % cols) * L.cell[0], sy = Math.floor(frame / cols) * L.cell[1];
+    const data = pixels(ims[2 * k + 1], sx, sy, w, h); return { x, y, w, h, col: pixels(ims[2 * k], sx, sy, w, h), data, depth: depthOf(data) }; });
+  compose(canvas, { W, H, data: pixels(baseIm, (frame % cols) * W, Math.floor(frame / cols) * H, W, H) }, parts);
+  return { missing };
+}
+const ready = (folder, names) => info(folder).then(meta => names.filter(n => meta.layers[n]), () => []);
+window.Mix = { show, sheet, ready, info };
+})();

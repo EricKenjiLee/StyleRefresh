@@ -165,8 +165,8 @@ table, living room chair, dining table, dining chairs, sideboard).
 ### Rooms rebuilt from the picks
 
 All eleven categories were ranked, and the three rooms now hold the pieces
-that came first to fifth. Each further round adds the
-next-ranked piece of each category as one more option on the switches.
+that came first to fifth. Each kind of piece has its own switch, so any of them
+can stand with any other.
 
 - `render/pieces.py` builds the 52 pieces. Eleven are the maker's own
   models: Blu Dot publishes a downloads pack with a `.3ds` file on each
@@ -177,44 +177,46 @@ next-ranked piece of each category as one more option on the switches.
   `fetch_assets.py` does not fetch them: put them in `<assets>/bludot/`.
   The other 41 pieces are modelled from the stores' photos and listed
   sizes. They are likenesses.
-- Each scene takes `--a 1..5 --b 1..5` in place of its old switches: the
-  rank of the pieces to show.
-  - Living room (`scene_real.py`): a is the sofa (New Standard / Kendra /
-    Thuma Classic / Kano / Kirby), b is the lounge chair and coffee table
-    (Eim and Iris / Addie and Beam / Thuma Classic lounge chair and Swole /
-    Lala and Sino / Eim again and Open Plan). Walls are white.
-  - Bedroom (`scene_bedroom.py`): a is the bed (Marcel / Thuma Classic /
-    Nook / Lyra / Leif platform), b is everything else (Stadium dresser, Leif nightstands,
-    Adalyn chair and Cursive desk / Marcel dresser, Avocado nightstands,
-    Ridge chair and Open Plan desk / Clad dresser, Atten nightstands, Thuma
-    Classic club chair and Kendall desk / Stanley dresser, Tromso
-    nightstands, Lunet chair and Render desk / Series 11 dresser, Clad
-    nightstands, Adalyn chair and Cursive desk again). A pair of nightstands
-    replaces the nightstand and round table, the desk stands under the
-    window where the bookshelf was, and the dresser moved past the foot of
-    the bed. The Leif platform is wider than the mattress, so that bed
-    stands 13 cm further from the dresser wall.
-  - Dining room (`scene_dining.py`): a is the table (Keeps, 100 in / Danu,
-    84 in / Adira, 87 in / Alpine, 63 in / Pillar, 80 in), b is the chairs
-    and sideboard (Piper and Plank / Studio and Render / Malone and Shale /
-    Dinah and Harlan / Nora and Emilia). Six chairs: three along each side, or two along each side and
-    one at each end of the 63 in table.
-- Stills are published as `app/render/pk-<liv|bed|din>-<a><b>.jpg` and
-  walkaround frames as `viewer/frames-pk-<liv|bed|din>-<a><b>/`; neither is
-  committed. `SHOTS` and `WALKS` in `app/room.js`, and `ready` in
-  `viewer/index.html`, list what has been rendered and published. A
-  combination that is not there yet shows the nearest one that is. The
-  matched sets (11, 22, 33, 44, 55) are rendered first.
-- On the Room drafts tab the cards for these pieces show the five products
-  (photo, store, price, link) and say which are the maker's model and which
-  are likenesses. The sections above describe the earlier drafts, whose
+- Each scene has a slot for each kind of piece and takes `--pick slot=rank,...` (0 leaves a slot empty).
+  `--a 1..5 --b 1..5` still set several slots at once.
+  - Living room (`scene_real.py`): `sofa` (New Standard / Kendra / Thuma Classic / Kano / Kirby), `coffee`
+    (Iris / Beam / Swole / Sino / Open Plan), `chair` (Eim / Addie / Thuma Classic lounge chair / Lala). Walls
+    are white.
+  - Bedroom (`scene_bedroom.py`): `bed` (Marcel / Thuma Classic / Nook / Lyra / Leif platform), `nightstand`
+    (Leif / Avocado / Atten / Tromso / Clad), `dresser` (Stadium / Marcel / Clad / Stanley / Series 11), `chair`
+    (Adalyn / Ridge / Thuma Classic club chair / Lunet), `desk` (Cursive / Open Plan / Kendall / Render). A pair
+    of nightstands replaces the nightstand and round table, the desk stands under the window where the bookshelf
+    was, and the dresser moved past the foot of the bed. The Leif platform is wider than the mattress, so beside
+    it the nightstands stand further out, and the bed stands far enough from the dresser wall for that.
+  - Dining room (`scene_dining.py`): `table` (Keeps, 100 in / Danu, 84 in / Adira, 87 in / Alpine, 63 in /
+    Pillar, 80 in), `chairs` (Piper / Studio / Malone / Dinah / Nora), `sideboard` (Plank / Render / Shale /
+    Harlan / Emilia). Six chairs: three along each side, or two along each side and one at each end of the 63 in
+    table.
+- Every piece can be swapped on its own, which is far too many combinations to render whole (2,000 in the
+  bedroom). So each piece is rendered alone in the room and the page puts the picture together:
+  - `--mix <folder> --layer <slots>` renders one layer: the room with only those slots, cropped to the part of
+    the picture they can change, and a second picture of the same crop that holds how much of each pixel the
+    pieces cover (things standing in front of them cut it away) and how far they are from the camera. With no
+    `--layer` it renders the room with every slot empty.
+  - `render/mixpack.py <view folder> <out folder>` turns those into what the page loads: `base.jpg`, and for
+    each layer a `.jpg` (colour) and a `.png` (coverage, depth and the shadow the piece throws on the room),
+    with `layers.json` saying where each crop sits.
+  - `app/mix.js` draws the base, darkens it by each chosen piece's shadow, and lays the pieces over it from the
+    farthest to the nearest, pixel by pixel. A piece throws its shadow on the room but not on another piece.
+  - The layers are `sofa-K`, `coffee-K`, `chair-K` in the living room; `bed-K`, `nightstand-K` (and
+    `nightstand-K-w`, placed for the Leif bed), `dresser-K`, `chair-K`, `desk-K` in the bedroom; `set-T-C` (table
+    T with chairs C, since the chairs stand where the table puts them) and `sideboard-K` in the dining room. The
+    art that hangs by a piece's size (the Cajal over the dresser, the two frames at the sideboard) is in its layer.
+  - They are published as `app/render/mix/<liv|bed|din>/` and are not committed.
+- The walkaround (`viewer/`) still shows whole renders, `viewer/frames-pk-<liv|bed|din>-<a><b>/`, of the first
+  picks only. Layers for it are the next step: `--mix-views orbit` renders them for the 25 views.
+- On the Room drafts tab the cards for these pieces show the five products (photo, store, price, link) and say
+  which are the maker's model and which are likenesses. The sections above describe the earlier drafts, whose
   scene code is in the history of these files.
-- To add a round: add the builders to `pieces.py`, one more entry to each
-  tuple of builders in the three scenes, one more value to the toggle maps,
-  `goods` lists, plans and `nth(...)` lists in `app/room.js`, and to
-  `opts`, `ready` and the plan in `viewer/index.html`. Three categories
-  (bedroom chair, desk, living-room chair) were ranked only four deep, so
-  from the fifth round on their setting shows the first-ranked piece again.
+- To add a round: add the builders to `pieces.py`, one more entry to each tuple of builders in the three
+  scenes, one more value to the slot lists, `goods` lists, plan tables and `nth(...)` lists in `app/room.js`,
+  and render and pack the new layers. Three categories (bedroom chair, desk, living-room chair) were ranked
+  only four deep.
 
 Next: the real room sizes. The 100 in table and the bedroom with a desk
 both fill the assumed rooms.
