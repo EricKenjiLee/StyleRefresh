@@ -1,14 +1,15 @@
-"""Room draft 1 rendered with real furniture models and scanned materials.
+"""The living room, rendered with the pieces picked on the Pick pieces tab and scanned materials.
 
-Same room and layout as scene.py, but the furniture comes from CC0 model
-libraries (Poly Haven, ShareTextures) and the surfaces use photographed PBR
-textures. Fetch the assets first with fetch_assets.py, then:
+The room and its gallery wall are those of draft 1. The sofa, lounge chair and coffee table come from
+pieces.py; the books, bowl, microscope, binoculars and vases are CC0 models from Poly Haven, and the
+surfaces use photographed PBR textures. Fetch the assets first with fetch_assets.py, then:
 
     python render/scene_real.py --assets <asset dir> --tex <art dir> --out room.png
-                                [--width 1920 --samples 400] [--sofa leather|moss] [--wall sage|white]
+                                [--width 1920 --samples 400] [--a 1|2] [--b 1|2] [--wall white|sage]
 
-The art directory holds poster.jpg, purkinje.jpg, chick.jpg, hippo.jpg and
-ph1.jpg .. ph7.jpg (photos for the small frames).
+--a picks the sofa (1: Blu Dot New Standard, 2: Mid in Mod Kendra) and --b the chair and coffee table
+(1: Medley Eim and Iris, 2: EQ3 Addie and Thuma Beam). The art directory holds poster.jpg, purkinje.jpg,
+chick.jpg, hippo.jpg and ph1.jpg .. ph7.jpg (photos for the small frames).
 """
 import argparse
 import glob
@@ -28,8 +29,9 @@ ap.add_argument("--tex", required=True)
 ap.add_argument("--out", default="")
 ap.add_argument("--width", type=int, default=1920)
 ap.add_argument("--samples", type=int, default=400)
-ap.add_argument("--sofa", default="leather")
-ap.add_argument("--wall", default="sage")
+ap.add_argument("--wall", default="white")
+ap.add_argument("--a", default="1", help="first switch, 1 or 2: which ranked piece to show (here, the sofa)")
+ap.add_argument("--b", default="1", help="second switch, 1 or 2 (here, the lounge chair and the coffee table)")
 ap.add_argument("--save-blend", default="")
 ap.add_argument("--orbit-dir", default="", help="also render a sweep of views around the room into this folder")
 ap.add_argument("--orbit-frames", type=int, default=25)
@@ -203,7 +205,15 @@ def image_mat(name, path, plane_aspect):
     return m
 
 
-LEATHER = args.sofa == "leather"
+A1, B1 = args.a != "2", args.b != "2"        # True: the first-ranked pieces. False: the second-ranked ones.
+
+
+def picked():
+    """pieces.py imports this module by name. When this file is the script being run it is known as __main__,
+    so give it its own name first; otherwise pieces.py would load a second copy."""
+    sys.modules.setdefault("scene_real", sys.modules[__name__])
+    import pieces
+    return pieces
 WALL = "#b3c2a6" if args.wall == "sage" else "#f1ece1"
 M = {
     "wall": pbr("wall", "painted_plaster_wall", 1.6, color=WALL, nor=0.2, rough=0.88),
@@ -215,11 +225,10 @@ M = {
     "oak": pbr("oak", "oak_veneer_01", 0.9, nor=0.6, value=1.0),
     "rug": pbr("rug", "rough_linen", 0.5, tint="#bfb399", nor=2.0, rough=0.97, sheen=0.4),
     "linen_box": pbr("linen box", "rough_linen", 0.25, tint="#d6cab2", nor=1.0, rough=0.95, sheen=0.3),
-    "chair_fabric": pbr("chair fabric", "rough_linen", 0.22, tint="#d09a35", coords="Object", nor=1.0, rough=0.93, sheen=0.5),
-    "p1": pbr("pillow 1", "rough_linen", 0.3, tint="#8a9e78" if LEATHER else "#c2633a", nor=1.2, rough=0.95, sheen=0.5),
-    "p2": pbr("pillow 2", "velour_velvet", 0.35, tint="#566d7b" if LEATHER else "#eadcc2", nor=1.0, rough=0.9, sheen=0.9),
+    "p1": pbr("pillow 1", "rough_linen", 0.3, tint="#8a9e78", nor=1.2, rough=0.95, sheen=0.5),
+    "p2": pbr("pillow 2", "velour_velvet", 0.35, tint="#566d7b", nor=1.0, rough=0.9, sheen=0.9),
     "p3": pbr("pillow 3", "rough_linen", 0.3, tint="#d8a936", nor=1.2, rough=0.95, sheen=0.5),
-    "p4": pbr("pillow 4", "knitted_fleece", 0.3, tint="#b5552f" if LEATHER else "#566d7b", nor=1.4, rough=0.97, sheen=0.7),
+    "p4": pbr("pillow 4", "knitted_fleece", 0.3, tint="#eadcc2", nor=1.4, rough=0.97, sheen=0.7),
     "black": flat("black metal", "#101010", 0.35, metallic=1.0),
     "blackwood": flat("black frame", "#141414", 0.42),
     "mat": flat("mat board", "#f1ebdc", 0.92),
@@ -466,42 +475,6 @@ def gallery():
 
 
 # ---------------------------------------------------------------- sofa and pillows
-def sofa_material(obj):
-    d = glob.glob(os.path.join(A, "st", "sofa_6", "*2K"))[0]
-    find = lambda key, data: load_image(glob.glob(os.path.join(d, "*%s*" % key))[0], data)
-    base, metal, rough, normal = find("Basecolor", False), find("Metallic", True), find("Roughness", True), find("Normal", True)
-    m, nt, p = new_mat("sofa")
-
-    def tex(img):
-        n = nt.nodes.new("ShaderNodeTexImage")
-        n.image = img
-        return n
-
-    b, mt, r, n = tex(base), tex(metal), tex(rough), tex(normal)
-    if LEATHER:
-        tinted = tint_chain(nt, b.outputs["Color"], "#7a4324", mean_lum(base, metal), lo=0.4, hi=2.2)
-    else:   # a woven cover: darker and more even than the leather scan it borrows its creases from
-        tinted = tint_chain(nt, b.outputs["Color"], "#465433", mean_lum(base, metal), lo=0.65, hi=1.5)
-    mix = nt.nodes.new("ShaderNodeMix")
-    mix.data_type = "RGBA"
-    nt.links.new(mt.outputs["Color"], mix.inputs[0])
-    nt.links.new(tinted, mix.inputs[6])
-    nt.links.new(b.outputs["Color"], mix.inputs[7])
-    nt.links.new(mix.outputs[2], p.inputs["Base Color"])
-    nt.links.new(mt.outputs["Color"], p.inputs["Metallic"])
-    if LEATHER:
-        nt.links.new(r.outputs["Color"], p.inputs["Roughness"])
-        p.inputs["Coat Weight"].default_value = 0.08
-    else:
-        p.inputs["Roughness"].default_value = 0.92
-        p.inputs["Sheen Weight"].default_value = 0.25
-    nm = nt.nodes.new("ShaderNodeNormalMap")
-    nt.links.new(n.outputs["Color"], nm.inputs["Color"])
-    nt.links.new(nm.outputs["Normal"], p.inputs["Normal"])
-    obj.data.materials.clear()
-    obj.data.materials.append(m)
-
-
 def make_pillow(size=0.5, n=30, ratio=1.0, pressure=4.5):
     """A pillow inflated with a short cloth simulation, so the seams pucker like a real one.
 
@@ -566,17 +539,14 @@ def make_pillow(size=0.5, n=30, ratio=1.0, pressure=4.5):
 
 
 def sofa():
-    objs = append_blend(os.path.join(A, "st", "sofa_6", "sofa_6.blend"))
-    body = max((o for o in objs if o.type == "MESH"), key=lambda o: len(o.data.vertices))
-    sofa_material(body)
-    for poly in body.data.polygons:
-        poly.use_smooth = True
-    co = np.empty(len(body.data.vertices) * 3, dtype=np.float32)
-    body.data.vertices.foreach_get("co", co)
-    co = co.reshape(-1, 3)
-    back_is_plus_y = co[co[:, 2] > 0.8 * co[:, 2].max(), 1].mean() > (co[:, 1].min() + co[:, 1].max()) / 2
-    cx = 78.0 * IN
-    lo, hi = place(objs, cx, -0.05, 0.0, rot=0.0 if back_is_plus_y else math.pi, scale=0.96, ay="hi")
+    """The first-ranked sofa is Blu Dot's New Standard 92 in in toffee leather (the maker's own model); the second
+    is Mid in Mod's Kendra 84 in in cognac. Either stands with its back to the gallery wall, with four pillows."""
+    P = picked()
+    cx = (76.0 if A1 else 78.0) * IN
+    root = P.put(P.sofa_new_standard() if A1 else P.sofa_kendra(), cx, 0.0)
+    lo, hi = bbox(P.kids(root))
+    P.put(root, cx, -0.05 - hi.y)
+    lo, hi = bbox(P.kids(root))
     print("sofa bbox", [round(v, 3) for v in lo], [round(v, 3) for v in hi])
 
     mesh, thick = make_pillow()
@@ -608,16 +578,11 @@ def rug():
 
 
 def coffee_table(books):
-    cx, cy, w, d, top = 79.0 * IN, -1.62, 1.22, 0.56, 0.41
-    box("table top", (w, d, 0.03), (cx, cy, top - 0.015), M["walnut"], grain="x", bevel=0.005)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            leg = cyl("table leg", 0.012, 0.02, top - 0.03, (cx + sx * (w / 2 - 0.1), cy + sy * (d / 2 - 0.08), (top - 0.03) / 2), M["walnut_obj"])
-            leg.rotation_euler = (R(-5 * sy), R(5 * sx), 0)
-    for i in range(7):
-        box("table slat", (w - 0.24, 0.035, 0.014), (cx, cy - 0.18 + i * 0.06, 0.15), M["walnut"], grain="x", bevel=0.002, segs=2)
-    for sx in (-1, 1):
-        box("slat rail", (0.03, d - 0.18, 0.02), (cx + sx * (w / 2 - 0.13), cy, 0.137), M["walnut"], grain="y", bevel=0.002, segs=2)
+    """First-ranked: Medley's Iris oval table. Second: Thuma's Beam table. Two books and a bowl on either."""
+    P = picked()
+    cx, cy = 79.0 * IN, -1.62
+    root, top = P.coffee_iris() if B1 else P.coffee_beam()
+    P.put(root, cx, cy)
     z = top
     for i, yaw in enumerate((8, -6)):
         lo, hi = place([books.pop()], cx - 0.3, cy + 0.01, z, rot=(0, R(90), R(90 + yaw)))
@@ -710,32 +675,9 @@ def bookcase(books):
 
 
 def chair():
-    objs = ph_model("modern_arm_chair_01")
-    for o in objs:
-        for slot in o.material_slots:
-            if slot.material and "pillow" in slot.material.name:
-                # swap the black leather for ochre linen, keeping the model's own creases
-                src = slot.material.node_tree
-                p = next(n for n in src.nodes if n.type == "BSDF_PRINCIPLED")
-                fab = M["chair_fabric"].node_tree
-                tc = src.nodes.new("ShaderNodeTexCoord")
-                mp = src.nodes.new("ShaderNodeMapping")
-                mp.inputs["Scale"].default_value = (1 / 0.22,) * 3
-                img = src.nodes.new("ShaderNodeTexImage")
-                img.image = next(n.image for n in fab.nodes if n.type == "TEX_IMAGE" and n.image.colorspace_settings.name != "Non-Color")
-                img.projection = "BOX"
-                img.projection_blend = 0.3
-                src.links.new(tc.outputs["Object"], mp.inputs["Vector"])
-                src.links.new(mp.outputs["Vector"], img.inputs["Vector"])
-                for l in list(p.inputs["Base Color"].links):
-                    src.links.remove(l)
-                src.links.new(tint_chain(src, img.outputs["Color"], "#b98a2f", mean_lum(img.image)), p.inputs["Base Color"])
-                for name, val in (("Roughness", 0.93), ("Metallic", 0.0)):
-                    for l in list(p.inputs[name].links):
-                        src.links.remove(l)
-                    p.inputs[name].default_value = val
-                p.inputs["Sheen Weight"].default_value = 0.5
-    place(objs, 3.92, -1.72, 0.0, rot=R(-62))
+    """First-ranked: Medley's Eim chair. Second: EQ3's Addie chair in rust. It faces the coffee table from the right."""
+    P = picked()
+    P.put(P.chair_eim() if B1 else P.chair_addie(), 3.80, -1.64, R(-62))
 
 
 def leaf_material(k):
