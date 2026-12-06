@@ -201,7 +201,7 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
       a: { label: 'Table', opts: { rect: ['Rectangular', 'rectangular table', '#8a5a3c'], round: ['Round', 'round table', '#8a5a3c'] } },
       b: { label: 'Seats', opts: { leather: ['Cognac leather', 'cognac leather seats', '#a2582f'], cord: ['Woven cord', 'woven cord seats', '#c9b184'] } },
       dir: function (a, b) { return 'frames-din-' + a + '-' + b + '/'; },
-      ready: { 'rect-leather': true, 'round-leather': true, 'rect-cord': false, 'round-cord': false },
+      ready: { 'rect-leather': true, 'round-leather': true, 'rect-cord': true, 'round-cord': false },
       plan: function (g, a, b) {
         g.querySelector('#din-rect').toggleAttribute('hidden', a !== 'rect');
         g.querySelector('#din-round').toggleAttribute('hidden', a !== 'round');
