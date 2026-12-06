@@ -1148,6 +1148,7 @@ def finish_and_render():
         if args.mix_views in ("still", "both"):
             mix_view(os.path.join(args.mix, "still"), args.width, args.samples)
         if args.mix_views in ("orbit", "both"):
+            scene.render.use_persistent_data = True      # only the camera moves between views: keep the scene loaded
             orbit()
         return
     if args.out:
