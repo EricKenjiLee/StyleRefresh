@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* One dark room-at-dusk theme, by choice, so the bright render is the only light thing on the page.
-   Layout: room, then that room's two switches, above the picture; the picture takes the width; the angle
-   control sits directly under it; plan and notes follow. */
+   Layout: room, then a switch for each kind of piece in that room, above the picture; the picture takes the
+   width; the angle control sits directly under it; plan and notes follow. */
 :root {
   color-scheme: dark;
   --ground: #161f19;
@@ -35,6 +35,9 @@ h1 { font: 400 34px/1.1 var(--display); margin: 0; text-wrap: balance; }
 .versions { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; }
 .group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .glabel { font-size: 14px; color: var(--muted); margin-right: 2px; }
+.slots { display: flex; flex-wrap: wrap; gap: 8px 24px; flex-basis: 100%; }
+.slots .group { gap: 5px; }
+.slots button { padding: 7px 11px; font-size: 13px; }
 .pending { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--muted); }
 
 .stage { position: relative; border-radius: 10px; overflow: hidden; background: var(--panel); box-shadow: 0 0 0 1px var(--line), 0 20px 44px rgba(0, 0, 0, .45); }
@@ -70,13 +73,12 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
   <header>
     <p class="eyebrow" id="eyebrow">StyleRefresh, room draft 1</p>
     <h1 id="title">Daylight naturalist</h1>
-    <p class="lede">Walk around each room. Drag the picture sideways, move the slider, or press the left and right arrow keys. The switches change the room and which of the ranked pieces stand in it. Changing the pieces keeps your place.</p>
+    <p class="lede">Walk around each room. Drag the picture sideways, move the slider, or press the left and right arrow keys. The switches change the room and each piece in it, one at a time, among the pieces ranked first to fifth. Changing a piece keeps your place.</p>
   </header>
 
   <div class="versions">
     <div class="group" role="group" aria-label="Room" id="g-room"><span class="glabel">Room</span></div>
-    <div class="group" role="group" id="g-a"><span class="glabel"></span></div>
-    <div class="group" role="group" id="g-b"><span class="glabel"></span></div>
+    <div class="slots" id="slots"></div>
     <p class="pending" id="pending" hidden></p>
   </div>
 
@@ -104,22 +106,21 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
           <line x1="0" y1="0" x2="140.1" y2="0" stroke="#f1ece1" stroke-width="4"/>
           <line x1="0" y1="30" x2="0" y2="105" stroke="#8fb6d9" stroke-width="4"/>
           <rect x="18.3" y="21.2" width="82.2" height="54.9" fill="none" stroke="#5a6a5d" stroke-width="1" stroke-dasharray="3 3"/>
-          <rect data-a="1" x="22.8" y="1.5" width="70.1" height="27.4" rx="2" fill="#8a4a26"/>
-          <rect data-a="2" x="27.4" y="1.5" width="64" height="26.7" rx="4" fill="#9a6238"/>
-          <rect data-a="3" x="28.9" y="1.5" width="61" height="27.2" rx="2" fill="#d8d1c0"/>
-          <rect data-a="4" x="26.7" y="1.5" width="65.4" height="27" rx="5" fill="#9a6238"/>
-          <rect data-a="5" x="27" y="1.5" width="64.8" height="25.8" rx="2" fill="#55692c"/>
-          <ellipse data-b="1" cx="60.2" cy="48.6" rx="20.6" ry="10.7" fill="#6b4630"/>
-          <rect data-b="2" x="41.9" y="39.5" width="36.6" height="18.3" rx="1" fill="#6b4630"/>
-          <rect data-b="3" x="40.4" y="38.9" width="39.6" height="24.3" rx="11" fill="#6b4630"/>
-          <rect data-b="4" x="39.6" y="38.9" width="41.2" height="22.9" rx="1" fill="#e9e6df" stroke="#6b4630" stroke-width="1"/>
-          <rect data-b="5" x="43.1" y="41.4" width="34.3" height="34.3" rx="1" fill="#6b4630"/>
+          <rect data-s="sofa" data-v="1" x="22.8" y="1.5" width="70.1" height="27.4" rx="2" fill="#8a4a26"/>
+          <rect data-s="sofa" data-v="2" x="27.4" y="1.5" width="64" height="26.7" rx="4" fill="#9a6238"/>
+          <rect data-s="sofa" data-v="3" x="28.9" y="1.5" width="61" height="27.2" rx="2" fill="#d8d1c0"/>
+          <rect data-s="sofa" data-v="4" x="26.7" y="1.5" width="65.4" height="27" rx="5" fill="#9a6238"/>
+          <rect data-s="sofa" data-v="5" x="27" y="1.5" width="64.8" height="25.8" rx="2" fill="#55692c"/>
+          <ellipse data-s="coffee" data-v="1" cx="60.2" cy="48.6" rx="20.6" ry="10.7" fill="#6b4630"/>
+          <rect data-s="coffee" data-v="2" x="41.9" y="39.5" width="36.6" height="18.3" rx="1" fill="#6b4630"/>
+          <rect data-s="coffee" data-v="3" x="40.4" y="38.9" width="39.6" height="24.3" rx="11" fill="#6b4630"/>
+          <rect data-s="coffee" data-v="4" x="39.6" y="38.9" width="41.2" height="22.9" rx="1" fill="#e9e6df" stroke="#6b4630" stroke-width="1"/>
+          <rect data-s="coffee" data-v="5" x="43.1" y="41.4" width="34.3" height="34.3" rx="1" fill="#6b4630"/>
           <rect x="105.9" y="0.5" width="27.4" height="9" fill="#6b4630"/>
-          <rect data-b="1" x="-11" y="-11.5" width="22" height="23" rx="4" transform="translate(114 49.2) rotate(62)" fill="#b3975a"/>
-          <rect data-b="2" x="-11" y="-11.5" width="22" height="23" rx="5" transform="translate(114 49.2) rotate(62)" fill="#8e4526"/>
-          <rect data-b="3" x="-12" y="-12.5" width="24" height="25" rx="3" transform="translate(114 49.2) rotate(62)" fill="#d8d1c0"/>
-          <rect data-b="4" x="-12.6" y="-14.1" width="25.1" height="28.2" rx="3" transform="translate(115.2 51.6) rotate(62)" fill="#5d7462"/>
-          <rect data-b="5" x="-11" y="-11.5" width="22" height="23" rx="4" transform="translate(114 49.2) rotate(62)" fill="#b3975a"/>
+          <rect data-s="chair" data-v="1" x="-11" y="-11.5" width="22" height="23" rx="4" transform="translate(114 49.2) rotate(62)" fill="#b3975a"/>
+          <rect data-s="chair" data-v="2" x="-11" y="-11.5" width="22" height="23" rx="5" transform="translate(114 49.2) rotate(62)" fill="#8e4526"/>
+          <rect data-s="chair" data-v="3" x="-12" y="-12.5" width="24" height="25" rx="3" transform="translate(114 49.2) rotate(62)" fill="#d8d1c0"/>
+          <rect data-s="chair" data-v="4" x="-12.6" y="-14.1" width="25.1" height="28.2" rx="3" transform="translate(115.2 51.6) rotate(62)" fill="#5d7462"/>
           <circle cx="12.9" cy="13.2" r="7.5" fill="#3f7a44"/>
           <circle cx="98.7" cy="12.6" r="4" fill="#101010"/>
         </g>
@@ -127,89 +128,72 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
           <rect x="0" y="0" width="118.9" height="114" fill="#1e2921" stroke="#3b4b3f" stroke-width="1.5"/>
           <line x1="0" y1="0" x2="118.9" y2="0" stroke="#f1ece1" stroke-width="4"/>
           <line x1="0" y1="36" x2="0" y2="90" stroke="#8fb6d9" stroke-width="4"/>
-          <rect x="41.7" y="27" width="63" height="75" fill="#8a6d2c" stroke="#b8a98a" stroke-width="1"/>
-          <rect x="48" y="0.4" width="50.4" height="64.6" rx="1" fill="#8a5a3c"/>
-          <rect x="49.9" y="3" width="46.6" height="60.4" rx="2" fill="#f1eee6"/>
-          <rect x="51" y="5" width="21" height="11" rx="3" fill="#fbfaf6" stroke="#cfc9bb" stroke-width=".5"/><rect x="74.4" y="5" width="21" height="11" rx="3" fill="#fbfaf6" stroke="#cfc9bb" stroke-width=".5"/>
-          <rect x="57.5" y="11" width="14" height="8" rx="2" fill="#c2932f"/><rect x="75" y="11" width="14" height="8" rx="2" fill="#c2932f"/>
-          <rect x="56" y="17" width="14" height="8" rx="2" fill="#2f4a33"/><rect x="76.5" y="17" width="14" height="8" rx="2" fill="#2f4a33"/>
-          <rect x="63.5" y="23.5" width="18" height="6.5" rx="2" fill="#c2932f"/>
-          <line x1="49.9" y1="53.4" x2="96.5" y2="53.4" stroke="#b4552d" stroke-width="12"/>
-          <rect x="54.9" y="67.6" width="36.6" height="11.4" rx="1" fill="#6b4630"/><rect x="56.4" y="68.9" width="33.6" height="8.8" fill="#dccba2"/>
-          <g data-b="1">
-            <rect x="30.9" y="0.9" width="19.4" height="12.2" fill="#b08d5c"/><rect x="99.1" y="0.9" width="19.4" height="12.2" fill="#b08d5c"/>
-            <circle cx="42.4" cy="5.7" r="4" fill="#2f4a33"/><circle cx="105.2" cy="5.7" r="4" fill="#2f4a33"/>
-            <rect x="104" y="63.6" width="14.4" height="48" fill="#b08d5c"/><circle cx="112.4" cy="70.8" r="4" fill="#2f4a33"/>
-            <rect x="0.6" y="57.2" width="21.9" height="48.9" fill="#6b4630"/><circle cx="6" cy="63.8" r="3" fill="#3f7a44"/>
-            <rect x="21.4" y="84.1" width="13" height="13" rx="2" fill="#8a5a3c"/>
-            <rect x="-10.5" y="-12.5" width="21" height="25" rx="4" transform="translate(18 32.4) rotate(-48)" fill="#d9d5cc"/>
+          <g transform="translate(-3.9 0)">   <!-- the rug, bed and bench: the bed stands 13 cm further from the dresser wall than when these were drawn -->
+            <rect x="41.7" y="27" width="63" height="75" fill="#8a6d2c" stroke="#b8a98a" stroke-width="1"/>
+              <rect data-s="bed" data-v="1 2" x="48" y="0.4" width="50.4" height="64.6" rx="1" fill="#8a5a3c"/>
+            <rect data-s="bed" data-v="3" x="48" y="0.4" width="50.4" height="64.6" rx="1" fill="#66704a"/>
+            <rect data-s="bed" data-v="4" x="48" y="0.4" width="50.4" height="64.6" rx="1" fill="#b98a56"/>
+            <rect data-s="bed" data-v="5" x="44.6" y="0.4" width="57.2" height="65.6" rx="1" fill="#b08d5c"/>
+            <rect x="49.9" y="3" width="46.6" height="60.4" rx="2" fill="#f1eee6"/>
+            <rect x="51" y="5" width="21" height="11" rx="3" fill="#fbfaf6" stroke="#cfc9bb" stroke-width=".5"/><rect x="74.4" y="5" width="21" height="11" rx="3" fill="#fbfaf6" stroke="#cfc9bb" stroke-width=".5"/>
+            <rect x="57.5" y="11" width="14" height="8" rx="2" fill="#c2932f"/><rect x="75" y="11" width="14" height="8" rx="2" fill="#c2932f"/>
+            <rect x="56" y="17" width="14" height="8" rx="2" fill="#2f4a33"/><rect x="76.5" y="17" width="14" height="8" rx="2" fill="#2f4a33"/>
+            <rect x="63.5" y="23.5" width="18" height="6.5" rx="2" fill="#c2932f"/>
+            <line x1="49.9" y1="53.4" x2="96.5" y2="53.4" stroke="#b4552d" stroke-width="12"/>
+            <rect x="54.9" y="67.6" width="36.6" height="11.4" rx="1" fill="#6b4630"/><rect x="56.4" y="68.9" width="33.6" height="8.8" fill="#dccba2"/>
           </g>
-          <g data-b="2">
-            <rect x="28.4" y="0.9" width="18.3" height="13.8" fill="#6b4630"/><rect x="99.1" y="0.9" width="18.3" height="13.8" fill="#6b4630"/>
-            <circle cx="41.2" cy="6.6" r="4" fill="#2f4a33"/><circle cx="104.6" cy="6.6" r="4" fill="#2f4a33"/>
-            <rect x="103.4" y="61.3" width="15" height="50.3" fill="#6b4630"/><circle cx="112.1" cy="68.5" r="4" fill="#2f4a33"/>
-            <rect x="0.6" y="59" width="15.3" height="32" fill="#6b4630"/><circle cx="6" cy="65.6" r="3" fill="#3f7a44"/>
-            <rect x="14.8" y="68.5" width="13" height="13" rx="2" fill="#8a5a3c"/>
-            <rect x="-11.5" y="-12" width="23" height="24" rx="4" transform="translate(18 32.4) rotate(-48)" fill="#8a9292"/>
-          </g>
-          <g data-b="3">
-            <rect x="31.5" y="0.9" width="15.2" height="15.2" fill="#6b4630"/><rect x="99.1" y="0.9" width="15.2" height="15.2" fill="#6b4630"/>
-            <circle cx="42.7" cy="7.3" r="4" fill="#2f4a33"/><circle cx="103.1" cy="7.3" r="4" fill="#2f4a33"/>
-            <rect x="104.7" y="56.7" width="13.7" height="54.9" fill="#6b4630"/><circle cx="112.8" cy="63.9" r="4" fill="#2f4a33"/>
-            <rect x="0.6" y="61" width="22.9" height="41.2" fill="#6b4630"/><circle cx="6" cy="67.6" r="3" fill="#3f7a44"/>
-            <rect x="22.4" y="75.1" width="13" height="13" rx="2" fill="#8a5a3c"/>
-            <rect x="-13.4" y="-12.8" width="26.9" height="25.5" rx="4" transform="translate(19.8 33.6) rotate(-48)" fill="#e4ded0"/>
-          </g>
-          <g data-b="4">
-            <rect x="29.2" y="0.9" width="17.5" height="11.8" fill="#6b4630"/><rect x="99.1" y="0.9" width="17.5" height="11.8" fill="#6b4630"/>
-            <circle cx="41.6" cy="5.6" r="4" fill="#2f4a33"/><circle cx="104.2" cy="5.6" r="4" fill="#2f4a33"/>
-            <rect x="104.9" y="69" width="13.5" height="42.6" fill="#6b4630"/><circle cx="112.9" cy="76.2" r="4" fill="#2f4a33"/>
-            <rect x="0.6" y="61.5" width="17.5" height="30.1" fill="#b08d5c"/><circle cx="5" cy="68.1" r="3" fill="#3f7a44"/>
-            <rect x="17" y="70" width="13" height="13" rx="2" fill="#8a5a3c"/>
-            <rect x="-10.3" y="-12.4" width="20.6" height="24.8" rx="4" transform="translate(18 32.4) rotate(-48)" fill="#6a6645"/>
-          </g>
-          <g data-b="5">
-            <rect x="28.4" y="0.9" width="18.3" height="13.7" fill="#6b4630"/><rect x="99.1" y="0.9" width="18.3" height="13.7" fill="#6b4630"/>
-            <circle cx="41.2" cy="6.6" r="4" fill="#2f4a33"/><circle cx="104.6" cy="6.6" r="4" fill="#2f4a33"/>
-            <rect x="102.4" y="68.9" width="16" height="42.7" fill="#6b4630"/><circle cx="111.6" cy="76.1" r="4" fill="#2f4a33"/>
-            <rect x="0.6" y="57.2" width="21.9" height="48.9" fill="#6b4630"/><circle cx="6" cy="63.8" r="3" fill="#3f7a44"/>
-            <rect x="21.4" y="84.1" width="13" height="13" rx="2" fill="#8a5a3c"/>
-            <rect x="-10.5" y="-12.5" width="21" height="25" rx="4" transform="translate(18 32.4) rotate(-48)" fill="#d9d5cc"/>
-          </g>
+          <g data-s="nightstand" data-v="1" transform="translate(-3.9 0)"><g class="nl"><rect x="30.9" y="0.9" width="19.4" height="12.2" fill="#b08d5c"/><circle cx="42.4" cy="5.7" r="4" fill="#2f4a33"/></g><g class="nr"><rect x="99.1" y="0.9" width="19.4" height="12.2" fill="#b08d5c"/><circle cx="105.2" cy="5.7" r="4" fill="#2f4a33"/></g></g>
+          <g data-s="dresser" data-v="1"><rect x="104" y="63.6" width="14.4" height="48" fill="#b08d5c"/><circle cx="112.4" cy="70.8" r="4" fill="#2f4a33"/></g>
+          <g data-s="desk" data-v="1"><rect x="0.6" y="57.2" width="21.9" height="48.9" fill="#6b4630"/><circle cx="6" cy="63.8" r="3" fill="#3f7a44"/><rect x="21.4" y="84.1" width="13" height="13" rx="2" fill="#8a5a3c"/></g>
+          <g data-s="chair" data-v="1"><rect x="-10.5" y="-12.5" width="21" height="25" rx="4" transform="translate(18 32.4) rotate(-48)" fill="#d9d5cc"/></g>
+          <g data-s="nightstand" data-v="2" transform="translate(-3.9 0)"><g class="nl"><rect x="28.4" y="0.9" width="18.3" height="13.8" fill="#6b4630"/><circle cx="41.2" cy="6.6" r="4" fill="#2f4a33"/></g><g class="nr"><rect x="99.1" y="0.9" width="18.3" height="13.8" fill="#6b4630"/><circle cx="104.6" cy="6.6" r="4" fill="#2f4a33"/></g></g>
+          <g data-s="dresser" data-v="2"><rect x="103.4" y="61.3" width="15" height="50.3" fill="#6b4630"/><circle cx="112.1" cy="68.5" r="4" fill="#2f4a33"/></g>
+          <g data-s="desk" data-v="2"><rect x="0.6" y="59" width="15.3" height="32" fill="#6b4630"/><circle cx="6" cy="65.6" r="3" fill="#3f7a44"/><rect x="14.8" y="68.5" width="13" height="13" rx="2" fill="#8a5a3c"/></g>
+          <g data-s="chair" data-v="2"><rect x="-11.5" y="-12" width="23" height="24" rx="4" transform="translate(18 32.4) rotate(-48)" fill="#8a9292"/></g>
+          <g data-s="nightstand" data-v="3" transform="translate(-3.9 0)"><g class="nl"><rect x="31.5" y="0.9" width="15.2" height="15.2" fill="#6b4630"/><circle cx="42.7" cy="7.3" r="4" fill="#2f4a33"/></g><g class="nr"><rect x="99.1" y="0.9" width="15.2" height="15.2" fill="#6b4630"/><circle cx="103.1" cy="7.3" r="4" fill="#2f4a33"/></g></g>
+          <g data-s="dresser" data-v="3"><rect x="104.7" y="56.7" width="13.7" height="54.9" fill="#6b4630"/><circle cx="112.8" cy="63.9" r="4" fill="#2f4a33"/></g>
+          <g data-s="desk" data-v="3"><rect x="0.6" y="61" width="22.9" height="41.2" fill="#6b4630"/><circle cx="6" cy="67.6" r="3" fill="#3f7a44"/><rect x="22.4" y="75.1" width="13" height="13" rx="2" fill="#8a5a3c"/></g>
+          <g data-s="chair" data-v="3"><rect x="-13.4" y="-12.8" width="26.9" height="25.5" rx="4" transform="translate(19.8 33.6) rotate(-48)" fill="#e4ded0"/></g>
+          <g data-s="nightstand" data-v="4" transform="translate(-3.9 0)"><g class="nl"><rect x="29.2" y="0.9" width="17.5" height="11.8" fill="#6b4630"/><circle cx="41.6" cy="5.6" r="4" fill="#2f4a33"/></g><g class="nr"><rect x="99.1" y="0.9" width="17.5" height="11.8" fill="#6b4630"/><circle cx="104.2" cy="5.6" r="4" fill="#2f4a33"/></g></g>
+          <g data-s="dresser" data-v="4"><rect x="104.9" y="69" width="13.5" height="42.6" fill="#6b4630"/><circle cx="112.9" cy="76.2" r="4" fill="#2f4a33"/></g>
+          <g data-s="desk" data-v="4"><rect x="0.6" y="61.5" width="17.5" height="30.1" fill="#b08d5c"/><circle cx="5" cy="68.1" r="3" fill="#3f7a44"/><rect x="17" y="70" width="13" height="13" rx="2" fill="#8a5a3c"/></g>
+          <g data-s="chair" data-v="4"><rect x="-10.3" y="-12.4" width="20.6" height="24.8" rx="4" transform="translate(18 32.4) rotate(-48)" fill="#6a6645"/></g>
+          <g data-s="nightstand" data-v="5" transform="translate(-3.9 0)"><g class="nl"><rect x="28.4" y="0.9" width="18.3" height="13.7" fill="#6b4630"/><circle cx="41.2" cy="6.6" r="4" fill="#2f4a33"/></g><g class="nr"><rect x="99.1" y="0.9" width="18.3" height="13.7" fill="#6b4630"/><circle cx="104.6" cy="6.6" r="4" fill="#2f4a33"/></g></g>
+          <g data-s="dresser" data-v="5"><rect x="102.4" y="68.9" width="16" height="42.7" fill="#6b4630"/><circle cx="111.6" cy="76.1" r="4" fill="#2f4a33"/></g>
         </g>
         <g id="plan-dining" hidden>
           <rect x="0" y="0" width="118.9" height="105" fill="#1e2921" stroke="#3b4b3f" stroke-width="1.5"/>
           <line x1="0" y1="0" x2="118.9" y2="0" stroke="#f1ece1" stroke-width="4"/>
           <line x1="0" y1="33" x2="0" y2="87" stroke="#8fb6d9" stroke-width="4"/>
-          <g data-b="1"><rect x="41.1" y="0.4" width="36.6" height="13.8" rx="1" fill="#6b4630"/><circle cx="46.2" cy="7.2" r="4" fill="#2f4a33"/></g>
-          <g data-b="2"><rect x="32.4" y="0.4" width="54" height="12.6" rx="1" fill="#6b4630"/><circle cx="37.5" cy="6.6" r="4" fill="#2f4a33"/></g>
-          <g data-b="3"><rect x="39.6" y="0.4" width="39.6" height="15.8" rx="1" fill="#6b4630"/><circle cx="44.7" cy="8.3" r="4" fill="#2f4a33"/></g>
-          <g data-b="4"><rect x="33.9" y="0.4" width="51" height="13.4" rx="6.7" fill="#6b4630"/><circle cx="39" cy="7.1" r="4" fill="#2f4a33"/></g>
-          <g data-b="5"><rect x="44.2" y="0.4" width="30.5" height="15.2" rx="1" fill="#6b4630"/><circle cx="49.3" cy="8" r="4" fill="#2f4a33"/></g>
+          <g data-s="sideboard" data-v="1"><rect x="41.1" y="0.4" width="36.6" height="13.8" rx="1" fill="#6b4630"/><circle cx="46.2" cy="7.2" r="4" fill="#2f4a33"/></g>
+          <g data-s="sideboard" data-v="2"><rect x="32.4" y="0.4" width="54" height="12.6" rx="1" fill="#6b4630"/><circle cx="37.5" cy="6.6" r="4" fill="#2f4a33"/></g>
+          <g data-s="sideboard" data-v="3"><rect x="39.6" y="0.4" width="39.6" height="15.8" rx="1" fill="#6b4630"/><circle cx="44.7" cy="8.3" r="4" fill="#2f4a33"/></g>
+          <g data-s="sideboard" data-v="4"><rect x="33.9" y="0.4" width="51" height="13.4" rx="6.7" fill="#6b4630"/><circle cx="39" cy="7.1" r="4" fill="#2f4a33"/></g>
+          <g data-s="sideboard" data-v="5"><rect x="44.2" y="0.4" width="30.5" height="15.2" rx="1" fill="#6b4630"/><circle cx="49.3" cy="8" r="4" fill="#2f4a33"/></g>
           <circle cx="15" cy="15" r="9" fill="#3f7a44"/>
-          <g data-a="1">
-            <g fill="#9a6a48"><rect x="31.9" y="32.2" width="13" height="13" rx="2"/><rect x="53.2" y="32.2" width="13" height="13" rx="2"/><rect x="74.2" y="32.2" width="13" height="13" rx="2"/>
+          <g data-s="table" data-v="1">
+            <g class="chairs" fill="#9a6a48"><rect x="31.9" y="32.2" width="13" height="13" rx="2"/><rect x="53.2" y="32.2" width="13" height="13" rx="2"/><rect x="74.2" y="32.2" width="13" height="13" rx="2"/>
               <rect x="31.9" y="71.8" width="13" height="13" rx="2"/><rect x="53.2" y="71.8" width="13" height="13" rx="2"/><rect x="74.2" y="74" width="13" height="13" rx="2"/></g>
             <rect x="21.3" y="41.2" width="76.2" height="34.6" rx="1" fill="#8a5a3c"/>
           </g>
-          <g data-a="2">
-            <g fill="#9a6a48"><rect x="34.9" y="34.2" width="13" height="13" rx="2"/><rect x="53.2" y="34.2" width="13" height="13" rx="2"/><rect x="71.2" y="34.2" width="13" height="13" rx="2"/>
+          <g data-s="table" data-v="2">
+            <g class="chairs" fill="#9a6a48"><rect x="34.9" y="34.2" width="13" height="13" rx="2"/><rect x="53.2" y="34.2" width="13" height="13" rx="2"/><rect x="71.2" y="34.2" width="13" height="13" rx="2"/>
               <rect x="34.9" y="69.8" width="13" height="13" rx="2"/><rect x="53.2" y="69.8" width="13" height="13" rx="2"/><rect x="71.2" y="72" width="13" height="13" rx="2"/></g>
             <rect x="27.4" y="43.3" width="64" height="30.5" rx="8" fill="#8a5a3c"/>
           </g>
-          <g data-a="3">
-            <g fill="#9a6a48"><rect x="33.1" y="34.5" width="13" height="13" rx="2"/><rect x="53.2" y="34.5" width="13" height="13" rx="2"/><rect x="72.7" y="34.5" width="13" height="13" rx="2"/>
+          <g data-s="table" data-v="3">
+            <g class="chairs" fill="#9a6a48"><rect x="33.1" y="34.5" width="13" height="13" rx="2"/><rect x="53.2" y="34.5" width="13" height="13" rx="2"/><rect x="72.7" y="34.5" width="13" height="13" rx="2"/>
               <rect x="33.1" y="69.6" width="13" height="13" rx="2"/><rect x="53.2" y="69.6" width="13" height="13" rx="2"/><rect x="72.7" y="72.2" width="13" height="13" rx="2"/></g>
             <rect x="26.4" y="43.5" width="66" height="30" rx="1" fill="#8a5a3c"/>
           </g>
-          <g data-a="4">
-            <g fill="#9a6a48"><rect x="43.6" y="36.1" width="13" height="13" rx="2"/><rect x="62.2" y="36.1" width="13" height="13" rx="2"/>
+          <g data-s="table" data-v="4">
+            <g class="chairs" fill="#9a6a48"><rect x="43.6" y="36.1" width="13" height="13" rx="2"/><rect x="62.2" y="36.1" width="13" height="13" rx="2"/>
               <rect x="43.6" y="67.9" width="13" height="13" rx="2"/><rect x="62.2" y="70.6" width="13" height="13" rx="2"/>
               <rect x="25.4" y="52" width="13" height="13" rx="2"/><rect x="80.9" y="52.6" width="13" height="13" rx="2"/></g>
             <rect x="35.4" y="45.2" width="48" height="26.7" rx="1" fill="#8a5a3c"/>
           </g>
-          <g data-a="5">
-            <g fill="#9a6a48"><rect x="34.3" y="34.2" width="13" height="13" rx="2"/><rect x="53.2" y="34.2" width="13" height="13" rx="2"/><rect x="72.1" y="34.2" width="13" height="13" rx="2"/>
+          <g data-s="table" data-v="5">
+            <g class="chairs" fill="#9a6a48"><rect x="34.3" y="34.2" width="13" height="13" rx="2"/><rect x="53.2" y="34.2" width="13" height="13" rx="2"/><rect x="72.1" y="34.2" width="13" height="13" rx="2"/>
               <rect x="34.3" y="69.8" width="13" height="13" rx="2"/><rect x="53.2" y="69.8" width="13" height="13" rx="2"/><rect x="72.1" y="72.4" width="13" height="13" rx="2"/></g>
             <rect x="28.9" y="43.3" width="61" height="30.5" rx="1" fill="#8a5a3c"/>
           </g>
@@ -230,36 +214,52 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
   </div>
 </div>
 
+<script src="mix.js"></script>
 <script>
 (function () {
   var N = 25, SPAN = 96, W = 1280, H = 800;
-  // Each room has two switches (a and b) and one folder of 25 frames per combination. Value 1 of a switch shows the
-  // pieces ranked first, value 2 the ones ranked second, and so on up to 5 (where a category was ranked only four deep, value 5 shows its first pick again). ready lists the combinations
-  // that have been rendered and uploaded.
+  // Each room has a slot for each kind of piece and a switch for each slot: value 1 is the piece ranked first, 2 the
+  // one ranked second, up to 5 (three kinds were ranked four deep). Every piece was rendered on its own from the 25
+  // views, and mix.js puts a view together from the pieces chosen: mix-<tag>/ holds them (see render/mixpack.py).
+  // layers(p) names the layer each slot needs for the picks p. A room whose folder is not there yet shows whole
+  // renders of the first picks, frames-pk-<tag>-11/.
   var ROOMS = {
     living: {
       name: 'Living room', tag: 'liv', eyebrow: 'StyleRefresh, living room draft 2', title: 'Daylight naturalist', right: 'bookcase', centre: [2.30, 0.95], radius: 4.1,
-      a: { label: 'Sofa', opts: { 1: ['New Standard, toffee', 'New Standard sofa in toffee leather'], 2: ['Kendra, cognac', 'Kendra sofa in cognac'], 3: ['Classic, ivory', 'Thuma Classic sofa in ivory'], 4: ['Kano, cognac', 'Kano sofa in cognac leather'], 5: ['Kirby, olive velvet', 'Kirby sofa in olive velvet'] } },
-      b: { label: 'Chair and table', opts: { 1: ['Eim chair, Iris table', 'Eim chair and Iris coffee table'], 2: ['Addie chair, Beam table', 'Addie chair and Beam coffee table'], 3: ['Classic chair, Swole table', 'Thuma Classic lounge chair and Swole coffee table'], 4: ['Lala chair, Sino table', 'Lala chair in green and Sino coffee table'], 5: ['Eim chair, Open Plan table', 'Eim chair and Open Plan coffee table'] } },
-      ready: { '1-1': true, '2-2': false, '3-3': false, '4-4': false, '5-5': false, '1-2': false, '1-3': false, '1-4': false, '1-5': false, '2-1': false, '2-3': false, '2-4': false, '2-5': false, '3-1': false, '3-2': false, '3-4': false, '3-5': false, '4-1': false, '4-2': false, '4-3': false, '4-5': false, '5-1': false, '5-2': false, '5-3': false, '5-4': false },
+      slots: [
+        { id: 'sofa', label: 'Sofa', opts: { 1: ['New Standard, toffee', 'New Standard sofa in toffee leather'], 2: ['Kendra, cognac', 'Kendra sofa in cognac'], 3: ['Classic, ivory', 'Thuma Classic sofa in ivory'], 4: ['Kano, cognac', 'Kano sofa in cognac leather'], 5: ['Kirby, olive velvet', 'Kirby sofa in olive velvet'] } },
+        { id: 'coffee', label: 'Coffee table', opts: { 1: ['Iris', 'Iris coffee table'], 2: ['Beam', 'Beam coffee table'], 3: ['Swole', 'Swole coffee table'], 4: ['Sino', 'Sino coffee table'], 5: ['Open Plan', 'Open Plan coffee table'] } },
+        { id: 'chair', label: 'Lounge chair', opts: { 1: ['Eim', 'Eim chair'], 2: ['Addie', 'Addie chair in rust'], 3: ['Classic', 'Thuma Classic lounge chair'], 4: ['Lala', 'Lala chair in green'] } }
+      ],
+      layers: function (p) { return { sofa: 'sofa-' + p.sofa, coffee: 'coffee-' + p.coffee, chair: 'chair-' + p.chair }; },
       cap: 'The living room from above. The yellow dot is where you are standing. The sofa wall is along the top, and the blue line is the window.',
       views: ' on a 96° arc, 4.1 m from the middle of the room, at eye height for someone seated.',
-      models: 'The furniture is what was ranked first to fifth in a head-to-head of real pieces. Only four lounge chairs were ranked, so the fifth setting shows the first again. The New Standard sofa and the Swole and Open Plan coffee tables are Blu Dot’s own 3D models of the products. The Kendra sofa (Mid in Mod), the Eim chair and Iris table (Medley), the Addie chair (EQ3), the Beam table, Classic sofa and Classic lounge chair (Thuma), the Kano and Kirby sofas (Mid in Mod) and the Lala chair and Sino table (Medley) were modelled for this scene from the stores’ photos and listed sizes, so they are likenesses and not exact. The monstera albo was built for this scene. The books and shelf objects are free library models. The window and afternoon sun are assumed, and the landscapes in the oak frames stand in for personal photos.'
+      models: 'The furniture is what was ranked first to fifth in a head-to-head of real pieces (four lounge chairs were ranked). The New Standard sofa and the Swole and Open Plan coffee tables are Blu Dot’s own 3D models of the products. The Kendra sofa (Mid in Mod), the Eim chair and Iris table (Medley), the Addie chair (EQ3), the Beam table, Classic sofa and Classic lounge chair (Thuma), the Kano and Kirby sofas (Mid in Mod) and the Lala chair and Sino table (Medley) were modelled for this scene from the stores’ photos and listed sizes, so they are likenesses and not exact. The monstera albo was built for this scene. The books and shelf objects are free library models. The window and afternoon sun are assumed, and the landscapes in the oak frames stand in for personal photos.'
     },
     bedroom: {
-      name: 'Bedroom', tag: 'bed', eyebrow: 'StyleRefresh, bedroom draft 3', title: 'White room, two paintings', right: 'dresser', centre: [2.14, 1.2], radius: 3.7,
-      a: { label: 'Bed', opts: { 1: ['Marcel, EQ3', 'Marcel bed'], 2: ['Classic, Thuma', 'Thuma Classic bed'], 3: ['Nook, Blu Dot', 'Nook bed in moss velvet'], 4: ['Lyra, Edloe Finch', 'Lyra bed with cane panels'], 5: ['Leif platform, Edloe Finch', 'Leif platform bed in oak'] } },
-      b: { label: 'Other furniture', opts: { 1: ['First picks', 'first-ranked dresser, nightstands, chair and desk'], 2: ['Second picks', 'second-ranked dresser, nightstands, chair and desk'], 3: ['Third picks', 'third-ranked dresser, nightstands, chair and desk'], 4: ['Fourth picks', 'fourth-ranked dresser, nightstands, chair and desk'], 5: ['Fifth picks', 'fifth-ranked dresser and nightstands, with the first-ranked chair and desk'] } },
-      ready: { '1-1': true, '2-2': false, '3-3': false, '4-4': false, '5-5': false, '1-2': false, '1-3': false, '1-4': false, '1-5': false, '2-1': false, '2-3': false, '2-4': false, '2-5': false, '3-1': false, '3-2': false, '3-4': false, '3-5': false, '4-1': false, '4-2': false, '4-3': false, '4-5': false, '5-1': false, '5-2': false, '5-3': false, '5-4': false },
+      name: 'Bedroom', tag: 'bed', eyebrow: 'StyleRefresh, bedroom draft 3', title: 'White room, two paintings', right: 'dresser', centre: [2.01, 1.2], radius: 3.7,
+      slots: [
+        { id: 'bed', label: 'Bed', opts: { 1: ['Marcel', 'Marcel bed'], 2: ['Classic', 'Thuma Classic bed'], 3: ['Nook', 'Nook bed in moss velvet'], 4: ['Lyra', 'Lyra bed with cane panels'], 5: ['Leif platform', 'Leif platform bed in oak'] } },
+        { id: 'nightstand', label: 'Nightstands', opts: { 1: ['Leif', 'oak Leif nightstands'], 2: ['Avocado', 'Avocado nightstands'], 3: ['Atten', 'Atten nightstands'], 4: ['Tromso', 'Tromso nightstands'], 5: ['Clad', 'Clad nightstands'] } },
+        { id: 'dresser', label: 'Dresser', opts: { 1: ['Stadium', 'Stadium dresser'], 2: ['Marcel', 'Marcel dresser'], 3: ['Clad', 'Clad dresser'], 4: ['Stanley', 'Stanley dresser'], 5: ['Series 11', 'Series 11 dresser'] } },
+        { id: 'chair', label: 'Reading chair', opts: { 1: ['Adalyn', 'Adalyn chair'], 2: ['Ridge', 'Ridge chair'], 3: ['Classic club', 'Thuma Classic club chair'], 4: ['Lunet', 'Lunet chair'] } },
+        { id: 'desk', label: 'Desk', opts: { 1: ['Cursive', 'Cursive desk'], 2: ['Open Plan', 'Open Plan desk'], 3: ['Kendall', 'Kendall desk'], 4: ['Render', 'Render desk'] } }
+      ],
+      // beside the Leif platform bed the nightstands stand further out, which is a layer of its own
+      layers: function (p) { return { bed: 'bed-' + p.bed, nightstand: 'nightstand-' + p.nightstand + (p.bed === '5' ? '-w' : ''), dresser: 'dresser-' + p.dresser, chair: 'chair-' + p.chair, desk: 'desk-' + p.desk }; },
       cap: 'The bedroom from above. The yellow dot is where you are standing. The bed wall is along the top, and the blue line is the window, with the desk under it.',
       views: ' on a 96° arc, 3.7 m from the middle of the bed, a little below standing eye height.',
-      models: 'The furniture is what was ranked first to fifth in a head-to-head of real pieces. Only four chairs and four desks were ranked, so the fifth setting shows the first of each again. The Cursive and Open Plan desks, the Nook bed, the Clad and Series 11 dressers and the Clad nightstand are Blu Dot’s own 3D models of the products. The other beds (EQ3 Marcel, Thuma Classic, Edloe Finch Lyra and Leif), dressers (EQ3 Stadium and Marcel, Mid in Mod Stanley) and desks (EQ3 Kendall, Mid in Mod Render), the other nightstands (Edloe Finch Leif, Avocado, Medley Atten, Mid in Mod Tromso) and the reading chairs (Edloe Finch Adalyn, Medley Ridge, Thuma Classic club chair, Mid in Mod Lunet) were modelled for this scene from the stores’ photos and listed sizes, so they are likenesses and not exact. The bedding was draped with a cloth simulation. The window and afternoon sun are assumed. The paintings are Granville Redmond’s “California poppy field” (1915) and “Afternoon (Study)” (1917), and the drawing over the dresser is Cajal’s Purkinje cells of the pigeon cerebellum.'
+      models: 'The furniture is what was ranked first to fifth in a head-to-head of real pieces (four chairs and four desks were ranked). The Cursive and Open Plan desks, the Nook bed, the Clad and Series 11 dressers and the Clad nightstand are Blu Dot’s own 3D models of the products. The other beds (EQ3 Marcel, Thuma Classic, Edloe Finch Lyra and Leif), dressers (EQ3 Stadium and Marcel, Mid in Mod Stanley) and desks (EQ3 Kendall, Mid in Mod Render), the other nightstands (Edloe Finch Leif, Avocado, Medley Atten, Mid in Mod Tromso) and the reading chairs (Edloe Finch Adalyn, Medley Ridge, Thuma Classic club chair, Mid in Mod Lunet) were modelled for this scene from the stores’ photos and listed sizes, so they are likenesses and not exact. The bedding was draped with a cloth simulation. The window and afternoon sun are assumed. The paintings are Granville Redmond’s “California poppy field” (1915) and “Afternoon (Study)” (1917), and the drawing over the dresser is Cajal’s Purkinje cells of the pigeon cerebellum.'
     },
     dining: {
       name: 'Dining room', tag: 'din', eyebrow: 'StyleRefresh, dining room draft 3', title: 'A long wooden table and low chairs', right: 'bare wall', centre: [1.98, 1.55], radius: 3.7,
-      a: { label: 'Table', opts: { 1: ['Keeps, 100 in', '100-inch Keeps table'], 2: ['Danu, 84 in', '84-inch Danu table'], 3: ['Adira, 87 in', '87-inch Adira table'], 4: ['Alpine, 63 in', '63-inch Alpine table'], 5: ['Pillar, 80 in', '80-inch Pillar table'] } },
-      b: { label: 'Chairs and sideboard', opts: { 1: ['Piper chairs, Plank sideboard', 'Piper chairs and Plank sideboard'], 2: ['Studio chairs, Render sideboard', 'Studio chairs and Render sideboard'], 3: ['Malone chairs, Shale credenza', 'Malone arm chairs and Shale credenza'], 4: ['Dinah chairs, Harlan sideboard', 'Dinah wishbone chairs and Harlan sideboard'], 5: ['Nora chairs, Emilia cabinet', 'Nora chairs and Emilia cabinet'] } },
-      ready: { '1-1': true, '2-2': false, '3-3': false, '4-4': false, '5-5': false, '1-2': false, '1-3': false, '1-4': false, '1-5': false, '2-1': false, '2-3': false, '2-4': false, '2-5': false, '3-1': false, '3-2': false, '3-4': false, '3-5': false, '4-1': false, '4-2': false, '4-3': false, '4-5': false, '5-1': false, '5-2': false, '5-3': false, '5-4': false },
+      slots: [
+        { id: 'table', label: 'Table', opts: { 1: ['Keeps, 100 in', '100-inch Keeps table'], 2: ['Danu, 84 in', '84-inch Danu table'], 3: ['Adira, 87 in', '87-inch Adira table'], 4: ['Alpine, 63 in', '63-inch Alpine table'], 5: ['Pillar, 80 in', '80-inch Pillar table'] } },
+        { id: 'chairs', label: 'Chairs', opts: { 1: ['Piper', 'Piper chairs'], 2: ['Studio', 'Studio chairs'], 3: ['Malone', 'Malone arm chairs'], 4: ['Dinah', 'Dinah wishbone chairs'], 5: ['Nora', 'Nora chairs'] } },
+        { id: 'sideboard', label: 'Sideboard', opts: { 1: ['Plank', 'Plank sideboard'], 2: ['Render', 'Render sideboard'], 3: ['Shale', 'Shale credenza'], 4: ['Harlan', 'Harlan sideboard'], 5: ['Emilia', 'Emilia cabinet'] } }
+      ],
+      // the chairs stand where the table puts them, so each table was rendered with each set of chairs
+      layers: function (p) { return { table: 'set-' + p.table + '-' + p.chairs, chairs: 'set-' + p.table + '-' + p.chairs, sideboard: 'sideboard-' + p.sideboard }; },
       cap: 'The dining room from above. The yellow dot is where you are standing. The sideboard wall is along the top, and the blue line is the window.',
       views: ' on a 96° arc, 3.7 m from the middle of the room, a little below standing eye height.',
       models: 'The furniture is what was ranked first to fifth in a head-to-head of real pieces. The Keeps table and the Shale credenza are Blu Dot’s own 3D models of the products. The Danu table (Medley), the Adira and Alpine tables, Piper, Malone and Dinah chairs and Render and Harlan sideboards (Mid in Mod), the Studio chairs and Pillar table (Thuma), the Nora chairs (Edloe Finch), the Emilia cabinet (Medley) and the Plank sideboard (EQ3) were modelled for this scene from the stores’ photos and listed sizes, so they are likenesses and not exact. The pendant, plants, bowl and fruit are free library models. The window and afternoon sun are assumed. Over the sideboard is Cajal’s drawing of the hippocampus, and the small frame leaning on it is Audubon’s plate 395 (three warblers).'
@@ -268,19 +268,16 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
   var canvas = document.getElementById('view'), ctx = canvas.getContext('2d');
   var slider = document.getElementById('angle'), badge = document.getElementById('badge');
   var loading = document.getElementById('loading'), sweepBtn = document.getElementById('sweep');
-  var room = 'living', pick = {}, store = {}, failed = false;   // room becomes the first one with a finished version, below
-  var imgs = [], ready = [];   // frames of the version on show
+  var room = 'living', pick = {}, meta = {}, store = {}, order = [], failed = false;
+  var imgs = [], ready = [];   // views of the combination on show
   var pos = 12;                 // fractional frame index, 0 = far window side, 24 = far side opposite the window
   var anim = 0, sweeping = false, sweepDir = 1;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var bench = document.createElement('canvas');     // each view is put together here, then kept as a picture
 
-  function isReady(r) { return Object.keys(ROOMS[r].ready).some(function (k) { return ROOMS[r].ready[k]; }); }
-  Object.keys(ROOMS).forEach(function (r) {            // each room starts on its first finished version
-    var first = Object.keys(ROOMS[r].ready).filter(function (k) { return ROOMS[r].ready[k]; })[0] || Object.keys(ROOMS[r].ready)[0];
-    pick[r] = first.split('-');
-  });
-  room = Object.keys(ROOMS).filter(isReady)[0] || room;
-  function key() { return room + ':' + pick[room][0] + '-' + pick[room][1]; }
+  Object.keys(ROOMS).forEach(function (r) { pick[r] = {}; ROOMS[r].slots.forEach(function (s) { pick[r][s.id] = '1'; }); });
+  function names(r, p) { var L = ROOMS[r].layers(p), out = []; Object.keys(L).forEach(function (k) { if (out.indexOf(L[k]) < 0) out.push(L[k]); }); return out; }
+  function key() { return meta[room] ? room + ':' + names(room, pick[room]).join(',') : room + ':whole'; }
 
   function nearestReady(i) {
     for (var d = 0; d < N; d++) {
@@ -312,8 +309,8 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
     badge.textContent = text;
     slider.value = idx;
     slider.setAttribute('aria-valuetext', text);
-    canvas.setAttribute('aria-label', 'Rendered view of the ' + R.name.toLowerCase() + ' with the ' + R.a.opts[pick[room][0]][1] + ', and the ' +
-      R.b.opts[pick[room][1]][1] + ', ' + text.charAt(0).toLowerCase() + text.slice(1));
+    canvas.setAttribute('aria-label', 'Rendered view of the ' + R.name.toLowerCase() + ' with the ' +
+      R.slots.map(function (sl) { return sl.opts[pick[room][sl.id]][1]; }).join(', the ') + ', ' + text.charAt(0).toLowerCase() + text.slice(1));
     var c = camAt(pos), cam = document.getElementById('cam'), sight = document.getElementById('sight');
     cam.setAttribute('cx', c[0].toFixed(1)); cam.setAttribute('cy', c[1].toFixed(1));
     sight.setAttribute('x1', c[0].toFixed(1)); sight.setAttribute('y1', c[1].toFixed(1));
@@ -340,30 +337,44 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
     anim = requestAnimationFrame(sweepStep);
   }
 
-  // Load a version's frames, the view on show first and then outward. The picture keeps the old
-  // version until the first frame of the new one arrives.
+  // The views of the combination on show are made one at a time, the one on show first and then outward, and
+  // kept as pictures. The picture keeps the old combination until the first view of the new one is made.
   function showProgress() {
     var set = store[key()];
     if (failed) { loading.hidden = false; loading.textContent = 'Some views did not load. Reload the page to try again.'; return; }
     loading.hidden = set.loaded === N;
-    loading.textContent = 'Loading views ' + set.loaded + ' of ' + N;
+    loading.textContent = (meta[room] ? 'Putting views together ' : 'Loading views ') + set.loaded + ' of ' + N;
   }
-  function load(k, dir) {
-    var set = store[k] = { imgs: [], ready: [], loaded: 0 };
-    var c = Math.round(pos), order = [c];
-    for (var d = 1; d < N; d++) { if (c - d >= 0) order.push(c - d); if (c + d < N) order.push(c + d); }
-    order.forEach(function (i) {
-      var im = new Image();
-      im.onload = function () {
-        set.ready[i] = true; set.loaded++;
-        if (k !== key()) return;
-        imgs = set.imgs; ready = set.ready;
-        showProgress(); draw();
-      };
-      im.onerror = function () { failed = true; showProgress(); };
-      im.src = dir + 'v' + (i < 10 ? '0' : '') + i + '.jpg';
-      set.imgs[i] = im;
-    });
+  function picture(src) {
+    return new Promise(function (ok, no) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { no(new Error(src)); }; im.src = src; });
+  }
+  function make(r, list, i) {            // view i of room r: put together from its layers, or the whole render
+    if (!meta[r]) return picture('frames-pk-' + ROOMS[r].tag + '-11/v' + (i < 10 ? '0' : '') + i + '.jpg');
+    return window.Mix.sheet(bench, 'mix-' + ROOMS[r].tag + '/', list, i).then(function () {
+      return new Promise(function (ok, no) { bench.toBlob(function (b) { if (b) ok(b); else no(new Error('blob')); }, 'image/jpeg', 0.93); });
+    }).then(function (blob) { return picture(URL.createObjectURL(blob)); });
+  }
+  var working = false;
+  function work() {
+    if (working || failed) return;
+    var k = key(), set = store[k], c = Math.round(pos), i = -1;
+    for (var d = 0; d < N && i < 0; d++) { if (c - d >= 0 && !set.ready[c - d]) i = c - d; else if (c + d < N && !set.ready[c + d]) i = c + d; }
+    if (i < 0) return;
+    working = true;
+    make(set.room, set.names, i).then(function (im) {
+      set.imgs[i] = im; set.ready[i] = true; set.loaded++;
+      working = false;
+      if (k === key()) { showProgress(); draw(); }
+      work();
+    }, function () { working = false; failed = true; showProgress(); });
+  }
+  function use(k) {                      // make k the combination on show; keep the last three, forget older ones
+    if (!store[k]) store[k] = { imgs: [], ready: [], loaded: 0, room: room, names: meta[room] ? names(room, pick[room]) : [] };
+    order = order.filter(function (x) { return x !== k; }); order.push(k);
+    while (order.length > 3) { var old = store[order.shift()]; old.imgs.forEach(function (im) { if (im && im.src.indexOf('blob:') === 0) URL.revokeObjectURL(im.src); }); }
+    Object.keys(store).forEach(function (x) { if (order.indexOf(x) < 0) delete store[x]; });
+    if (store[k].loaded) { imgs = store[k].imgs; ready = store[k].ready; }
+    work();
   }
   function button(text, pressed, disabled, onclick) {
     var b = document.createElement('button');
@@ -372,50 +383,56 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
     b.addEventListener('click', onclick);
     return b;
   }
-  function fill(id, label, buttons) {
-    var g = document.getElementById(id);
-    while (g.children.length > 1) g.removeChild(g.lastChild);
-    if (label) { g.setAttribute('aria-label', label); g.firstElementChild.textContent = label; }
+  function group(label, buttons) {
+    var g = document.createElement('div'), span = document.createElement('span');
+    g.className = 'group'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', label);
+    span.className = 'glabel'; span.textContent = label; g.appendChild(span);
     buttons.forEach(function (b) { g.appendChild(b); });
+    return g;
   }
-  function has(R, i, v) { return Object.keys(R.ready).some(function (k) { return R.ready[k] && k.split('-')[i] === v; }); }
-  // The finished version with value v on switch i (0 is a, 1 is b) that keeps the other switch where it is if it can.
-  function versionWith(R, i, v, other) {
-    var want = i ? [other, v] : [v, other];
-    if (R.ready[want.join('-')]) return want;
-    var k = Object.keys(R.ready).filter(function (c) { return R.ready[c] && c.split('-')[i] === v; })[0];
-    return k ? k.split('-') : null;
+  // Is value v of a slot rendered? Every layer that the change would bring in has to be there.
+  function has(r, id, v) {
+    if (!meta[r]) return v === '1';
+    var p = {}; Object.keys(pick[r]).forEach(function (k) { p[k] = pick[r][k]; }); p[id] = v;
+    var now = names(r, pick[r]);
+    return names(r, p).every(function (n) { return now.indexOf(n) >= 0 || meta[r].layers[n]; });
   }
-  function choose(r, a, b) {
-    var R = ROOMS[r];
-    if (!R.ready[a + '-' + b]) return;
-    var changedRoom = r !== room;
-    room = r; pick[r] = [a, b];
+  function choose(r, id, v) {
+    var R = ROOMS[r], changedRoom = r !== room;
+    room = r;
+    if (id) pick[r][id] = v;
     if (changedRoom) { stopSweep(); cancelAnimationFrame(anim); pos = 12; }
-    var k = key();
-    if (!store[k]) load(k, 'frames-pk-' + R.tag + '-' + a + b + '/');
-    else if (store[k].loaded) { imgs = store[k].imgs; ready = store[k].ready; }
-    fill('g-room', null, Object.keys(ROOMS).map(function (id) {
-      var ok = isReady(id);
-      return button(ROOMS[id].name + (ok ? '' : ', rendering'), id === room, !ok, function () { choose(id, pick[id][0], pick[id][1]); });
-    }));
-    fill('g-a', R.a.label, Object.keys(R.a.opts).map(function (v) {
-      return button(R.a.opts[v][0], v === a, !has(R, 0, v), function () { var t = versionWith(R, 0, v, pick[room][1]); if (t) choose(room, t[0], t[1]); });
-    }));
-    fill('g-b', R.b.label, Object.keys(R.b.opts).map(function (v) {
-      return button(R.b.opts[v][0], v === b, !has(R, 1, v), function () { var t = versionWith(R, 1, v, pick[room][0]); if (t) choose(room, t[0], t[1]); });
-    }));
-    var all = Object.keys(R.ready), waiting = all.filter(function (c) { return !R.ready[c]; });
-    var note = document.getElementById('pending');
-    note.hidden = !waiting.length;
-    var done = all.length - waiting.length;
-    note.textContent = done + ' of the ' + all.length + ' combinations of these two switches ' + (done === 1 ? 'is' : 'are') + ' finished for this room. ' +
-      'The matched sets (first picks together, second picks together, and so on) are rendered first and the mixed ones as time allows, so choosing a piece may change the other switch to a combination that is ready.';
-    Object.keys(ROOMS).forEach(function (id) { document.getElementById('plan-' + id).toggleAttribute('hidden', id !== room); });
-    var plan = document.getElementById('plan-' + room);
-    Array.prototype.forEach.call(plan.querySelectorAll('[data-a], [data-b]'), function (el) {     // the pieces that belong to one switch value
-      el.toggleAttribute('hidden', el.hasAttribute('data-a') ? el.getAttribute('data-a') !== a : el.getAttribute('data-b') !== b);
+    var p = pick[r];
+    use(key());
+    var rooms = document.getElementById('g-room');
+    while (rooms.children.length > 1) rooms.removeChild(rooms.lastChild);
+    Object.keys(ROOMS).forEach(function (x) { rooms.appendChild(button(ROOMS[x].name, x === room, false, function () { choose(x); })); });
+    var slots = document.getElementById('slots');
+    while (slots.firstChild) slots.removeChild(slots.firstChild);
+    R.slots.forEach(function (sl) {
+      slots.appendChild(group(sl.label, Object.keys(sl.opts).map(function (o) {
+        return button(sl.opts[o][0], o === p[sl.id], !has(r, sl.id, o), function () { choose(room, sl.id, o); });
+      })));
     });
+    var note = document.getElementById('pending'), text = '';
+    if (!meta[r]) text = 'This room still shows your first picks only, as whole renders. Its pieces are being rendered one at a time so that each can be changed on its own, as in the rooms where the switches work.';
+    else {
+      var out = names(r, p).filter(function (n) { return !meta[r].layers[n]; });
+      var waiting = R.slots.some(function (sl) { return Object.keys(sl.opts).some(function (o) { return !has(r, sl.id, o); }); });
+      if (out.length) text = 'Part of this combination is still rendering and is left out of the picture for now.';
+      else if (waiting) text = 'The pieces whose buttons are greyed out are still rendering.';
+    }
+    note.hidden = !text; note.textContent = text;
+    Object.keys(ROOMS).forEach(function (x) { document.getElementById('plan-' + x).toggleAttribute('hidden', x !== room); });
+    var plan = document.getElementById('plan-' + room);
+    Array.prototype.forEach.call(plan.querySelectorAll('[data-s]'), function (el) {     // the pieces that belong to one value of a slot
+      el.toggleAttribute('hidden', el.getAttribute('data-v').split(' ').indexOf(p[el.getAttribute('data-s')]) < 0);
+    });
+    if (room === 'bedroom') {            // beside the Leif platform the nightstands stand further out
+      Array.prototype.forEach.call(plan.querySelectorAll('.nl'), function (el) { el.setAttribute('transform', p.bed === '5' ? 'translate(-2.7 0)' : ''); });
+      Array.prototype.forEach.call(plan.querySelectorAll('.nr'), function (el) { el.setAttribute('transform', p.bed === '5' ? 'translate(3.3 0)' : ''); });
+    }
+    if (room === 'dining') Array.prototype.forEach.call(plan.querySelectorAll('.chairs'), function (el) { el.setAttribute('fill', { 1: '#9a6a48', 2: '#9a6a48', 3: '#8d8f8c', 4: '#a39a8c', 5: '#ecebe6' }[p.chairs]); });
     var d = '';
     for (var i = 0; i < N; i++) { var c = camAt(i); d += (i ? 'L' : 'M') + c[0].toFixed(1) + ' ' + c[1].toFixed(1); }
     document.getElementById('arc').setAttribute('d', d);
@@ -425,9 +442,9 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
     document.getElementById('end-right').textContent = 'From the ' + R.right + ' side';
     document.getElementById('note-views').textContent = '';
     var strong = document.createElement('strong');
-    strong.textContent = '25 rendered views of each version';
+    strong.textContent = '25 rendered views';
     document.getElementById('note-views').appendChild(strong);
-    document.getElementById('note-views').appendChild(document.createTextNode(R.views));
+    document.getElementById('note-views').appendChild(document.createTextNode(R.views + (meta[r] ? ' Each piece was rendered on its own in the room from all 25, and the page puts each view together from the pieces you choose, so a piece throws its shadow on the room but not on another piece.' : '')));
     document.getElementById('note-models').textContent = R.models;
     showProgress(); draw(); updateUi();
   }
@@ -465,7 +482,13 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
     e.preventDefault(); stopSweep();
     glideTo(Math.round(pos) + (e.key === 'ArrowRight' ? 1 : -1));
   });
-  choose(room, pick[room][0], pick[room][1]);
+  // Which rooms have their layers? The page starts on the first that does.
+  Promise.all(Object.keys(ROOMS).map(function (r) {
+    return window.Mix.info('mix-' + ROOMS[r].tag + '/').then(function (m) { meta[r] = m; }, function () { meta[r] = null; });
+  })).then(function () {
+    room = Object.keys(ROOMS).filter(function (r) { return meta[r]; })[0] || room;
+    choose(room);
+  });
 })();
 </script>
 </body>

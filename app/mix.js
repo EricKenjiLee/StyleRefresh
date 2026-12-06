@@ -6,7 +6,7 @@
 
    Mix.show(canvas, folder, names) draws base.jpg darkened by every piece's shadow, then the pieces over it,
    farthest first, pixel by pixel. It resolves to {missing: [names not in the folder yet]}.
-   Mix.sheet(...) does the same for one frame of a walkaround, where each file holds every frame side by side. */
+   Mix.sheet(canvas, folder, names, frame) does the same for one view of a walkaround, where each file holds a few views side by side. */
 (() => {
 'use strict';
 const cache = new Map();
@@ -78,20 +78,20 @@ async function show(canvas, folder, names) {
   compose(canvas, base, parts);
   return { missing };
 }
-/* One frame of a walkaround. The folder's layers.json is {"size": [w, h], "frames": n, "cols": c,
-   "layers": {name: {"cell": [w, h], "at": [[x, y, w, h] per frame]}}}: base.jpg and each piece's two files hold the
-   frames in a grid, c across, each cell w by h with the frame's crop in its top left corner. */
+/* One frame of a walkaround. The folder's layers.json is {"size": [w, h], "frames": n, "per": k,
+   "layers": {name: {"cell": [w, h], "at": [[x, y, w, h] for each frame]}}}. Each file holds k frames side by side:
+   base.<g>.jpg has frames g*k to g*k+k-1, each w wide, and <name>.<g>.jpg and .png the same for a piece, each cell
+   cell[0] wide with the frame's crop in its top left corner. */
 async function sheet(canvas, folder, names, frame) {
   const mine = {}; turn.set(canvas, mine);
-  const meta = await info(folder), [W, H] = meta.size, cols = meta.cols;
+  const meta = await info(folder), [W, H] = meta.size, g = Math.floor(frame / meta.per), c = frame % meta.per;
   const have = names.filter(n => meta.layers[n]), missing = names.filter(n => !meta.layers[n]);
-  const [baseIm, ...ims] = await Promise.all([image(folder + 'base.jpg'), ...have.flatMap(n => [image(folder + n + '.jpg'), image(folder + n + '.png')])]);
+  const [baseIm, ...ims] = await Promise.all([image(folder + 'base.' + g + '.jpg'), ...have.flatMap(n => [image(folder + n + '.' + g + '.jpg'), image(folder + n + '.' + g + '.png')])]);
   if (turn.get(canvas) !== mine) return { missing, stale: true };
-  const parts = have.map((n, k) => { const L = meta.layers[n], [x, y, w, h] = L.at[frame], sx = (frame % cols) * L.cell[0], sy = Math.floor(frame / cols) * L.cell[1];
-    const data = pixels(ims[2 * k + 1], sx, sy, w, h); return { x, y, w, h, col: pixels(ims[2 * k], sx, sy, w, h), data, depth: depthOf(data) }; });
-  compose(canvas, { W, H, data: pixels(baseIm, (frame % cols) * W, Math.floor(frame / cols) * H, W, H) }, parts);
+  const parts = have.map((n, k) => { const L = meta.layers[n], [x, y, w, h] = L.at[frame], sx = c * L.cell[0], data = pixels(ims[2 * k + 1], sx, 0, w, h);
+    return { x, y, w, h, col: pixels(ims[2 * k], sx, 0, w, h), data, depth: depthOf(data) }; });
+  compose(canvas, { W, H, data: pixels(baseIm, c * W, 0, W, H) }, parts);
   return { missing };
 }
-const ready = (folder, names) => info(folder).then(meta => names.filter(n => meta.layers[n]), () => []);
-window.Mix = { show, sheet, ready, info };
+window.Mix = { show, sheet, info };
 })();

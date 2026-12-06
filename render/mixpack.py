@@ -1,6 +1,7 @@
 """Turn the layer renders of one view (scene_*.py --mix) into the files the mix-and-match pages load.
 
     python render/mixpack.py <view folder> <out folder> [--check name,name,...]
+    python render/mixpack.py --strips <folder that holds v00, v01, ...> <out folder>
 
 The view folder holds base.png and, for each layer, <name>.png, <name>.aux.png and <name>.json. Written out:
 
@@ -9,6 +10,9 @@ The view folder holds base.png and, for each layer, <name>.png, <name>.aux.png a
     <name>.png      the same crop as data. Red: how much of the pixel the pieces cover. Green: their distance from
                     the camera, 1 (near) to 255 (far). Blue: the shadow they throw on the room, 255 for none.
     layers.json     {"size": [w, h], "layers": {name: [x, y, w, h]}}
+
+--strips packs the views of a walkaround, five to a file side by side: base.<g>.jpg, <name>.<g>.jpg and .png,
+and a layers.json that gives each layer's cell size and its crop in every view.
 
 The page draws base.jpg, darkens it by the blue channel of every layer in use, then lays the pieces over it from
 the farthest to the nearest, pixel by pixel. compose() below does the same and is what --check writes (check.jpg),
@@ -76,11 +80,10 @@ def shadow(layer, base, alpha, at_edge):
     return 1.0 - (1.0 - s) * np.clip(fade, 0.0, 1.0)
 
 
-def pack(view, out):
-    os.makedirs(out, exist_ok=True)
+def read_view(view):
+    """The base picture of one view and its layers: {name: (rect, colour image, data array)}."""
     base = Image.open(os.path.join(view, "base.png")).convert("RGB")
     W, H = base.size
-    base.save(os.path.join(out, "base.jpg"), quality=90)
     basef = np.asarray(base).astype(np.float64)
     layers = {}
     for meta in sorted(glob.glob(os.path.join(view, "*.json"))):
@@ -97,12 +100,49 @@ def pack(view, out):
         depth = np.where(alpha > 0, np.clip(np.round(aux[..., 0]), 1, 255), 255)
         s = shadow(np.asarray(col).astype(np.float64), basef[y0:y1, x0:x1], alpha, (x0 == 0, y0 == 0, x1 == W, y1 == H))
         data = np.stack([np.round(alpha * 255), depth, np.round(s * 255)], axis=-1).astype(np.uint8)
+        layers[name] = ([x0, y0, x1 - x0, y1 - y0], col, data)
+    return base, layers
+
+
+def pack(view, out):
+    """One view: a still."""
+    os.makedirs(out, exist_ok=True)
+    base, layers = read_view(view)
+    base.save(os.path.join(out, "base.jpg"), quality=90)
+    for name, (rect, col, data) in layers.items():
         col.save(os.path.join(out, name + ".jpg"), quality=90)
         Image.fromarray(data, "RGB").save(os.path.join(out, name + ".png"), optimize=True)
-        layers[name] = [x0, y0, x1 - x0, y1 - y0]
     with open(os.path.join(out, "layers.json"), "w") as f:
-        json.dump({"size": [W, H], "layers": layers}, f, separators=(",", ":"))
-    return layers
+        json.dump({"size": list(base.size), "layers": {name: v[0] for name, v in layers.items()}}, f, separators=(",", ":"))
+    return list(layers)
+
+
+def pack_strips(views, out, per=5):
+    """A walkaround: the views v00, v01, ... of one room, a few to a file, side by side (see app/mix.js, sheet)."""
+    os.makedirs(out, exist_ok=True)
+    got = [read_view(v) for v in views]
+    W, H = got[0][0].size
+    names = [n for n in got[0][1] if all(n in layers for _, layers in got)]       # only the layers every view has
+    cells = {n: [max(layers[n][0][2] for _, layers in got), max(layers[n][0][3] for _, layers in got)] for n in names}
+    for g in range(0, len(got), per):
+        group = got[g:g + per]
+        strip = Image.new("RGB", (W * len(group), H))
+        for i, (base, _) in enumerate(group):
+            strip.paste(base, (i * W, 0))
+        strip.save(os.path.join(out, "base.%d.jpg" % (g // per)), quality=88)
+        for n in names:
+            cw, ch = cells[n]
+            col = Image.new("RGB", (cw * len(group), ch))
+            data = Image.new("RGB", (cw * len(group), ch), (0, 255, 255))
+            for i, (_, layers) in enumerate(group):
+                col.paste(layers[n][1], (i * cw, 0))
+                data.paste(Image.fromarray(layers[n][2], "RGB"), (i * cw, 0))
+            col.save(os.path.join(out, "%s.%d.jpg" % (n, g // per)), quality=88)
+            data.save(os.path.join(out, "%s.%d.png" % (n, g // per)), optimize=True)
+    with open(os.path.join(out, "layers.json"), "w") as f:
+        json.dump({"size": [W, H], "frames": len(got), "per": per,
+                   "layers": {n: {"cell": cells[n], "at": [layers[n][0] for _, layers in got]} for n in names}}, f, separators=(",", ":"))
+    return names
 
 
 def compose(out, names):
@@ -134,6 +174,10 @@ def compose(out, names):
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--strips":
+        views = sorted(glob.glob(os.path.join(sys.argv[2], "v[0-9][0-9]")))
+        print(len(pack_strips(views, sys.argv[3])), "layers of", len(views), "views packed into", sys.argv[3])
+        sys.exit()
     view, out = sys.argv[1], sys.argv[2]
     names = pack(view, out)
     print(len(names), "layers packed into", out)
