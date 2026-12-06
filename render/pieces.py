@@ -1,8 +1,9 @@
-"""The furniture picked on the Pick pieces tab, as 3D pieces for the three room scenes.
+"""The furniture picked on the Pick pieces tab, as 3D pieces for the three room scenes: the pieces ranked first,
+second and third in each of the eleven categories.
 
-Four of them are the maker's own models: Blu Dot publishes a downloads pack with a .3ds file on each product
+Eight of them are the maker's own models: Blu Dot publishes a downloads pack with a .3ds file on each product
 page, and `bludot()` reads those (New Standard 92" sofa, Cursive desk, Open Plan small desk, Keeps dining
-table). They are not redistributed here; fetch_assets.py does not download them either. Put the .3ds files in
+table, Nook bed, Clad dresser, Swole coffee table, Shale credenza). They are not redistributed here; fetch_assets.py does not download them either. Put the .3ds files in
 <assets>/bludot/ yourself. Everything else is modelled here from the stores' photos and listed dimensions, so
 those are likenesses, not the products.
 
@@ -30,6 +31,10 @@ def mats():
             "tweed": pbr("grey tweed", "rough_linen", 0.14, tint="#7d8585", nor=1.6, rough=0.95, sheen=0.4),
             "cane": pbr("cane", "rough_linen", 0.05, tint="#d2b075", nor=5.0, rough=0.8),
             "dark": flat("shadow gap", "#17110c", 0.8),
+            "ivory": pbr("ivory weave", "rough_linen", 0.2, tint="#d9d2c2", nor=1.5, rough=0.95, sheen=0.5),
+            "charcoal": pbr("charcoal weave", "rough_linen", 0.16, tint="#4b4a44", nor=1.6, rough=0.95, sheen=0.4),
+            "moss": pbr("moss velvet", "velour_velvet", 0.35, tint="#55552a", coords="Object", nor=1.0, rough=0.9, sheen=0.9),
+            "steel": flat("dark steel", "#232527", 0.45, metallic=0.6),
         })
     return _P
 
@@ -579,3 +584,210 @@ def sideboard_render():
         for r in range(ribs):
             parts.append(box("render rib", (dw - 0.005, 0.016, rh - 0.004), (xc, -d / 2 + 0.006, z0 + 0.02 + rh * (r + 0.5)), wal, grain="x", bevel=0.0065, segs=3))
     return group("Render sideboard", parts), w, d, h
+
+
+# ================================================================ the third-ranked pieces
+def taper_leg(name, top, foot, s_top, s_foot, mat):
+    """A square leg that tapers from s_top at the point top to s_foot at the point foot. Its ends are cut level."""
+    bm = bmesh.new()
+    rings = []
+    for (x, y, z), sz in ((foot, s_foot), (top, s_top)):
+        h = sz / 2
+        rings.append([bm.verts.new((x + dx * h, y + dy * h, z)) for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    for k in range(4):
+        bm.faces.new((rings[0][k], rings[0][(k + 1) % 4], rings[1][(k + 1) % 4], rings[1][k]))
+    bm.faces.new(rings[0][::-1])
+    bm.faces.new(rings[1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(name, me)
+    col.objects.link(o)
+    mod = o.modifiers.new("bevel", "BEVEL")
+    mod.width, mod.segments, mod.limit_method, mod.harden_normals = 0.004, 2, "ANGLE", True
+    return finish(o, mat, smooth=False)
+
+
+# ---------------------------------------------------------------- Blu Dot's own models
+def bed_nook():
+    """Blu Dot Nook bed, queen, in moss velvet on black feet. The maker's model: a padded platform 8 in off the
+    floor with a headboard whose ends wrap forward. 66 W x 86 L x 33 H in. Returns the root; the head is at +y."""
+    P = mats()
+
+    def mat_for(n, z0, z1, mn):
+        if n.startswith("Foot Asm"):
+            return M["black"]
+        return M["oak"] if n.startswith("Slat") else P["moss"]
+    return bludot("NO1-BDQUEE_Nook_Queen_Bed.3DS", "Nook bed", mat_for)
+
+
+def dresser_clad():
+    """Blu Dot Clad 4 drawer dresser: walnut drawers in a dark steel wrap on steel legs. The maker's model.
+    72 W x 18 D x 28.5 H in. Returns (root, width, depth, height)."""
+    P = mats()
+    root = bludot("CD1-4DCRDZ_Clad_4_Drawer_Dresser.3DS", "Clad dresser", lambda n, z0, z1, mn: M["walnut_obj"] if mn.endswith("#25") else P["steel"])
+    lo, hi = S.bbox(kids(root))
+    return root, hi.x - lo.x, hi.y - lo.y, hi.z
+
+
+def coffee_swole():
+    """Blu Dot Swole coffee table in walnut: an oval top on four fat round legs. The maker's model.
+    52 x 32 x 14 in. Returns (root, height of the top)."""
+    root = bludot("SO1-LRGTBL_Swole_Large_Table.3DS", "Swole coffee table", lambda n, z0, z1, mn: M["walnut_obj"])
+    return root, S.bbox(kids(root))[1].z
+
+
+def sideboard_shale():
+    """Blu Dot Shale credenza with four drawers and one door, in walnut. The maker's model.
+    52 W x 21 D x 36 H in. Returns (root, width, depth, height)."""
+    root = bludot("SH1-4DW1DR_Shale_4_Drawer_1_Door_Credenza.3DS", "Shale credenza", lambda n, z0, z1, mn: M["walnut_obj"])
+    lo, hi = S.bbox(kids(root))
+    return root, hi.x - lo.x, hi.y - lo.y, hi.z
+
+
+# ---------------------------------------------------------------- Thuma's Classic seating
+def _thuma_classic(name, w, d, h, arm_h, seat_h, inner, seats):
+    """Thuma's Classic sofa and club chair share one build: a square walnut post at each corner, rails between
+    them a hand above the floor, padded arms that fill the space between the posts, and loose seat and back
+    cushions in an ivory weave."""
+    P, wal = mats(), M["walnut"]
+    iv = P["ivory"]
+    arm = (w - inner) / 2
+    rail0, rail1, post = 0.20, 0.265, 0.055
+    parts = []
+    for sx in (-1, 1):
+        xo = sx * (w / 2 - post / 2)
+        for y in (-d / 2 + post / 2, d / 2 - post / 2):
+            parts.append(box("classic post", (post, post, arm_h - 0.012), (xo, y, (arm_h - 0.012) / 2), wal, grain="z", bevel=0.012, segs=4))
+        parts.append(box("classic side rail", (0.032, d - 2 * post, rail1 - rail0), (xo, 0, (rail0 + rail1) / 2), wal, grain="y", bevel=0.004, segs=2))
+        parts.append(cushion("classic arm", (arm - 0.012, d - post - 0.03, arm_h - rail1 + 0.004), (sx * (inner / 2 + (arm - 0.012) / 2), post / 2 - 0.005, (arm_h + rail1) / 2 + 0.002), iv, soft=0.035))
+    for y in (-d / 2 + 0.035, d / 2 - 0.035):
+        parts.append(box("classic rail", (w - 2 * post, 0.032, rail1 - rail0), (0, y, (rail0 + rail1) / 2), wal, grain="x", bevel=0.004, segs=2))
+    if w > 1.5:
+        for y in (-d / 2 + 0.06, d / 2 - 0.06):
+            parts.append(box("classic centre leg", (0.05, 0.05, rail0 + 0.01), (0, y, (rail0 + 0.01) / 2), wal, grain="z", bevel=0.008, segs=3))
+    parts.append(box("classic deck", (inner + 0.02, d - 0.10, 0.03), (0, 0, rail1 + 0.005), P["dark"]))
+    parts.append(cushion("classic back panel", (inner + 0.02, 0.10, arm_h - rail1 - 0.02), (0, d / 2 - 0.085, (arm_h + rail1) / 2 - 0.01), iv, soft=0.035))
+    sw = inner / seats
+    seat_d, lean = d - 0.20, 9
+    back_h = h - seat_h + 0.035
+    for k in range(seats):
+        xc = -inner / 2 + sw * (k + 0.5)
+        parts.append(cushion("classic seat", (sw - 0.006, seat_d, seat_h - rail1 - 0.01), (xc, -d / 2 + 0.035 + seat_d / 2, (seat_h + rail1 + 0.01) / 2), iv, soft=0.05))
+        parts.append(cushion("classic back", (sw - 0.006, 0.17, back_h), (xc, d / 2 - 0.235 + math.sin(R(lean)) * back_h / 2, seat_h - 0.03 + back_h / 2 * math.cos(R(lean))), iv,
+                             rot=(R(-lean), 0, 0), soft=0.055))
+    return group(name, parts)
+
+
+def sofa_thuma():
+    """Thuma Classic sofa in ivory on walnut. 80 W x 35.75 D x 30 H in, arms 24.5 in, seat 18 in, 68 in between the arms."""
+    return _thuma_classic("Thuma Classic sofa", 80 * IN, 35.75 * IN, 30 * IN, 24.5 * IN, 18 * IN, 68 * IN, 2)
+
+
+def chair_club():
+    """Thuma Classic club chair in ivory on walnut. 35.25 W x 33.5 D x 30 H in, arms 24.5 in, seat 18 in."""
+    return _thuma_classic("Thuma Classic club chair", 35.25 * IN, 33.5 * IN, 30 * IN, 24.5 * IN, 18 * IN, 23.5 * IN, 1)
+
+
+def chair_lounge_thuma():
+    """Thuma Classic lounge chair in ivory on walnut: a wide flat arm on a front and a back leg down each side, a
+    low stretcher, and a seat and a reclined back pad between them. 31.5 W x 33 D x 29.5 H in, arms 22.5 in,
+    seat 16.5 in."""
+    P, wal = mats(), M["walnut"]
+    w, d, h, arm_h, seat_h = 31.5 * IN, 33 * IN, 29.5 * IN, 22.5 * IN, 16.5 * IN
+    x = w / 2 - 0.05
+    parts = []
+    for sx in (-1, 1):
+        parts.append(box("lounge arm", (0.095, d - 0.02, 0.028), (sx * x, -0.01, arm_h - 0.014), wal, grain="y", bevel=0.008, segs=3))
+        parts.append(box("lounge arm rail", (0.03, d - 0.20, 0.06), (sx * x, 0.0, arm_h - 0.028 - 0.03), wal, grain="y", bevel=0.004, segs=2))
+        for y in (-d / 2 + 0.11, d / 2 - 0.10):
+            parts.append(box("lounge leg", (0.04, 0.07, arm_h - 0.028), (sx * x, y, (arm_h - 0.028) / 2), wal, grain="z", bevel=0.006, segs=3))
+        parts.append(box("lounge stretcher", (0.03, d - 0.21, 0.05), (sx * x, 0.005, 0.17), wal, grain="y", bevel=0.004, segs=2))
+    for y in (-d / 2 + 0.11, d / 2 - 0.10):
+        parts.append(box("lounge cross rail", (2 * x, 0.03, 0.05), (0, y, 0.17 if y > 0 else 0.245), wal, grain="x", bevel=0.004, segs=2))
+    iw = 2 * x - 0.06
+    parts.append(cushion("lounge seat", (iw, 0.64, 0.15), (0, -0.075, seat_h - 0.07), P["ivory"], rot=(R(6), 0, 0), soft=0.05))
+    parts.append(cushion("lounge back", (iw, 0.15, 0.50), (0, 0.255, 0.545), P["ivory"], rot=(R(-22), 0, 0), soft=0.05))
+    return group("Thuma Classic lounge chair", parts)
+
+
+# ---------------------------------------------------------------- the rest
+def nightstand_atten():
+    """Medley Atten nightstand in walnut: an open shelf over one drawer with a small black knob, on a base with
+    an arched front rail and four tapered legs. 20 W x 20 D x 26 H in. Returns (root, width, depth, height)."""
+    P, wal = mats(), M["walnut"]
+    w, d, h, z0, t = 20 * IN, 20 * IN, 26 * IN, 0.25, 0.02
+    open_h = 5 * IN
+    zs = h - t - open_h                         # top of the board between the shelf and the drawer
+    parts = [box("atten top", (w, d, t), (0, 0, h - t / 2), wal, grain="x", bevel=0.003, segs=2),
+             box("atten bottom", (w - 2 * t, d - 0.01, t), (0, 0.005, z0 + t / 2), wal, grain="x"),
+             box("atten shelf", (w - 2 * t, d - 0.02, 0.018), (0, 0.01, zs - 0.009), wal, grain="x"),
+             box("atten back", (w - 2 * t, 0.012, h - z0 - t), (0, d / 2 - 0.006, (h + z0 - t) / 2), wal, grain="x")]
+    for sx in (-1, 1):
+        parts.append(box("atten side", (t, d, h - z0 - t), (sx * (w / 2 - t / 2), 0, (h + z0 - t) / 2), wal, grain="z", bevel=0.003, segs=2))
+        for sy in (-1, 1):
+            parts.append(taper_leg("atten leg", (sx * (w / 2 - 0.035), sy * (d / 2 - 0.035), z0), (sx * (w / 2 - 0.022), sy * (d / 2 - 0.022), 0.0), 0.04, 0.022, M["walnut_obj"]))
+        parts.append(box("atten side rail", (0.02, d - 0.10, 0.035), (sx * (w / 2 - 0.035), 0, z0 - 0.0175), wal, grain="y", bevel=0.003, segs=2))
+    dh = zs - 0.018 - z0 - t - 0.006
+    parts.append(box("atten drawer", (w - 2 * t - 0.006, 0.018, dh), (0, -d / 2 + 0.011, z0 + t + 0.003 + dh / 2), wal, grain="x", bevel=0.002, segs=2))
+    parts.append(cyl("atten knob", 0.011, 0.011, 0.018, (0, -d / 2 - 0.007, z0 + t + 0.003 + dh * 0.62), P["dark"], rot=(R(90), 0, 0), verts=24))
+    arch = arc_slab("atten arch", w - 0.10, 0.035, 0.02, 0.035, wal)
+    arch.rotation_euler = (R(90), 0, 0)
+    arch.location = (0, -d / 2 + 0.035, z0 - 0.055)
+    parts.append(arch)
+    return group("Atten nightstand", parts), w, d, h
+
+
+def desk_kendall():
+    """EQ3 Kendall desk: a walnut-veneer top on a thin black steel frame with a low stretcher. 54 W x 30 D x 30 H in."""
+    w, d, h, t, s = 54 * IN, 30 * IN, 30 * IN, 0.03, 0.02
+    blk = M["black"]
+    x, y = w / 2 - 0.09, d / 2 - 0.06
+    parts = [box("kendall top", (w, d, t), (0, 0, h - t / 2), M["walnut"], grain="x", bevel=0.003, segs=2)]
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            parts.append(box("kendall leg", (s, s, h - t), (sx * x, sy * y, (h - t) / 2), blk))
+        parts.append(box("kendall end rail", (s, 2 * y, s), (sx * x, 0, h - t - s / 2), blk))
+        parts.append(box("kendall low end rail", (s, 2 * y, s), (sx * x, 0, 0.13), blk))
+    for sy in (-1, 1):
+        parts.append(box("kendall rail", (2 * x, s, s), (0, sy * y, h - t - s / 2), blk))
+    parts.append(box("kendall stretcher", (2 * x, s, s), (0, y, 0.13), blk))
+    return group("Kendall desk", parts)
+
+
+def table_adira():
+    """Mid in Mod Adira dining table in walnut: a plain rectangular top on an apron and four square legs that taper
+    and lean out toward the corners. 86.6 x 39.4 x 29.5 in. Returns (root, width, depth, top height)."""
+    wal, legs = M["walnut"], M["walnut_obj"]
+    w, d, top, t = 86.6 * IN, 39.4 * IN, 29.5 * IN, 0.03
+    parts = [box("adira top", (w, d, t), (0, 0, top - t / 2), wal, grain="x", bevel=0.005, segs=3)]
+    ax, ay = w / 2 - 0.20, d / 2 - 0.13
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            parts.append(taper_leg("adira leg", (sx * ax, sy * ay, top - t), (sx * (ax + 0.085), sy * (ay + 0.045), 0.0), 0.075, 0.042, legs))
+        parts.append(box("adira end apron", (0.022, 2 * ay - 0.07, 0.075), (sx * ax, 0, top - t - 0.0375), wal, grain="y", bevel=0.003, segs=2))
+    for sy in (-1, 1):
+        parts.append(box("adira apron", (2 * ax - 0.07, 0.022, 0.075), (0, sy * ay, top - t - 0.0375), wal, grain="x", bevel=0.003, segs=2))
+    return group("Adira table", parts), w, d, top
+
+
+def chair_malone():
+    """Mid in Mod Malone dining arm chair in dark walnut and charcoal: the side frame is a Z, with a back leg that
+    leans forward up to a short arm, and the arm runs back to a padded back rest. Padded seat.
+    20.25 W x 22.75 D x 30 H in, seat 18 in high. Faces -y."""
+    P, wal, legs = mats(), M["walnut"], M["walnut_obj"]
+    x, parts = 0.235, []
+    for sx in (-1, 1):
+        parts.append(leg_between("malone front leg", (sx * x, -0.195, 0.43), (sx * (x + 0.006), -0.225, 0.0), 0.018, 0.012, legs))
+        parts.append(leg_between("malone back leg", (sx * x, -0.015, 0.655), (sx * (x + 0.006), 0.31, 0.0), 0.019, 0.012, legs))
+        parts.append(bar("malone arm", (sx * x, -0.06, 0.662), (sx * x, 0.215, 0.674), 0.045, 0.022, wal, bevel=0.007))
+        parts.append(box("malone side rail", (0.022, 0.40, 0.04), (sx * x, 0.0, 0.405), wal, grain="y", bevel=0.004))
+    for y in (-0.19, 0.19):
+        parts.append(box("malone cross rail", (2 * x, 0.022, 0.04), (0, y, 0.405), wal, grain="x", bevel=0.004))
+    parts.append(slab("malone seat", oval(x + 0.008, 0.23, power=4.5), 0.055, 0.46, P["charcoal"], bevel=0.02))
+    back = slab("malone back", oval(x - 0.02, 0.105, power=3.2), 0.05, 0.05, P["charcoal"], bevel=0.02)
+    back.location = (0, 0.265, 0.65)
+    back.rotation_euler = (R(81), 0, 0)
+    parts.append(back)
+    return group("Malone chair", parts)

@@ -165,38 +165,45 @@ table, living room chair, dining table, dining chairs, sideboard).
 ### Rooms rebuilt from the picks
 
 All eleven categories were ranked, and the three rooms now hold the pieces
-that came first and second.
+that came first, second and third.
 
-- `render/pieces.py` builds the 22 pieces. Four are the maker's own models:
+- `render/pieces.py` builds the 33 pieces. Eight are the maker's own models:
   Blu Dot publishes a downloads pack with a `.3ds` file on each product
   page (New Standard 92 in sofa, Cursive desk, Open Plan small desk, Keeps
-  dining table). `render/tds.py` reads them, since this Blender build has no
+  dining table, Nook bed, Clad dresser, Swole coffee table, Shale
+  credenza). `render/tds.py` reads them, since this Blender build has no
   `.3ds` importer. The files are Blu Dot's, so they are not committed and
   `fetch_assets.py` does not fetch them: put them in `<assets>/bludot/`.
-  The other eighteen pieces are modelled from the stores' photos and listed
+  The other 25 pieces are modelled from the stores' photos and listed
   sizes. They are likenesses.
-- Each scene takes `--a 1|2 --b 1|2` in place of its old switches. 1 shows
-  the first-ranked pieces and 2 the second-ranked ones.
-  - Living room (`scene_real.py`): a is the sofa (New Standard / Kendra), b
-    is the lounge chair and coffee table (Eim and Iris / Addie and Beam).
-    Walls are white.
-  - Bedroom (`scene_bedroom.py`): a is the bed (Marcel / Thuma Classic), b
-    is everything else (Stadium dresser, Leif nightstands, Adalyn chair and
-    Cursive desk / Marcel dresser, Avocado nightstands, Ridge chair and Open
-    Plan desk). A pair of nightstands replaces the nightstand and round
-    table, the desk stands under the window where the bookshelf was, and the
-    dresser moved past the foot of the bed.
+- Each scene takes `--a 1|2|3 --b 1|2|3` in place of its old switches. 1
+  shows the first-ranked pieces, 2 the second-ranked and 3 the third-ranked.
+  - Living room (`scene_real.py`): a is the sofa (New Standard / Kendra /
+    Thuma Classic), b is the lounge chair and coffee table (Eim and Iris /
+    Addie and Beam / Thuma Classic lounge chair and Swole). Walls are white.
+  - Bedroom (`scene_bedroom.py`): a is the bed (Marcel / Thuma Classic /
+    Nook), b is everything else (Stadium dresser, Leif nightstands, Adalyn
+    chair and Cursive desk / Marcel dresser, Avocado nightstands, Ridge
+    chair and Open Plan desk / Clad dresser, Atten nightstands, Thuma
+    Classic club chair and Kendall desk). A pair of nightstands replaces
+    the nightstand and round table, the desk stands under the window where
+    the bookshelf was, and the dresser moved past the foot of the bed.
   - Dining room (`scene_dining.py`): a is the table (Keeps, 100 in / Danu,
-    84 in), b is the chairs and sideboard (Piper and Plank / Studio and
-    Render). Six chairs either way.
+    84 in / Adira, 87 in), b is the chairs and sideboard (Piper and Plank /
+    Studio and Render / Malone and Shale). Six chairs either way.
 - Stills are published as `app/render/pk-<liv|bed|din>-<a><b>.jpg` and
   walkaround frames as `viewer/frames-pk-<liv|bed|din>-<a><b>/`; neither is
   committed. `SHOTS` and `WALKS` in `app/room.js`, and `ready` in
-  `viewer/index.html`, list what has been rendered and published.
-- On the Room drafts tab the cards for these pieces show the two products
+  `viewer/index.html`, list what has been rendered and published. A
+  combination that is not there yet shows the nearest one that is.
+- On the Room drafts tab the cards for these pieces show the three products
   (photo, store, price, link) and say which are the maker's model and which
   are likenesses. The sections above describe the earlier drafts, whose
   scene code is in the history of these files.
+- To add a fourth round: add the builders to `pieces.py`, a fourth entry to
+  each tuple of builders in the three scenes, a fourth value to the toggle
+  maps, `goods` lists, plans and `nth(...)` lists in `app/room.js`, and to
+  `opts`, `ready` and the plan in `viewer/index.html`.
 
 Next: the real room sizes. The 100 in table and the bedroom with a desk
 both fill the assumed rooms.

@@ -1,10 +1,11 @@
 """The dining room, rendered with the pieces picked on the Pick pieces tab.
 
     python render/scene_dining.py --assets <asset dir> --tex <art dir> --out dining.png
-                                  [--width 1920 --samples 400] [--a 1|2] [--b 1|2] [--orbit-dir <folder> ...]
+                                  [--width 1920 --samples 400] [--a 1|2|3] [--b 1|2|3] [--orbit-dir <folder> ...]
 
---a picks the table (1: Blu Dot Keeps, 100 in; 2: Medley Danu, 84 in). --b picks the chairs and the sideboard
-(1: Mid in Mod Piper chairs and EQ3 Plank sideboard; 2: Thuma Studio chairs and Mid in Mod Render sideboard).
+--a picks the table (1: Blu Dot Keeps, 100 in; 2: Medley Danu, 84 in; 3: Mid in Mod Adira, 87 in). --b picks the
+chairs and the sideboard (1: Mid in Mod Piper chairs and EQ3 Plank sideboard; 2: Thuma Studio chairs and Mid in
+Mod Render sideboard; 3: Mid in Mod Malone arm chairs and Blu Dot Shale credenza).
 All of them come from pieces.py. The layout is that of draft 2, which followed the dining-room votes: a long
 wooden table, low open-backed chairs along its sides, a bare floor and one large drawing.
 
@@ -23,7 +24,7 @@ from scene_real import IN, M, R, Vector, bmesh, bpy, box, col, curve_tube, cyl, 
 
 import pieces as P  # noqa: E402
 
-A1, B1 = S.A1, S.B1                          # True: the first-ranked pieces. False: the second-ranked ones.
+PA, PB = S.PA, S.PB                          # the rank each switch shows: 1, 2 or 3
 
 S.ROOM_W, S.ROOM_D = 156 * IN, 3.5          # 13 ft along the sideboard wall, 11.5 ft deep
 S.WINDOW = (-2.9, -1.1, 0.9, 2.25)
@@ -39,19 +40,20 @@ D_ = {
 
 # ---------------------------------------------------------------- table and chairs
 def table_and_chairs():
-    """First-ranked table: Blu Dot's Keeps, 100 in (the maker's own model). Second: Medley's Danu, 84 in.
-    First-ranked chairs: Mid in Mod's Piper. Second: Thuma's Studio chair. Three along each long side."""
-    if A1:
+    """First-ranked table: Blu Dot's Keeps, 100 in (the maker's own model). Second: Medley's Danu, 84 in. Third:
+    Mid in Mod's Adira, 87 in. First-ranked chairs: Mid in Mod's Piper. Second: Thuma's Studio chair. Third: Mid in
+    Mod's Malone arm chair, which is deeper and wider. Three along each long side."""
+    if PA == 1:
         root = P.put(P.table_keeps(), TX, TY)
         lo, hi = S.bbox(P.kids(root))
         tw, td, top = hi.x - lo.x, hi.y - lo.y, hi.z
     else:
-        root, tw, td, top = P.table_danu()
+        root, tw, td, top = P.table_danu() if PA == 2 else P.table_adira()
         P.put(root, TX, TY)
     print("table %.2f x %.2f, top at %.2f" % (tw, td, top))
-    master = P.chair_piper() if B1 else P.chair_studio()
-    side = td / 2 + 0.085
-    gap = 0.70 if A1 else 0.60
+    master = (P.chair_piper, P.chair_studio, P.chair_malone)[PB - 1]()
+    side = td / 2 + (0.14 if PB == 3 else 0.085)
+    gap = (0.70, 0.57 if PB == 3 else 0.60, 0.66)[PA - 1]
     seats = [(TX - gap, TY + side, R(3)), (TX + 0.01, TY + side + 0.01, R(-2)), (TX + gap + 0.01, TY + side + 0.02, R(-4)),
              (TX - gap - 0.01, TY - side, R(180 - 3)), (TX - 0.01, TY - side - 0.02, R(180 + 2)), (TX + gap - 0.01, TY - side - 0.11, R(180 + 8))]
     for i, (x, y, yaw) in enumerate(seats):
@@ -69,9 +71,9 @@ def table_and_chairs():
 # ---------------------------------------------------------------- sideboard wall
 def sideboard(books):
     """First-ranked: EQ3's Plank sideboard with a slatted sliding door. Second: Mid in Mod's Render fluted sideboard.
-    On it: the green lamp, a bowl of pears, a small framed plate leaning on the wall (see art) and, where there is
+    Third: Blu Dot's Shale credenza (the maker's own model), which is a foot taller. On it: the green lamp, a bowl of pears, a small framed plate leaning on the wall (see art) and, where there is
     room, two books. Returns its width and height."""
-    root, w, d, top = P.sideboard_plank() if B1 else P.sideboard_render()
+    root, w, d, top = (P.sideboard_plank, P.sideboard_render, P.sideboard_shale)[PB - 1]()
     yc = -0.012 - d / 2
     P.put(root, W / 2, yc)
     wide = w > 1.5
