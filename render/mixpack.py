@@ -6,10 +6,10 @@
 The view folder holds base.png and, for each layer, <name>.png, <name>.aux.png and <name>.json. Written out:
 
     base.jpg        the room with every slot empty
-    <name>.jpg      the layer's crop of the picture: its pieces in the room
-    <name>.png      the same crop as data. Red: how much of the pixel the pieces cover. Green: their distance from
+    <sheet>.jpg     the layers of one slot, one under the other: each layer's crop of the picture, its pieces in the room
+    <sheet>.png     the same crops as data. Red: how much of the pixel the pieces cover. Green: their distance from
                     the camera, 1 (near) to 255 (far). Blue: the shadow they throw on the room, 255 for none.
-    layers.json     {"size": [w, h], "layers": {name: [x, y, w, h]}}
+    layers.json     {"size": [w, h], "layers": {name: [x, y, w, h]}, "in": {name: [sheet, y in the sheet]}}
 
 --strips packs the views of a walkaround, five to a file side by side: base.<g>.jpg, <name>.<g>.jpg and .png,
 and a layers.json that gives each layer's cell size and its crop in every view.
@@ -104,16 +104,42 @@ def read_view(view):
     return base, layers
 
 
+def sheets(layers, most=13):
+    """Which sheet each layer goes in, and how far down it: {name: [sheet, y]}, and each sheet's size. The layers of
+    one slot share a sheet (sofa-1 ... sofa-5 are in sheet "sofa"); a slot with more than `most` gets several."""
+    groups = {}
+    for name in sorted(layers):
+        groups.setdefault(name.split("-")[0], []).append(name)
+    where, sizes = {}, {}
+    for slot, names in groups.items():
+        n = -(-len(names) // most)
+        per = -(-len(names) // n)
+        for k in range(n):
+            sheet, y = slot if n == 1 else "%s.%d" % (slot, k + 1), 0
+            for name in names[k * per:(k + 1) * per]:
+                where[name] = [sheet, y]
+                y += -(-layers[name][0][3] // 16) * 16              # on a 16 pixel grid, so JPEG blocks do not straddle two layers
+            sizes[sheet] = (-(-max(layers[m][0][2] for m in names[k * per:(k + 1) * per]) // 16) * 16, y)
+    return where, sizes
+
+
 def pack(view, out):
     """One view: a still."""
     os.makedirs(out, exist_ok=True)
     base, layers = read_view(view)
     base.save(os.path.join(out, "base.jpg"), quality=90)
-    for name, (rect, col, data) in layers.items():
-        col.save(os.path.join(out, name + ".jpg"), quality=90)
-        Image.fromarray(data, "RGB").save(os.path.join(out, name + ".png"), optimize=True)
+    where, sizes = sheets(layers)
+    for sheet, size in sizes.items():
+        col = Image.new("RGB", size)
+        data = Image.new("RGB", size, (0, 255, 255))
+        for name, (s, y) in where.items():
+            if s == sheet:
+                col.paste(layers[name][1], (0, y))
+                data.paste(Image.fromarray(layers[name][2], "RGB"), (0, y))
+        col.save(os.path.join(out, sheet + ".jpg"), quality=90)
+        data.save(os.path.join(out, sheet + ".png"), optimize=True)
     with open(os.path.join(out, "layers.json"), "w") as f:
-        json.dump({"size": list(base.size), "layers": {name: v[0] for name, v in layers.items()}}, f, separators=(",", ":"))
+        json.dump({"size": list(base.size), "layers": {name: v[0] for name, v in layers.items()}, "in": where}, f, separators=(",", ":"))
     return list(layers)
 
 
@@ -154,8 +180,9 @@ def compose(out, names):
     got = []
     for name in names:
         x, y, w, h = info["layers"][name]
-        col = np.asarray(Image.open(os.path.join(out, name + ".jpg")).convert("RGB")).astype(np.float64)
-        data = np.asarray(Image.open(os.path.join(out, name + ".png")).convert("RGB")).astype(np.float64)
+        sheet, sy = info["in"][name]
+        col = np.asarray(Image.open(os.path.join(out, sheet + ".jpg")).convert("RGB")).astype(np.float64)[sy:sy + h, :w]
+        data = np.asarray(Image.open(os.path.join(out, sheet + ".png")).convert("RGB")).astype(np.float64)[sy:sy + h, :w]
         room[y:y + h, x:x + w] *= data[..., 2:3] / 255.0
         got.append((float(np.median(data[..., 1][data[..., 0] > 128])) if (data[..., 0] > 128).any() else 255.0, x, y, w, h, col, data))
     pieces = np.zeros((H, W, 3))

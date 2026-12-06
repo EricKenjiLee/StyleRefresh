@@ -1,8 +1,9 @@
 /* Puts a picture of a room together from separately rendered pieces, so any piece can stand with any other.
-   A folder (see render/mixpack.py) holds base.jpg, the room with every slot empty, and for each piece
-   <name>.jpg, its crop of the picture, and <name>.png, the same crop as data: red is how much of the pixel the
-   piece covers, green its distance from the camera (1 near to 255 far), blue the shadow it throws on the room.
-   layers.json says where each crop sits: {"size": [w, h], "layers": {name: [x, y, w, h]}}.
+   A folder (see render/mixpack.py) holds base.jpg, the room with every slot empty, and for each slot a sheet of
+   its pieces one under the other: <sheet>.jpg, each piece's crop of the picture, and <sheet>.png, the same crops
+   as data: red is how much of the pixel the piece covers, green its distance from the camera (1 near to 255 far),
+   blue the shadow it throws on the room. layers.json says where each crop sits in the picture and in its sheet:
+   {"size": [w, h], "layers": {name: [x, y, w, h]}, "in": {name: [sheet, y]}}.
 
    Mix.show(canvas, folder, names) draws base.jpg darkened by every piece's shadow, then the pieces over it,
    farthest first, pixel by pixel. It resolves to {missing: [names not in the folder yet]}.
@@ -70,10 +71,11 @@ async function show(canvas, folder, names) {
   const mine = {}; turn.set(canvas, mine);
   const meta = await info(folder), [W, H] = meta.size;
   const have = names.filter(n => meta.layers[n]), missing = names.filter(n => !meta.layers[n]);
-  const [baseIm, ...ims] = await Promise.all([image(folder + 'base.jpg'), ...have.flatMap(n => [image(folder + n + '.jpg'), image(folder + n + '.png')])]);
+  const at = n => meta.in[n];                                // [sheet, how far down it]
+  const [baseIm, ...ims] = await Promise.all([image(folder + 'base.jpg'), ...have.flatMap(n => [image(folder + at(n)[0] + '.jpg'), image(folder + at(n)[0] + '.png')])]);
   if (turn.get(canvas) !== mine) return { missing, stale: true };
-  const parts = have.map((n, k) => { const [x, y, w, h] = meta.layers[n], data = pixels(ims[2 * k + 1], 0, 0, w, h);
-    return { x, y, w, h, col: pixels(ims[2 * k], 0, 0, w, h), data, depth: depthOf(data) }; });
+  const parts = have.map((n, k) => { const [x, y, w, h] = meta.layers[n], data = pixels(ims[2 * k + 1], 0, at(n)[1], w, h);
+    return { x, y, w, h, col: pixels(ims[2 * k], 0, at(n)[1], w, h), data, depth: depthOf(data) }; });
   const base = await once(folder + 'base#px', async () => ({ W, H, data: pixels(baseIm, 0, 0, W, H) }));
   compose(canvas, base, parts);
   return { missing };

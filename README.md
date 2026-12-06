@@ -199,8 +199,9 @@ can stand with any other.
     pieces cover (things standing in front of them cut it away) and how far they are from the camera. With no
     `--layer` it renders the room with every slot empty.
   - `render/mixpack.py <view folder> <out folder>` turns those into what the page loads: `base.jpg`, and for
-    each layer a `.jpg` (colour) and a `.png` (coverage, depth and the shadow the piece throws on the room),
-    with `layers.json` saying where each crop sits.
+    each slot a sheet of its layers one under the other, as a `.jpg` (colour) and a `.png` (coverage, depth and
+    the shadow the piece throws on the room), with `layers.json` saying where each crop sits in the picture and
+    in its sheet. Sheets rather than a pair of files per layer because an artifact holds 512 files at most.
   - `app/mix.js` draws the base, darkens it by each chosen piece's shadow, and lays the pieces over it from the
     farthest to the nearest, pixel by pixel. A piece throws its shadow on the room but not on another piece.
   - The layers are `sofa-K`, `coffee-K`, `chair-K` in the living room; `bed-K`, `nightstand-K` (and
