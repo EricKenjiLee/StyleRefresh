@@ -149,12 +149,16 @@ td.u { color: var(--leaf); } td.d { color: var(--rust); }
   .stagecol { padding: 12px 16px; }
   .caption .hint { margin-left: 0; }
   .keys { display: none; }
+  .top { gap: 10px 20px; }
+  .tabs { max-width: 100%; overflow-x: auto; }
+  .tab { white-space: nowrap; padding: 6px 11px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .vote, .chip, .tab, .card { transition: border-color .12s, background-color .12s, color .12s; }
 }
 </style>
 <link rel="stylesheet" href="room.css">
+<link rel="stylesheet" href="duel.css">
 </head>
 <body>
 <div class="app">
@@ -165,6 +169,7 @@ td.u { color: var(--leaf); } td.d { color: var(--rust); }
       <button class="tab" id="tab-rated" data-view="rated">Rated</button>
       <button class="tab" id="tab-taste" data-view="taste">Taste profile</button>
       <button class="tab" id="tab-room" data-view="room">Room drafts</button>
+      <button class="tab" id="tab-pieces" data-view="pieces">Pick pieces</button>
     </nav>
     <div class="status" id="status" data-state="loading" role="status"><span class="dot"></span><span id="status-text">Loading your votes</span></div>
   </header>
@@ -213,6 +218,7 @@ td.u { color: var(--leaf); } td.d { color: var(--rust); }
     <section class="view page" id="view-rated" hidden></section>
     <section class="view page" id="view-taste" hidden></section>
     <section class="view page" id="view-room" hidden></section>
+    <section class="view page" id="view-pieces" hidden></section>
   </main>
 </div>
 
@@ -221,7 +227,7 @@ td.u { color: var(--leaf); } td.d { color: var(--rust); }
 (() => {
 'use strict';
 const ALL = window.PHOTOS || [];
-// Two decks share one ratings store. Living-space plates are numbered 1, 2, 3; bedroom plates B1, B2, B3.
+// Three decks share one ratings store. Living-space plates are numbered 1, 2, 3; bedroom plates B1, B2, B3; dining plates D1, D2, D3.
 const DECKS = {
   living: { label: 'Living spaces', noun: 'living spaces', pinHint: 'Click the sofa, the lamp, the rug, whatever you would take home or leave behind.',
     tags: ['Colors', 'Wall color', 'Wood tones', 'Natural light', 'Lamps and lighting', 'Seating', 'Books and shelving', 'Art on the walls', 'Plants', 'Rugs and textiles', 'Layout', 'Amount of stuff', 'Overall mood'],
@@ -229,13 +235,17 @@ const DECKS = {
   bedroom: { label: 'Bedrooms', noun: 'bedrooms', pinHint: 'Click the bed, the bedding, a lamp, the art over the headboard, whatever you would take home or leave behind.',
     tags: ['Colors', 'Wall color', 'Wood tones', 'Natural light', 'Lamps and lighting', 'Bed and headboard', 'Bedding and pillows', 'Nightstands and storage', 'Art on the walls', 'Plants', 'Rugs and textiles', 'Curtains', 'Layout', 'Amount of stuff', 'Overall mood'],
     cats: ['Bed or headboard', 'Bedding', 'Nightstand', 'Storage', 'Lighting', 'Rug or textile', 'Art or decor', 'Plant', 'Finish or color', 'Other'] },
+  dining: { label: 'Dining rooms', noun: 'dining rooms', pinHint: 'Click the table, a chair, the light over the table, the sideboard, whatever you would take home or leave behind.',
+    tags: ['Colors', 'Wall color', 'Wood tones', 'Natural light', 'Lamps and lighting', 'Table', 'Chairs', 'Sideboard and storage', 'Art on the walls', 'Plants', 'Rugs and textiles', 'Layout', 'Amount of stuff', 'Overall mood'],
+    cats: ['Table', 'Chair or bench', 'Storage', 'Lighting', 'Rug or textile', 'Art or decor', 'Plant', 'Finish or color', 'Other'] },
 };
-const deckOf = p => (p.deck === 'bedroom' ? 'bedroom' : 'living');
+const PREFIX = { living: '', bedroom: 'B', dining: 'D' };
+const deckOf = p => (DECKS[p.deck] ? p.deck : 'living');
 const TAGS = [...new Set(Object.values(DECKS).flatMap(d => d.tags))];
 const CATS = [...new Set(Object.values(DECKS).flatMap(d => d.cats))];
 const LS_KEY = 'stylerefresh.ratings.v1';
-const counts = { living: 0, bedroom: 0 };
-const byId = new Map(ALL.map(p => { const d = deckOf(p), n = ++counts[d]; return [p.id, Object.assign(p, { plate: d === 'bedroom' ? 'B' + n : n })]; }));
+const counts = { living: 0, bedroom: 0, dining: 0 };
+const byId = new Map(ALL.map(p => { const d = deckOf(p), n = ++counts[d]; return [p.id, Object.assign(p, { plate: PREFIX[d] ? PREFIX[d] + n : n })]; }));
 let deck = 'bedroom';
 try { const d = localStorage.getItem('stylerefresh.deck'); if (d && DECKS[d]) deck = d; } catch (e) { /* ignore */ }
 if (!counts[deck]) deck = 'living';
@@ -458,7 +468,7 @@ function renderRated() {
   const f = (key, label) => h('button', { class: 'chip', 'aria-pressed': state.filter === key, onclick: () => { state.filter = key; renderRated(); } }, label);
   $('view-rated').replaceChildren(h('div', { class: 'wrap' },
     h('div', { class: 'seg2' }, deckSwitch()),
-    h('p', { class: 'lede' }, deck === 'bedroom' ? 'Bedrooms you have rated' : 'Rooms you have rated'),
+    h('p', { class: 'lede' }, deck === 'living' ? 'Rooms you have rated' : DECKS[deck].label + ' you have rated'),
     h('p', { class: 'sub' }, 'Open any room to change your vote or add pins.'),
     h('div', { class: 'filters' }, f('up', 'Upvoted'), f('down', 'Downvoted'), f('notes', 'With pins or notes')),
     list.length ? h('div', { class: 'grid' }, list.map(p => { const r = state.ratings[p.id];
@@ -509,10 +519,10 @@ function renderTaste() {
   const synced = state.db && state.dbState === 'ok';
   $('view-taste').replaceChildren(h('div', { class: 'wrap' },
     h('div', { class: 'seg2' }, deckSwitch()),
-    h('p', { class: 'lede' }, (rated < 40 ? 'Your taste so far' : 'Your taste profile') + (deck === 'bedroom' ? ': bedrooms' : '')),
+    h('p', { class: 'lede' }, (rated < 40 ? 'Your taste so far' : 'Your taste profile') + (deck === 'living' ? '' : ': ' + DECKS[deck].noun)),
     h('p', { class: 'sub' }, rated < 40 ? 'About 40 votes gives Claude enough to design from. You have ' + rated + '. Pins and notes count for more than votes, so leave them wherever a piece catches your eye.'
       : 'That is plenty to design from. Keep going if you are enjoying it, or head back to the chat.'),
-    h('div', { class: 'tiles' }, tile(t.seen + ' / ' + PHOTOS.length, deck === 'bedroom' ? 'bedrooms seen' : 'rooms seen'), tile(t.up, 'upvoted'), tile(t.down, 'downvoted'), tile(t.pins.length, 'pieces pinned')),
+    h('div', { class: 'tiles' }, tile(t.seen + ' / ' + PHOTOS.length, deck === 'living' ? 'rooms seen' : DECKS[deck].noun + ' seen'), tile(t.up, 'upvoted'), tile(t.down, 'downvoted'), tile(t.pins.length, 'pieces pinned')),
     h('div', { class: 'callout' },
       h('p', null, synced ? 'When you are ready, go back to the chat and tell Claude you have finished rating. Claude reads your votes, pins and notes from here directly.'
         : 'Your votes are saved in this browser only, so Claude cannot read them from here. Copy your feedback and paste it into the chat.'),
@@ -532,7 +542,7 @@ function renderTaste() {
 }
 
 /* ---------- shell ---------- */
-const VIEWS = ['rate', 'rated', 'taste', 'room'];
+const VIEWS = ['rate', 'rated', 'taste', 'room', 'pieces'];
 let view = 'rate';
 function show(v) { if (location.hash !== '#' + v) location.hash = v; else route(); }
 function route() {
@@ -561,6 +571,7 @@ function render() {
   for (const v of VIEWS) { $('view-' + v).hidden = v !== view; $('tab-' + v).setAttribute('aria-current', v === view ? 'page' : 'false'); }
   renderCounts(); renderStatus();
   if (view === 'rate') renderRate(); else if (view === 'rated') renderRated(); else if (view === 'taste') renderTaste();
+  else if (view === 'pieces') { if (window.Duels) window.Duels.mount($('view-pieces')); }
   else if (window.RoomDraft) window.RoomDraft.mount($('view-room'));
 }
 
@@ -592,6 +603,11 @@ route();
 })();
 </script>
 <script src="room.js"></script>
-<script>if (window.RoomDraft && !document.getElementById('view-room').hidden) window.RoomDraft.mount(document.getElementById('view-room'));</script>
+<script src="goods.js"></script>
+<script src="duel.js"></script>
+<script>
+if (window.RoomDraft && !document.getElementById('view-room').hidden) window.RoomDraft.mount(document.getElementById('view-room'));
+if (window.Duels && !document.getElementById('view-pieces').hidden) window.Duels.mount(document.getElementById('view-pieces'));
+</script>
 </body>
 </html>
