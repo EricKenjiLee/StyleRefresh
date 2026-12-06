@@ -259,7 +259,7 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
     badge.textContent = text;
     slider.value = idx;
     slider.setAttribute('aria-valuetext', text);
-    canvas.setAttribute('aria-label', 'Rendered view of the ' + R.name.toLowerCase() + ' with the ' + R.a.opts[pick[room][0]][1] + ' and ' +
+    canvas.setAttribute('aria-label', 'Rendered view of the ' + R.name.toLowerCase() + ' with the ' + R.a.opts[pick[room][0]][1] + ', and the ' +
       R.b.opts[pick[room][1]][1] + ', ' + text.charAt(0).toLowerCase() + text.slice(1));
     var c = camAt(pos), cam = document.getElementById('cam'), sight = document.getElementById('sight');
     cam.setAttribute('cx', c[0].toFixed(1)); cam.setAttribute('cy', c[1].toFixed(1));
@@ -346,11 +346,11 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
     }));
     var waiting = Object.keys(R.ready).filter(function (c) { return !R.ready[c]; }).map(function (c) {
       var p = c.split('-');
-      return R.a.opts[p[0]][1] + ' and ' + R.b.opts[p[1]][1];
+      return 'the ' + R.a.opts[p[0]][1] + ' with the ' + R.b.opts[p[1]][1];
     });
     var note = document.getElementById('pending');
     note.hidden = !waiting.length;
-    note.textContent = 'Still rendering for this room: ' + waiting.join(', ') + '. Each one is switched on here when its views are finished.';
+    note.textContent = 'Still rendering for this room: ' + waiting.join('; ') + '. Each one is switched on here when its views are finished.';
     Object.keys(ROOMS).forEach(function (id) { document.getElementById('plan-' + id).toggleAttribute('hidden', id !== room); });
     var plan = document.getElementById('plan-' + room);
     Array.prototype.forEach.call(plan.querySelectorAll('[data-a], [data-b]'), function (el) {     // the pieces that belong to one switch value
