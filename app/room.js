@@ -587,7 +587,13 @@ function applyChoices() {
   window.Mix.show(cv, 'render/mix/' + R.mix + '/', Object.values(layers)).then(r => { if (r.stale) return;
     const out = Object.keys(layers).filter(k => r.missing.includes(layers[k]));
     tell(out.length ? 'Still rendering, so left out of the picture for now: ' + out.join(', ') + '.' : ''); },
-    () => tell('The picture could not be loaded. Reload the page to try again.'));
+    () => {            // this room's layers are not published yet: show the whole render of the first picks
+      const im = new Image();
+      im.onload = () => { cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.getContext('2d').drawImage(im, 0, 0);
+        cv.setAttribute('aria-label', 'Rendered view of the room with your first picks');
+        tell('The pieces of this room are still being rendered one at a time, so for now the picture shows your first picks whatever the switches say.'); };
+      im.onerror = () => tell('The picture could not be loaded. Reload the page to try again.');
+      im.src = 'render/pk-' + R.mix + '-11.jpg'; });
 }
 function toggle([field, label, options]) {
   const key = ROOMS[room].pre + 'choices', c = get(key);
