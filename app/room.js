@@ -656,7 +656,7 @@ function build() {
     h('figure', { class: 'render' }, h('canvas', { id: 'render-img', width: 1600, height: 1000, role: 'img' }),
       h('p', { class: 'savenote', id: 'render-pending', hidden: true }),
       h('figcaption', { class: 'cap' }, R.renderCap,
-        R.walk ? h('a', { href: WALK, target: '_blank', rel: 'noopener' }, 'Walk around this room') : null, R.walk ? (R.walkNote || ' to see it from other angles. For now it shows your first picks only.') : null)),
+        R.walk ? h('a', { href: WALK, target: '_blank', rel: 'noopener' }, 'Walk around this room') : null, R.walk ? (R.walkNote || ' to see it from other angles. Each piece can be changed there too.') : null)),
     holder,
     h('p', { class: 'cap' }, R.sketchCap),
     h('ul', { class: 'swatches' }, R.swatches.map(sw)),

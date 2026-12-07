@@ -209,8 +209,11 @@ can stand with any other.
     T with chairs C, since the chairs stand where the table puts them) and `sideboard-K` in the dining room. The
     art that hangs by a piece's size (the Cajal over the dresser, the two frames at the sideboard) is in its layer.
   - They are published as `app/render/mix/<liv|bed|din>/` and are not committed.
-- The walkaround (`viewer/`) still shows whole renders, `viewer/frames-pk-<liv|bed|din>-<a><b>/`, of the first
-  picks only. Layers for it are the next step: `--mix-views orbit` renders them for the 25 views.
+- The walkaround (`viewer/`) uses the same layers, rendered for its 25 views with `--mix-views orbit` and packed
+  by `mixpack.py --strips` into `viewer/mix-<liv|bed|din>/` (not committed). The living room is done: every sofa,
+  coffee table and lounge chair can be changed on its own from any angle. A room with no `mix-<room>/layers.json`
+  yet falls back to whole renders of the first picks, `viewer/frames-pk-<bed|din>-11/`; the bedroom and the dining
+  room are being rendered.
 - On the Room drafts tab the cards for these pieces show the five products (photo, store, price, link) and say
   which are the maker's model and which are likenesses. The sections above describe the earlier drafts, whose
   scene code is in the history of these files.
