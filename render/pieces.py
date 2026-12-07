@@ -949,7 +949,8 @@ def chair_lala():
             parts.append(leg_between("lala leg", (sx * (w / 2 - 0.075), sy * (d / 2 - 0.09), leg + 0.01), (sx * (w / 2 - 0.05), sy * (d / 2 - 0.065), 0.0), 0.022, 0.012, legs))
         parts.append(box("lala arm", (arm_w, d - 0.05, arm_h - base1 + 0.01), (sx * (w / 2 - arm_w / 2), 0, (arm_h + base1) / 2 - 0.005), g, bevel=0.028, segs=5))
     parts.append(box("lala base", (w - 0.01, d - 0.05, base1 - leg), (0, 0, (leg + base1) / 2), g, bevel=0.02, segs=4))
-    parts.append(box("lala back", (w, 0.15, frame_h - base1 + 0.01), (0, yb - 0.075, (frame_h + base1) / 2 - 0.005), g, bevel=0.028, segs=5))
+    # the back sits a few millimetres inside the arms: faces that coincide with the arms' render dark
+    parts.append(box("lala back", (w - 0.02, 0.146, frame_h - base1 + 0.004), (0, yb - 0.077, (frame_h + base1) / 2 - 0.002), g, bevel=0.028, segs=5))
     inner = w - 2 * arm_w
     y0, y1 = -d / 2 + 0.015, yb - 0.15
     parts.append(cushion("lala seat", (inner - 0.008, y1 - y0, seat - base1 + 0.012), (0, (y0 + y1) / 2, (seat + base1) / 2 - 0.006), g, soft=0.045))
@@ -1174,7 +1175,8 @@ def sofa_kirby():
         for sy in (-1, 1):
             parts.append(leg_between("kirby leg", (x, sy * (d / 2 - 0.10), leg + 0.01), (x + (0.03 if x > 0 else -0.03), sy * (d / 2 - 0.07), 0.0), 0.024, 0.012, legs))
     parts.append(box("kirby base", (w - 0.01, d - 0.04, base1 - leg), (0, 0, (leg + base1) / 2), g, bevel=0.02, segs=4))
-    parts.append(box("kirby back", (w, 0.15, arm_h - base1 + 0.01), (0, yb - 0.075, (arm_h + base1) / 2 - 0.005), g, bevel=0.028, segs=5))
+    # the back sits a few millimetres inside the arms: faces that coincide with the arms' render black
+    parts.append(box("kirby back", (w - 0.02, 0.146, arm_h - base1 + 0.004), (0, yb - 0.077, (arm_h + base1) / 2 - 0.008), g, bevel=0.028, segs=5))
     for sx in (-1, 1):
         parts.append(box("kirby arm", (arm, d - 0.04, arm_h - base1 + 0.01), (sx * (w / 2 - arm / 2), 0, (arm_h + base1) / 2 - 0.005), g, bevel=0.028, segs=5))
     y0, y1 = -d / 2 + 0.015, yb - 0.15
