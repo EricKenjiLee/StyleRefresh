@@ -210,11 +210,11 @@ can stand with any other.
     art that hangs by a piece's size (the Cajal over the dresser, the two frames at the sideboard) is in its layer.
   - They are published as `app/render/mix/<liv|bed|din>/` and are not committed.
 - The walkaround (`viewer/`) uses the same layers, rendered for its 25 views with `--mix-views orbit` and packed
-  by `mixpack.py --strips` into `viewer/mix-<liv|bed|din>/` (not committed). The living room is done: every sofa,
-  coffee table and lounge chair can be changed on its own from any angle. The bedroom has its first picks and is
-  gaining the rest; a button whose layer is not in `layers.json` yet is greyed out. A room with no
-  `mix-<room>/layers.json` falls back to whole renders of the first picks (`viewer/frames-pk-din-11/`), which is
-  where the dining room still is.
+  by `mixpack.py --strips` into `viewer/mix-<liv|bed|din>/` (not committed). The living room and the bedroom
+  are done: every piece can be changed on its own from any angle (the Leif platform bed has its own, wider
+  nightstand layers, `nightstand-K-w`). A button whose layer is not in `layers.json` yet is greyed out. A room
+  with no `mix-<room>/layers.json` falls back to whole renders of the first picks (`viewer/frames-pk-din-11/`),
+  which is where the dining room still is.
 - On the Room drafts tab the cards for these pieces show the five products (photo, store, price, link) and say
   which are the maker's model and which are likenesses. The sections above describe the earlier drafts, whose
   scene code is in the history of these files.
