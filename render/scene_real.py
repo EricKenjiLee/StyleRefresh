@@ -40,6 +40,7 @@ ap.add_argument("--orbit-dir", default="", help="also render a sweep of views ar
 ap.add_argument("--orbit-frames", type=int, default=25)
 ap.add_argument("--orbit-span", type=float, default=96.0, help="degrees swept, centred on the straight-on view")
 ap.add_argument("--orbit-width", type=int, default=1280)
+ap.add_argument("--orbit-range", default="", help="first:last, to render only these views of the sweep (both counted from 0, both included)")
 ap.add_argument("--orbit-samples", type=int, default=96)
 ap.add_argument("--pick", default="", help="slot=rank,...: the ranked piece that stands in each slot, 0 for none. Overrides --a and --b")
 ap.add_argument("--mix", default="", help="render one layer for the mix-and-match pages into this folder, in place of whole pictures")
@@ -1118,7 +1119,8 @@ def orbit():
     n = args.orbit_frames
     if not args.mix:
         os.makedirs(args.orbit_dir, exist_ok=True)
-    for i in range(n):
+    first, last = (int(v) for v in args.orbit_range.split(":")) if args.orbit_range else (0, n - 1)
+    for i in range(first, min(last, n - 1) + 1):
         dest = os.path.join(args.orbit_dir, "v%02d.jpg" % i)
         if not args.mix and os.path.exists(dest):
             continue
