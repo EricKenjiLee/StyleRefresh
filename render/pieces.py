@@ -69,12 +69,19 @@ def put(root, x, y, yaw=0.0, z=0.0):
 
 
 def clone(root):
+    """A second copy of a piece, sharing its meshes. Copies the whole tree under the root: a part that is itself a
+    holder with parts under it (the Nora chair's leaning back) comes along with them."""
     twin = bpy.data.objects.new(root.name, None)
     col.objects.link(twin)
-    for c in root.children:
-        d = c.copy()
-        col.objects.link(d)
-        d.parent = twin
+
+    def under(src, dst):
+        for c in src.children:
+            d = c.copy()
+            col.objects.link(d)
+            d.parent = dst
+            d.matrix_parent_inverse = c.matrix_parent_inverse.copy()
+            under(c, d)
+    under(root, twin)
     return twin
 
 
