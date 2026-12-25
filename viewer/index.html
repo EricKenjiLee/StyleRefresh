@@ -73,7 +73,7 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
   <header>
     <p class="eyebrow" id="eyebrow">StyleRefresh, room draft 1</p>
     <h1 id="title">Daylight naturalist</h1>
-    <p class="lede">Walk around each room. Drag the picture sideways, move the slider, or press the left and right arrow keys. The switches change the room and each piece in it, one at a time, among the pieces ranked first to fifth. Changing a piece keeps your place.</p>
+    <p class="lede">Walk around each room. Drag the picture sideways, move the slider, or press the left and right arrow keys. The switches change the room and each piece in it, one at a time, among the pieces ranked first to fifth and the ones added since, which are marked New. Changing a piece keeps your place.</p>
   </header>
 
   <div class="versions">
@@ -111,16 +111,22 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
           <rect data-s="sofa" data-v="3" x="28.9" y="1.5" width="61" height="27.2" rx="2" fill="#d8d1c0"/>
           <rect data-s="sofa" data-v="4" x="26.7" y="1.5" width="65.4" height="27" rx="5" fill="#9a6238"/>
           <rect data-s="sofa" data-v="5" x="27" y="1.5" width="64.8" height="25.8" rx="2" fill="#55692c"/>
+          <rect data-s="sofa" data-v="6" x="26.3" y="1.5" width="66.3" height="31.8" rx="1" fill="#d8d1c0" stroke="#6b4630" stroke-width="2"/>
+          <rect data-s="sofa" data-v="7" x="24.2" y="1.5" width="70.5" height="29.7" rx="2" fill="#9a6238"/>
           <ellipse data-s="coffee" data-v="1" cx="60.2" cy="48.6" rx="20.6" ry="10.7" fill="#6b4630"/>
           <rect data-s="coffee" data-v="2" x="41.9" y="39.5" width="36.6" height="18.3" rx="1" fill="#6b4630"/>
           <rect data-s="coffee" data-v="3" x="40.4" y="38.9" width="39.6" height="24.3" rx="11" fill="#6b4630"/>
           <rect data-s="coffee" data-v="4" x="39.6" y="38.9" width="41.2" height="22.9" rx="1" fill="#e9e6df" stroke="#6b4630" stroke-width="1"/>
           <rect data-s="coffee" data-v="5" x="43.1" y="41.4" width="34.3" height="34.3" rx="1" fill="#6b4630"/>
+          <rect data-s="coffee" data-v="6" x="39.6" y="42.2" width="41.2" height="15.2" rx="1" fill="#6b4630"/>
+          <rect data-s="coffee" data-v="7" x="39.6" y="40.9" width="41.2" height="21.3" rx="1" fill="#6b4630"/>
           <rect x="105.9" y="0.5" width="27.4" height="9" fill="#6b4630"/>
           <rect data-s="chair" data-v="1" x="-11" y="-11.5" width="22" height="23" rx="4" transform="translate(114 49.2) rotate(62)" fill="#b3975a"/>
           <rect data-s="chair" data-v="2" x="-11" y="-11.5" width="22" height="23" rx="5" transform="translate(114 49.2) rotate(62)" fill="#8e4526"/>
           <rect data-s="chair" data-v="3" x="-12" y="-12.5" width="24" height="25" rx="3" transform="translate(114 49.2) rotate(62)" fill="#d8d1c0"/>
           <rect data-s="chair" data-v="4" x="-12.6" y="-14.1" width="25.1" height="28.2" rx="3" transform="translate(115.2 51.6) rotate(62)" fill="#5d7462"/>
+          <rect data-s="chair" data-v="6" x="-15.2" y="-13.7" width="30.3" height="27.4" rx="2" transform="translate(116.4 52.8) rotate(62)" fill="#8a4a26"/>
+          <rect data-s="chair" data-v="7" x="-9.9" y="-11.8" width="19.8" height="23.6" rx="2" transform="translate(113.4 48.6) rotate(62)" fill="#d8d1c0"/>
           <circle cx="12.9" cy="13.2" r="7.5" fill="#3f7a44"/>
           <circle cx="98.7" cy="12.6" r="4" fill="#101010"/>
         </g>
@@ -130,10 +136,11 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
           <line x1="0" y1="36" x2="0" y2="90" stroke="#8fb6d9" stroke-width="4"/>
           <g transform="translate(-3.9 0)">   <!-- the rug, bed and bench: the bed stands 13 cm further from the dresser wall than when these were drawn -->
             <rect x="41.7" y="27" width="63" height="75" fill="#8a6d2c" stroke="#b8a98a" stroke-width="1"/>
-              <rect data-s="bed" data-v="1 2" x="48" y="0.4" width="50.4" height="64.6" rx="1" fill="#8a5a3c"/>
+              <rect data-s="bed" data-v="1 2 6" x="48" y="0.4" width="50.4" height="64.6" rx="1" fill="#8a5a3c"/>
             <rect data-s="bed" data-v="3" x="48" y="0.4" width="50.4" height="64.6" rx="1" fill="#66704a"/>
             <rect data-s="bed" data-v="4" x="48" y="0.4" width="50.4" height="64.6" rx="1" fill="#b98a56"/>
             <rect data-s="bed" data-v="5" x="44.6" y="0.4" width="57.2" height="65.6" rx="1" fill="#b08d5c"/>
+            <rect data-s="bed" data-v="7" x="47.7" y="0.4" width="51" height="64.8" rx="1" fill="#8a6a44"/>
             <rect x="49.9" y="3" width="46.6" height="60.4" rx="2" fill="#f1eee6"/>
             <rect x="51" y="5" width="21" height="11" rx="3" fill="#fbfaf6" stroke="#cfc9bb" stroke-width=".5"/><rect x="74.4" y="5" width="21" height="11" rx="3" fill="#fbfaf6" stroke="#cfc9bb" stroke-width=".5"/>
             <rect x="57.5" y="11" width="14" height="8" rx="2" fill="#c2932f"/><rect x="75" y="11" width="14" height="8" rx="2" fill="#c2932f"/>
@@ -160,6 +167,14 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
           <g data-s="chair" data-v="4"><rect x="-10.3" y="-12.4" width="20.6" height="24.8" rx="4" transform="translate(18 32.4) rotate(-48)" fill="#6a6645"/></g>
           <g data-s="nightstand" data-v="5" transform="translate(-3.9 0)"><g class="nl"><rect x="28.4" y="0.9" width="18.3" height="13.7" fill="#6b4630"/><circle cx="41.2" cy="6.6" r="4" fill="#2f4a33"/></g><g class="nr"><rect x="99.1" y="0.9" width="18.3" height="13.7" fill="#6b4630"/><circle cx="104.6" cy="6.6" r="4" fill="#2f4a33"/></g></g>
           <g data-s="dresser" data-v="5"><rect x="102.4" y="68.9" width="16" height="42.7" fill="#6b4630"/><circle cx="111.6" cy="76.1" r="4" fill="#2f4a33"/></g>
+          <g data-s="nightstand" data-v="6" transform="translate(-3.9 0)"><g class="nl"><rect x="28.3" y="0.9" width="18.4" height="12.7" fill="#6b4630"/><circle cx="41.1" cy="6.0" r="4" fill="#2f4a33"/></g><g class="nr"><rect x="99.1" y="0.9" width="18.4" height="12.7" fill="#6b4630"/><circle cx="104.7" cy="6.0" r="4" fill="#2f4a33"/></g></g>
+          <g data-s="dresser" data-v="6"><rect x="102.6" y="56.7" width="15.8" height="54.9" fill="#6b4630"/><circle cx="111.7" cy="63.9" r="4" fill="#2f4a33"/></g>
+          <g data-s="desk" data-v="6"><rect x="0.6" y="61.4" width="19.1" height="38.1" fill="#6b4630"/><circle cx="6" cy="68" r="3" fill="#3f7a44"/><rect x="18.6" y="73.9" width="13" height="13" rx="2" fill="#8a5a3c"/></g>
+          <g data-s="chair" data-v="6"><rect x="-13.4" y="-14.1" width="26.7" height="28.2" rx="6" transform="translate(20.7 34.8) rotate(-48)" fill="#a7703c"/></g>
+          <g data-s="nightstand" data-v="7" transform="translate(-3.9 0)"><g class="nl"><rect x="27.6" y="0.9" width="19.1" height="14.5" fill="#b98a56"/><circle cx="40.8" cy="7.0" r="4" fill="#2f4a33"/></g><g class="nr"><rect x="99.1" y="0.9" width="19.1" height="14.5" fill="#b98a56"/><circle cx="105.0" cy="7.0" r="4" fill="#2f4a33"/></g></g>
+          <g data-s="dresser" data-v="7"><rect x="103.9" y="84.2" width="14.5" height="27.4" fill="#b98a56"/></g>
+          <g data-s="desk" data-v="7"><rect x="0.6" y="61" width="19.1" height="41.2" fill="#6b4630"/><circle cx="6" cy="67.6" r="3" fill="#3f7a44"/><rect x="18.6" y="75.1" width="13" height="13" rx="2" fill="#8a5a3c"/></g>
+          <g data-s="chair" data-v="7"><rect x="-13" y="-14.1" width="25.9" height="28.2" rx="5" transform="translate(20.7 34.8) rotate(-48)" fill="#b5ad9e"/></g>
         </g>
         <g id="plan-dining" hidden>
           <rect x="0" y="0" width="118.9" height="105" fill="#1e2921" stroke="#3b4b3f" stroke-width="1.5"/>
@@ -170,6 +185,8 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
           <g data-s="sideboard" data-v="3"><rect x="39.6" y="0.4" width="39.6" height="15.8" rx="1" fill="#6b4630"/><circle cx="44.7" cy="8.3" r="4" fill="#2f4a33"/></g>
           <g data-s="sideboard" data-v="4"><rect x="33.9" y="0.4" width="51" height="13.4" rx="6.7" fill="#6b4630"/><circle cx="39" cy="7.1" r="4" fill="#2f4a33"/></g>
           <g data-s="sideboard" data-v="5"><rect x="44.2" y="0.4" width="30.5" height="15.2" rx="1" fill="#6b4630"/><circle cx="49.3" cy="8" r="4" fill="#2f4a33"/></g>
+          <g data-s="sideboard" data-v="6"><rect x="41.9" y="0.4" width="35" height="13.7" rx="1" fill="#6b4630"/><circle cx="47" cy="7.2" r="4" fill="#2f4a33"/></g>
+          <g data-s="sideboard" data-v="7"><rect x="30.7" y="0.4" width="57.5" height="13" rx="4" fill="#6b4630"/><circle cx="35.8" cy="6.9" r="4" fill="#2f4a33"/></g>
           <circle cx="15" cy="15" r="9" fill="#3f7a44"/>
           <g data-s="table" data-v="1">
             <g class="chairs" fill="#9a6a48"><rect x="31.9" y="32.2" width="13" height="13" rx="2"/><rect x="53.2" y="32.2" width="13" height="13" rx="2"/><rect x="74.2" y="32.2" width="13" height="13" rx="2"/>
@@ -197,6 +214,11 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
               <rect x="34.3" y="69.8" width="13" height="13" rx="2"/><rect x="53.2" y="69.8" width="13" height="13" rx="2"/><rect x="72.1" y="72.4" width="13" height="13" rx="2"/></g>
             <rect x="28.9" y="43.3" width="61" height="30.5" rx="1" fill="#8a5a3c"/>
           </g>
+          <g data-s="table" data-v="6">
+            <g class="chairs" fill="#9a6a48"><rect x="35.2" y="37" width="13" height="13" rx="2"/><rect x="53.2" y="37" width="13" height="13" rx="2"/><rect x="71.2" y="37" width="13" height="13" rx="2"/>
+              <rect x="35.2" y="67" width="13" height="13" rx="2"/><rect x="53.2" y="67" width="13" height="13" rx="2"/><rect x="71.2" y="69.6" width="13" height="13" rx="2"/></g>
+            <rect x="30.4" y="45.9" width="58" height="25.1" rx="1" fill="#8a5a3c"/>
+          </g>
           <circle cx="55.8" cy="57.6" r="3" fill="#f3f0e8"/>
         </g>
         <path id="arc" d="" fill="none" stroke="#a4ae9f" stroke-width="1" stroke-dasharray="2 3"/>
@@ -219,7 +241,7 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
 (function () {
   var N = 25, SPAN = 96, W = 1280, H = 800;
   // Each room has a slot for each kind of piece and a switch for each slot: value 1 is the piece ranked first, 2 the
-  // one ranked second, up to 5 (three kinds were ranked four deep). Every piece was rendered on its own from the 25
+  // one ranked second, up to 5 (three kinds were ranked four deep). Values 6 and 7 are pieces added later and not ranked yet. Every piece was rendered on its own from the 25
   // views, and mix.js puts a view together from the pieces chosen: mix-<tag>/ holds them (see render/mixpack.py).
   // layers(p) names the layer each slot needs for the picks p. A room whose folder is not there yet shows whole
   // renders of the first picks, frames-pk-<tag>-11/.
@@ -227,42 +249,42 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
     living: {
       name: 'Living room', tag: 'liv', eyebrow: 'StyleRefresh, living room draft 2', title: 'Daylight naturalist', right: 'bookcase', centre: [2.30, 0.95], radius: 4.1,
       slots: [
-        { id: 'sofa', label: 'Sofa', opts: { 1: ['New Standard, toffee', 'New Standard sofa in toffee leather'], 2: ['Kendra, cognac', 'Kendra sofa in cognac'], 3: ['Classic, ivory', 'Thuma Classic sofa in ivory'], 4: ['Kano, cognac', 'Kano sofa in cognac leather'], 5: ['Kirby, olive velvet', 'Kirby sofa in olive velvet'] } },
-        { id: 'coffee', label: 'Coffee table', opts: { 1: ['Iris', 'Iris coffee table'], 2: ['Beam', 'Beam coffee table'], 3: ['Swole', 'Swole coffee table'], 4: ['Sino', 'Sino coffee table'], 5: ['Open Plan', 'Open Plan coffee table'] } },
-        { id: 'chair', label: 'Lounge chair', opts: { 1: ['Eim', 'Eim chair'], 2: ['Addie', 'Addie chair in rust'], 3: ['Classic', 'Thuma Classic lounge chair'], 4: ['Lala', 'Lala chair in green'] } }
+        { id: 'sofa', label: 'Sofa', opts: { 1: ['New Standard, toffee', 'New Standard sofa in toffee leather'], 2: ['Kendra, cognac', 'Kendra sofa in cognac'], 3: ['Classic, ivory', 'Thuma Classic sofa in ivory'], 4: ['Kano, cognac', 'Kano sofa in cognac leather'], 5: ['Kirby, olive velvet', 'Kirby sofa in olive velvet'], 6: ['New: Souvenir', 'Souvenir sofa in a walnut surround'], 7: ['New: Huxley, cognac', 'Huxley sofa in cognac'] } },
+        { id: 'coffee', label: 'Coffee table', opts: { 1: ['Iris', 'Iris coffee table'], 2: ['Beam', 'Beam coffee table'], 3: ['Swole', 'Swole coffee table'], 4: ['Sino', 'Sino coffee table'], 5: ['Open Plan', 'Open Plan coffee table'], 6: ['New: Strut', 'Strut coffee table'], 7: ['New: Plank', 'Plank coffee table'] } },
+        { id: 'chair', label: 'Lounge chair', opts: { 1: ['Eim', 'Eim chair'], 2: ['Addie', 'Addie chair in rust'], 3: ['Classic', 'Thuma Classic lounge chair'], 4: ['Lala', 'Lala chair in green'], 6: ['New: New Standard', 'New Standard lounge chair in toffee leather'], 7: ['New: Burr', 'Burr chair'] } }
       ],
       layers: function (p) { return { sofa: 'sofa-' + p.sofa, coffee: 'coffee-' + p.coffee, chair: 'chair-' + p.chair }; },
       cap: 'The living room from above. The yellow dot is where you are standing. The sofa wall is along the top, and the blue line is the window.',
       views: ' on a 96° arc, 4.1 m from the middle of the room, at eye height for someone seated.',
-      models: 'The furniture is what was ranked first to fifth in a head-to-head of real pieces (four lounge chairs were ranked). The New Standard sofa and the Swole and Open Plan coffee tables are Blu Dot’s own 3D models of the products. The Kendra sofa (Mid in Mod), the Eim chair and Iris table (Medley), the Addie chair (EQ3), the Beam table, Classic sofa and Classic lounge chair (Thuma), the Kano and Kirby sofas (Mid in Mod) and the Lala chair and Sino table (Medley) were modelled for this scene from the stores’ photos and listed sizes, so they are likenesses and not exact. The monstera albo was built for this scene. The books and shelf objects are free library models. The window and afternoon sun are assumed, and the landscapes in the oak frames stand in for personal photos.'
+      models: 'The furniture is what was ranked first to fifth in a head-to-head of real pieces (four lounge chairs were ranked). The New Standard sofa and the Swole and Open Plan coffee tables are Blu Dot’s own 3D models of the products. The Kendra sofa (Mid in Mod), the Eim chair and Iris table (Medley), the Addie chair (EQ3), the Beam table, Classic sofa and Classic lounge chair (Thuma), the Kano and Kirby sofas (Mid in Mod) and the Lala chair and Sino table (Medley) were modelled for this scene from the stores’ photos and listed sizes, so they are likenesses and not exact. The settings marked New were added on 25 December 2026 and are not ranked yet: the Souvenir sofa, Strut coffee table and New Standard lounge chair are Blu Dot’s own 3D models, and the Huxley sofa (Mid in Mod), Plank coffee table (EQ3, at a size I estimated, since the store lists none) and Burr chair (Medley) were modelled from the stores’ photos. The monstera albo was built for this scene. The books and shelf objects are free library models. The window and afternoon sun are assumed, and the landscapes in the oak frames stand in for personal photos.'
     },
     bedroom: {
       name: 'Bedroom', tag: 'bed', eyebrow: 'StyleRefresh, bedroom draft 3', title: 'White room, two paintings', right: 'dresser', centre: [2.01, 1.2], radius: 3.7,
       slots: [
-        { id: 'bed', label: 'Bed', opts: { 1: ['Marcel', 'Marcel bed'], 2: ['Classic', 'Thuma Classic bed'], 3: ['Nook', 'Nook bed in moss velvet'], 4: ['Lyra', 'Lyra bed with cane panels'], 5: ['Leif platform', 'Leif platform bed in oak'] } },
-        { id: 'nightstand', label: 'Nightstands', opts: { 1: ['Leif', 'oak Leif nightstands'], 2: ['Avocado', 'Avocado nightstands'], 3: ['Atten', 'Atten nightstands'], 4: ['Tromso', 'Tromso nightstands'], 5: ['Clad', 'Clad nightstands'] } },
-        { id: 'dresser', label: 'Dresser', opts: { 1: ['Stadium', 'Stadium dresser'], 2: ['Marcel', 'Marcel dresser'], 3: ['Clad', 'Clad dresser'], 4: ['Stanley', 'Stanley dresser'], 5: ['Series 11', 'Series 11 dresser'] } },
-        { id: 'chair', label: 'Reading chair', opts: { 1: ['Adalyn', 'Adalyn chair'], 2: ['Ridge', 'Ridge chair'], 3: ['Classic club', 'Thuma Classic club chair'], 4: ['Lunet', 'Lunet chair'] } },
-        { id: 'desk', label: 'Desk', opts: { 1: ['Cursive', 'Cursive desk'], 2: ['Open Plan', 'Open Plan desk'], 3: ['Kendall', 'Kendall desk'], 4: ['Render', 'Render desk'] } }
+        { id: 'bed', label: 'Bed', opts: { 1: ['Marcel', 'Marcel bed'], 2: ['Classic', 'Thuma Classic bed'], 3: ['Nook', 'Nook bed in moss velvet'], 4: ['Lyra', 'Lyra bed with cane panels'], 5: ['Leif platform', 'Leif platform bed in oak'], 6: ['New: Essential', 'Thuma Essential bed'], 7: ['New: Ginny', 'Ginny bed with leather-look panels'] } },
+        { id: 'nightstand', label: 'Nightstands', opts: { 1: ['Leif', 'oak Leif nightstands'], 2: ['Avocado', 'Avocado nightstands'], 3: ['Atten', 'Atten nightstands'], 4: ['Tromso', 'Tromso nightstands'], 5: ['Clad', 'Clad nightstands'], 6: ['New: Series 11', 'Series 11 nightstands'], 7: ['New: Lyra', 'Lyra nightstands with cane drawers'] } },
+        { id: 'dresser', label: 'Dresser', opts: { 1: ['Stadium', 'Stadium dresser'], 2: ['Marcel', 'Marcel dresser'], 3: ['Clad', 'Clad dresser'], 4: ['Stanley', 'Stanley dresser'], 5: ['Series 11', 'Series 11 dresser'], 6: ['New: Shale', 'Shale dresser'], 7: ['New: Lyra', 'tall Lyra dresser with cane drawers'] } },
+        { id: 'chair', label: 'Reading chair', opts: { 1: ['Adalyn', 'Adalyn chair'], 2: ['Ridge', 'Ridge chair'], 3: ['Classic club', 'Thuma Classic club chair'], 4: ['Lunet', 'Lunet chair'], 6: ['New: Dandy', 'Dandy chair in camel leather'], 7: ['New: Kaydan', 'Kaydan chair'] } },
+        { id: 'desk', label: 'Desk', opts: { 1: ['Cursive', 'Cursive desk'], 2: ['Open Plan', 'Open Plan desk'], 3: ['Kendall', 'Kendall desk'], 4: ['Render', 'Render desk'], 6: ['New: Session', 'Session desk'], 7: ['New: Open Plan large', 'Open Plan large desk'] } }
       ],
       // beside the Leif platform bed the nightstands stand further out, which is a layer of its own
       layers: function (p) { return { bed: 'bed-' + p.bed, nightstand: 'nightstand-' + p.nightstand + (p.bed === '5' ? '-w' : ''), dresser: 'dresser-' + p.dresser, chair: 'chair-' + p.chair, desk: 'desk-' + p.desk }; },
       cap: 'The bedroom from above. The yellow dot is where you are standing. The bed wall is along the top, and the blue line is the window, with the desk under it.',
       views: ' on a 96° arc, 3.7 m from the middle of the bed, a little below standing eye height.',
-      models: 'The furniture is what was ranked first to fifth in a head-to-head of real pieces (four chairs and four desks were ranked). The Cursive and Open Plan desks, the Nook bed, the Clad and Series 11 dressers and the Clad nightstand are Blu Dot’s own 3D models of the products. The other beds (EQ3 Marcel, Thuma Classic, Edloe Finch Lyra and Leif), dressers (EQ3 Stadium and Marcel, Mid in Mod Stanley) and desks (EQ3 Kendall, Mid in Mod Render), the other nightstands (Edloe Finch Leif, Avocado, Medley Atten, Mid in Mod Tromso) and the reading chairs (Edloe Finch Adalyn, Medley Ridge, Thuma Classic club chair, Mid in Mod Lunet) were modelled for this scene from the stores’ photos and listed sizes, so they are likenesses and not exact. The bedding was draped with a cloth simulation. The window and afternoon sun are assumed. The paintings are Granville Redmond’s “California poppy field” (1915) and “Afternoon (Study)” (1917), and the drawing over the dresser is Cajal’s Purkinje cells of the pigeon cerebellum.'
+      models: 'The furniture is what was ranked first to fifth in a head-to-head of real pieces (four chairs and four desks were ranked). The Cursive and Open Plan desks, the Nook bed, the Clad and Series 11 dressers and the Clad nightstand are Blu Dot’s own 3D models of the products. The other beds (EQ3 Marcel, Thuma Classic, Edloe Finch Lyra and Leif), dressers (EQ3 Stadium and Marcel, Mid in Mod Stanley) and desks (EQ3 Kendall, Mid in Mod Render), the other nightstands (Edloe Finch Leif, Avocado, Medley Atten, Mid in Mod Tromso) and the reading chairs (Edloe Finch Adalyn, Medley Ridge, Thuma Classic club chair, Mid in Mod Lunet) were modelled for this scene from the stores’ photos and listed sizes, so they are likenesses and not exact. The settings marked New were added on 25 December 2026 and are not ranked yet: the Series 11 nightstand, Shale dresser, Dandy chair and Open Plan large desk are Blu Dot’s own 3D models, and the Essential bed (Thuma), Ginny bed (Mid in Mod), Lyra nightstand and dresser (Edloe Finch), Kaydan chair (Medley) and Session desk (Blu Dot) were modelled from the stores’ photos. The bedding was draped with a cloth simulation. The window and afternoon sun are assumed. The paintings are Granville Redmond’s “California poppy field” (1915) and “Afternoon (Study)” (1917), and the drawing over the dresser is Cajal’s Purkinje cells of the pigeon cerebellum.'
     },
     dining: {
       name: 'Dining room', tag: 'din', eyebrow: 'StyleRefresh, dining room draft 3', title: 'A long wooden table and low chairs', right: 'bare wall', centre: [1.98, 1.55], radius: 3.7,
       slots: [
-        { id: 'table', label: 'Table', opts: { 1: ['Keeps, 100 in', '100-inch Keeps table'], 2: ['Danu, 84 in', '84-inch Danu table'], 3: ['Adira, 87 in', '87-inch Adira table'], 4: ['Alpine, 63 in', '63-inch Alpine table'], 5: ['Pillar, 80 in', '80-inch Pillar table'] } },
-        { id: 'chairs', label: 'Chairs', opts: { 1: ['Piper', 'Piper chairs'], 2: ['Studio', 'Studio chairs'], 3: ['Malone', 'Malone arm chairs'], 4: ['Dinah', 'Dinah wishbone chairs'], 5: ['Nora', 'Nora chairs'] } },
-        { id: 'sideboard', label: 'Sideboard', opts: { 1: ['Plank', 'Plank sideboard'], 2: ['Render', 'Render sideboard'], 3: ['Shale', 'Shale credenza'], 4: ['Harlan', 'Harlan sideboard'], 5: ['Emilia', 'Emilia cabinet'] } }
+        { id: 'table', label: 'Table', opts: { 1: ['Keeps, 100 in', '100-inch Keeps table'], 2: ['Danu, 84 in', '84-inch Danu table'], 3: ['Adira, 87 in', '87-inch Adira table'], 4: ['Alpine, 63 in', '63-inch Alpine table'], 5: ['Pillar, 80 in', '80-inch Pillar table'], 6: ['New: Second Best, 76 in', '76-inch Second Best table'] } },
+        { id: 'chairs', label: 'Chairs', opts: { 1: ['Piper', 'Piper chairs'], 2: ['Studio', 'Studio chairs'], 3: ['Malone', 'Malone arm chairs'], 4: ['Dinah', 'Dinah wishbone chairs'], 5: ['Nora', 'Nora chairs'], 6: ['New: Mabel', 'Mabel chairs'] } },
+        { id: 'sideboard', label: 'Sideboard', opts: { 1: ['Plank', 'Plank sideboard'], 2: ['Render', 'Render sideboard'], 3: ['Shale', 'Shale credenza'], 4: ['Harlan', 'Harlan sideboard'], 5: ['Emilia', 'Emilia cabinet'], 6: ['New: Clad', 'Clad credenza'], 7: ['New: Fortitude', 'long Fortitude sideboard'] } }
       ],
       // the chairs stand where the table puts them, so each table was rendered with each set of chairs
       layers: function (p) { return { table: 'set-' + p.table + '-' + p.chairs, chairs: 'set-' + p.table + '-' + p.chairs, sideboard: 'sideboard-' + p.sideboard }; },
       cap: 'The dining room from above. The yellow dot is where you are standing. The sideboard wall is along the top, and the blue line is the window.',
       views: ' on a 96° arc, 3.7 m from the middle of the room, a little below standing eye height.',
-      models: 'The furniture is what was ranked first to fifth in a head-to-head of real pieces. The Keeps table and the Shale credenza are Blu Dot’s own 3D models of the products. The Danu table (Medley), the Adira and Alpine tables, Piper, Malone and Dinah chairs and Render and Harlan sideboards (Mid in Mod), the Studio chairs and Pillar table (Thuma), the Nora chairs (Edloe Finch), the Emilia cabinet (Medley) and the Plank sideboard (EQ3) were modelled for this scene from the stores’ photos and listed sizes, so they are likenesses and not exact. The pendant, plants, bowl and fruit are free library models. The window and afternoon sun are assumed. Over the sideboard is Cajal’s drawing of the hippocampus, and the small frame leaning on it is Audubon’s plate 395 (three warblers).'
+      models: 'The furniture is what was ranked first to fifth in a head-to-head of real pieces. The Keeps table and the Shale credenza are Blu Dot’s own 3D models of the products. The Danu table (Medley), the Adira and Alpine tables, Piper, Malone and Dinah chairs and Render and Harlan sideboards (Mid in Mod), the Studio chairs and Pillar table (Thuma), the Nora chairs (Edloe Finch), the Emilia cabinet (Medley) and the Plank sideboard (EQ3) were modelled for this scene from the stores’ photos and listed sizes, so they are likenesses and not exact. The settings marked New were added on 25 December 2026 and are not ranked yet: the Second Best table and Clad credenza are Blu Dot’s own 3D models, and the Mabel chairs and Fortitude sideboard (Mid in Mod) were modelled from the stores’ photos. The pendant, plants, bowl and fruit are free library models. The window and afternoon sun are assumed. Over the sideboard is Cajal’s drawing of the hippocampus, and the small frame leaning on it is Audubon’s plate 395 (three warblers).'
     }
   };
   var canvas = document.getElementById('view'), ctx = canvas.getContext('2d');
@@ -432,7 +454,7 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
       Array.prototype.forEach.call(plan.querySelectorAll('.nl'), function (el) { el.setAttribute('transform', p.bed === '5' ? 'translate(-2.7 0)' : ''); });
       Array.prototype.forEach.call(plan.querySelectorAll('.nr'), function (el) { el.setAttribute('transform', p.bed === '5' ? 'translate(3.3 0)' : ''); });
     }
-    if (room === 'dining') Array.prototype.forEach.call(plan.querySelectorAll('.chairs'), function (el) { el.setAttribute('fill', { 1: '#9a6a48', 2: '#9a6a48', 3: '#8d8f8c', 4: '#a39a8c', 5: '#ecebe6' }[p.chairs]); });
+    if (room === 'dining') Array.prototype.forEach.call(plan.querySelectorAll('.chairs'), function (el) { el.setAttribute('fill', { 1: '#9a6a48', 2: '#9a6a48', 3: '#8d8f8c', 4: '#a39a8c', 5: '#ecebe6', 6: '#9a6a48' }[p.chairs]); });
     var d = '';
     for (var i = 0; i < N; i++) { var c = camAt(i); d += (i ? 'L' : 'M') + c[0].toFixed(1) + ' ' + c[1].toFixed(1); }
     document.getElementById('arc').setAttribute('d', d);

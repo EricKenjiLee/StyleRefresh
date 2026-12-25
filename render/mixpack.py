@@ -144,7 +144,7 @@ def read_view(view):
     return base, layers
 
 
-def sheets(layers, most=13):
+def sheets(layers, most=18):
     """Which sheet each layer goes in, and how far down it: {name: [sheet, y]}, and each sheet's size. The layers of
     one slot share a sheet (sofa-1 ... sofa-5 are in sheet "sofa"); a slot with more than `most` gets several."""
     groups = {}

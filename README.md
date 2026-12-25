@@ -149,13 +149,21 @@ A fifth tab that shows real furniture two at a time, by category (bed
 frame, dresser, nightstand, bedroom chair, bedroom desk, sofa, coffee
 table, living room chair, dining table, dining chairs, sideboard).
 
-- `app/goods.js` lists 110 pieces, ten per category: name, store, product
-  page, the price of the finish in the photo and the range across the
-  finishes in stock, as each store listed them on 6 December 2026. The data
-  comes from the public catalogue feeds of stores that publish one. Stores
-  that refuse automated requests are left out.
+- `app/goods.js` lists 130 pieces: name, store, product page, the price of
+  the finish in the photo and the range across the finishes in stock. 110 of
+  them, ten per category, are as each store listed them on 6 December 2026.
+  Twenty more were added on 25 December 2026 (two per category, one each for
+  dining tables and dining chairs) and carry `added`. The data comes from the
+  public catalogue feeds of stores that publish one. Stores that refuse
+  automated requests are left out.
 - The product photos (`app/goods/`) are the stores' own. They are published
-  privately with the artifact and are not committed.
+  privately with the artifact and are not committed. The first 110 are a file
+  each. The artifact holds 512 files at most, so the later twenty share one
+  sprite sheet, `goods/more.jpg`: such an item has `sp` (its corner in the
+  sheet), `w` and `h`, and `goodsPic()` in `goods.js` draws it on a canvas.
+- A category that was already ranked asks for about four more rounds for each
+  added piece (`owed()` in `duel.js`), and until then every pair has a new
+  piece in it.
 - `app/duel.js` and `app/duel.css` are the view. Each round is saved to the
   artifact's database under `picks/<category>` as
   `{duels: [{a, b, w, t}], votes: {id: 1 | -1}, note, t}`, where `w` is the
@@ -168,7 +176,7 @@ All eleven categories were ranked, and the three rooms now hold the pieces
 that came first to fifth. Each kind of piece has its own switch, so any of them
 can stand with any other.
 
-- `render/pieces.py` builds the 52 pieces. Eleven are the maker's own
+- `render/pieces.py` builds the 52 ranked pieces (and the twenty added later, below). Eleven of the 52 are the maker's own
   models: Blu Dot publishes a downloads pack with a `.3ds` file on each
   product page (New Standard 92 in sofa, Cursive desk, Open Plan small desk,
   Keeps dining table, Nook bed, Clad dresser, Swole coffee table, Shale
@@ -210,7 +218,11 @@ can stand with any other.
     art that hangs by a piece's size (the Cajal over the dresser, the two frames at the sideboard) is in its layer.
   - They are published as `app/render/mix/<liv|bed|din>/` and are not committed.
 - The walkaround (`viewer/`) uses the same layers, rendered for its 25 views with `--mix-views orbit` and packed
-  by `mixpack.py --strips` into `viewer/mix-<liv|bed|din>/` (not committed). All three rooms
+  by `mixpack.py --strips` into `viewer/mix-<liv|bed|din>/` (not committed). A layer there is four files, to
+  stay under the 512-file limit: `<name>.0.webp` to `<name>.2.webp` hold its 25 views side by side, nine to a
+  file, with coverage as the alpha channel, and `<name>.png` holds every view's depth (green, at half size) and
+  shadow (blue, at quarter size) in a grid; `layers.json` has `"v": 2`. `mix.js` also reads the earlier packing
+  (a `.jpg` and a `.png` per group of views). All three rooms
   are done: every piece can be changed on its own from any angle (the Leif platform bed has its own, wider
   nightstand layers, `nightstand-K-w`; in the dining room a table and its chairs are one layer, `set-T-C`, so
   each of the 25 pairs is rendered). A button whose layer is not in `layers.json` is greyed out, and a room
@@ -219,6 +231,15 @@ can stand with any other.
 - On the Room drafts tab the cards for these pieces show the five products (photo, store, price, link) and say
   which are the maker's model and which are likenesses. The sections above describe the earlier drafts, whose
   scene code is in the history of these files.
+- Pieces added later (25 December 2026, not ranked yet) are settings 6 and 7 of each slot (6 only for the dining
+  table and the dining chairs), marked New on the switches. Living room: `sofa` Souvenir / Huxley, `coffee` Strut /
+  Plank, `chair` New Standard lounge / Burr. Bedroom: `bed` Thuma Essential / Ginny, `nightstand` Series 11 / Lyra,
+  `dresser` Shale four-drawer / Lyra four-drawer, `chair` Dandy / Kaydan, `desk` Session / Open Plan large. Dining
+  room: `table` Second Best 76 in, `chairs` Mabel, `sideboard` Clad two-door / Fortitude. Nine are Blu Dot's own
+  models (Souvenir, Strut, New Standard lounge, Series 11 nightstand, Shale dresser, Dandy, Open Plan large desk,
+  Second Best, Clad credenza); the rest are likenesses. EQ3 lists no size for the Plank coffee table and Thuma's
+  page is not clear on the Essential bed's width, so those two are at sizes estimated from the photos. The Lyra
+  dresser is a yard wide and 41 in tall: with it the lamp goes and the drawing hangs beside it.
 - To add a round: add the builders to `pieces.py`, one more entry to each tuple of builders in the three
   scenes, one more value to the slot lists, `goods` lists, plan tables and `nth(...)` lists in `app/room.js`,
   and render and pack the new layers. Three categories (bedroom chair, desk, living-room chair) were ranked
