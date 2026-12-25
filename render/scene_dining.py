@@ -45,14 +45,16 @@ def table_and_chairs():
     Mid in Mod's Adira, 87 in. First-ranked chairs: Mid in Mod's Piper. Second: Thuma's Studio chair. Third: Mid in
     Mod's Malone arm chair, which is deeper and wider. Fourth-ranked table: Mid in Mod's Alpine, 63 in. Fourth-ranked
     chairs: Mid in Mod's Dinah wishbone chair, the widest of them. Fifth-ranked table: Thuma's Pillar, 80 in, on two slab
-    legs. Fifth-ranked chairs: Edloe Finch's Nora chair on a cantilevered steel frame. Three along each long side, except at the
-    63 in table, which has two along each side and one at each end."""
+    legs. Fifth-ranked chairs: Edloe Finch's Nora chair on a cantilevered steel frame. Setting 6 is not ranked yet: for the
+    table Blu Dot's Second Best, 76 in (the maker's own model), and for the chairs Mid in Mod's Mabel chair, which has a
+    hoop for back and arms. Three along each long side, except at the 63 in table, which has two along each side and
+    one at each end."""
     t, c = PICK["table"], PICK["chairs"]
     if not t:                                        # the chairs stand where the table puts them, so no table, no chairs
         return
     with S.slot("table"):
-        if t == 1:
-            root = P.put(P.table_keeps(), TX, TY)
+        if t in (1, 6):
+            root = P.put((P.table_keeps if t == 1 else P.table_second_best)(), TX, TY)
             lo, hi = S.bbox(P.kids(root))
             tw, td, top = hi.x - lo.x, hi.y - lo.y, hi.z
         else:
@@ -73,16 +75,16 @@ def table_and_chairs():
 
 
 def chairs(t, c, tw, td):
-    master = (P.chair_piper, P.chair_studio, P.chair_malone, P.chair_dinah, P.chair_nora)[c - 1]()
-    out = (0.085, 0.085, 0.14, 0.16, 0.10)[c - 1]          # how far a chair's centre stands outside the edge of the table
+    master = (P.chair_piper, P.chair_studio, P.chair_malone, P.chair_dinah, P.chair_nora, P.chair_mabel)[c - 1]()
+    out = (0.085, 0.085, 0.14, 0.16, 0.10, 0.13)[c - 1]          # how far a chair's centre stands outside the edge of the table
     side = td / 2 + out
     if t == 4:
-        gap, end = (0.30, 0.30, 0.31, 0.33, 0.30)[c - 1], tw / 2 + out + 0.03
+        gap, end = (0.30, 0.30, 0.31, 0.33, 0.30, 0.33)[c - 1], tw / 2 + out + 0.03
         seats = [(TX - gap, TY + side, R(3)), (TX + gap + 0.01, TY + side + 0.02, R(-4)),
                  (TX - gap - 0.01, TY - side, R(180 - 3)), (TX + gap - 0.01, TY - side - 0.09, R(180 + 8)),
                  (TX - end, TY + 0.01, R(90 + 3)), (TX + end + 0.02, TY - 0.02, R(-90 - 5))]
     else:
-        gap = (0.70, (0.60, 0.60, 0.57, 0.59, 0.60)[c - 1], 0.66, 0.0, 0.62)[t - 1]
+        gap = (0.70, (0.60, 0.60, 0.57, 0.59, 0.60, 0.59)[c - 1], 0.66, 0.0, 0.62, 0.60)[t - 1]
         seats = [(TX - gap, TY + side, R(3)), (TX + 0.01, TY + side + 0.01, R(-2)), (TX + gap + 0.01, TY + side + 0.02, R(-4)),
                  (TX - gap - 0.01, TY - side, R(180 - 3)), (TX - 0.01, TY - side - 0.02, R(180 + 2)), (TX + gap - 0.01, TY - side - 0.11, R(180 + 8))]
     for i, (x, y, yaw) in enumerate(seats):
@@ -93,13 +95,14 @@ def chairs(t, c, tw, td):
 def sideboard(books):
     """First-ranked: EQ3's Plank sideboard with a slatted sliding door. Second: Mid in Mod's Render fluted sideboard.
     Third: Blu Dot's Shale credenza (the maker's own model), which is a foot taller. Fourth: Mid in Mod's Harlan oval
-    sideboard. Fifth: Medley's Emilia two-door cabinet, the narrowest. On it: the green lamp, a bowl of pears, a small framed plate leaning on the wall (see art) and, where there is
+    sideboard. Fifth: Medley's Emilia two-door cabinet, the narrowest. Settings 6 and 7 are not ranked yet: Blu Dot's
+    Clad two-door credenza (the maker's own model) and Mid in Mod's Fortitude 75 in sideboard, the longest and lowest. On it: the green lamp, a bowl of pears, a small framed plate leaning on the wall (see art) and, where there is
     room, two books. The drawing over it and the small frame on it hang and stand by its size, so they are built
     with it."""
     k = PICK["sideboard"]
     if not k:
         return
-    root, w, d, top = (P.sideboard_plank, P.sideboard_render, P.sideboard_shale, P.sideboard_harlan, P.sideboard_emilia)[k - 1]()
+    root, w, d, top = (P.sideboard_plank, P.sideboard_render, P.sideboard_shale, P.sideboard_harlan, P.sideboard_emilia, P.sideboard_clad, P.sideboard_fortitude)[k - 1]()
     yc = -0.012 - d / 2
     P.put(root, W / 2, yc)
     wide = w > 1.5

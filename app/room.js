@@ -12,9 +12,9 @@
 const LS_KEY = 'stylerefresh.design.v1', ROOM_KEY = 'stylerefresh.room';
 const VERDICTS = [['yes', 'Yes'], ['maybe', 'Not sure'], ['no', 'No']];
 const LIV_SLOTS = [
-  ['sofa', 'Sofa', { 1: 'New Standard, toffee', 2: 'Kendra, cognac', 3: 'Classic, ivory', 4: 'Kano, cognac', 5: 'Kirby, olive velvet' }, 'a'],
-  ['coffee', 'Coffee table', { 1: 'Iris', 2: 'Beam', 3: 'Swole', 4: 'Sino', 5: 'Open Plan' }, 'b'],
-  ['chair', 'Lounge chair', { 1: 'Eim', 2: 'Addie', 3: 'Classic', 4: 'Lala' }, 'b'],
+  ['sofa', 'Sofa', { 1: 'New Standard, toffee', 2: 'Kendra, cognac', 3: 'Classic, ivory', 4: 'Kano, cognac', 5: 'Kirby, olive velvet', 6: 'New: Souvenir', 7: 'New: Huxley, cognac' }, 'a'],
+  ['coffee', 'Coffee table', { 1: 'Iris', 2: 'Beam', 3: 'Swole', 4: 'Sino', 5: 'Open Plan', 6: 'New: Strut', 7: 'New: Plank' }, 'b'],
+  ['chair', 'Lounge chair', { 1: 'Eim', 2: 'Addie', 3: 'Classic', 4: 'Lala', 6: 'New: New Standard', 7: 'New: Burr' }, 'b'],
 ];
 const BRIEF = [
   ['room', 'Which room is this, and is it a studio, one-bedroom or larger?', 'e.g. living room of a one-bedroom'],
@@ -79,11 +79,11 @@ const EVIDENCE = [
 ];
 
 const BED_SLOTS = [
-  ['bed', 'Bed', { 1: 'Marcel', 2: 'Classic', 3: 'Nook', 4: 'Lyra', 5: 'Leif platform' }, 'a'],
-  ['nightstand', 'Nightstands', { 1: 'Leif', 2: 'Avocado', 3: 'Atten', 4: 'Tromso', 5: 'Clad' }, 'b'],
-  ['dresser', 'Dresser', { 1: 'Stadium', 2: 'Marcel', 3: 'Clad', 4: 'Stanley', 5: 'Series 11' }, 'b'],
-  ['chair', 'Reading chair', { 1: 'Adalyn', 2: 'Ridge', 3: 'Classic club', 4: 'Lunet' }, 'b'],
-  ['desk', 'Desk', { 1: 'Cursive', 2: 'Open Plan', 3: 'Kendall', 4: 'Render' }, 'b'],
+  ['bed', 'Bed', { 1: 'Marcel', 2: 'Classic', 3: 'Nook', 4: 'Lyra', 5: 'Leif platform', 6: 'New: Essential', 7: 'New: Ginny' }, 'a'],
+  ['nightstand', 'Nightstands', { 1: 'Leif', 2: 'Avocado', 3: 'Atten', 4: 'Tromso', 5: 'Clad', 6: 'New: Series 11', 7: 'New: Lyra' }, 'b'],
+  ['dresser', 'Dresser', { 1: 'Stadium', 2: 'Marcel', 3: 'Clad', 4: 'Stanley', 5: 'Series 11', 6: 'New: Shale', 7: 'New: Lyra' }, 'b'],
+  ['chair', 'Reading chair', { 1: 'Adalyn', 2: 'Ridge', 3: 'Classic club', 4: 'Lunet', 6: 'New: Dandy', 7: 'New: Kaydan' }, 'b'],
+  ['desk', 'Desk', { 1: 'Cursive', 2: 'Open Plan', 3: 'Kendall', 4: 'Render', 6: 'New: Session', 7: 'New: Open Plan large' }, 'b'],
 ];
 const BED_BRIEF = [
   ['size', 'Rough size of the bedroom, and which wall the bed goes on', 'e.g. about 11 × 12 ft, bed opposite the door'],
@@ -143,9 +143,9 @@ const BED_PIECES = [
     why: 'The room you called perfect has white walls, and you voted down the gray, blue, green and teal ones. B9, with its terracotta walls, is the one colored room you upvoted, so say so on this card if you want to try that instead. The pale sage option from the first draft is gone. White needs no landlord.' },
 ];
 const DIN_SLOTS = [
-  ['table', 'Table', { 1: 'Keeps, 100 in', 2: 'Danu, 84 in', 3: 'Adira, 87 in', 4: 'Alpine, 63 in', 5: 'Pillar, 80 in' }, 'a'],
-  ['chairs', 'Chairs', { 1: 'Piper', 2: 'Studio', 3: 'Malone', 4: 'Dinah', 5: 'Nora' }, 'b'],
-  ['sideboard', 'Sideboard', { 1: 'Plank', 2: 'Render', 3: 'Shale', 4: 'Harlan', 5: 'Emilia' }, 'b'],
+  ['table', 'Table', { 1: 'Keeps, 100 in', 2: 'Danu, 84 in', 3: 'Adira, 87 in', 4: 'Alpine, 63 in', 5: 'Pillar, 80 in', 6: 'New: Second Best, 76 in' }, 'a'],
+  ['chairs', 'Chairs', { 1: 'Piper', 2: 'Studio', 3: 'Malone', 4: 'Dinah', 5: 'Nora', 6: 'New: Mabel' }, 'b'],
+  ['sideboard', 'Sideboard', { 1: 'Plank', 2: 'Render', 3: 'Shale', 4: 'Harlan', 5: 'Emilia', 6: 'New: Clad', 7: 'New: Fortitude' }, 'b'],
 ];
 const DIN_BRIEF = [
   ['size', 'Is the dining area its own room or part of the living room or kitchen? Rough size?', 'e.g. end of the living room, about 9 × 10 ft'],
@@ -338,7 +338,7 @@ function bedPlan(c) {
   const pillow = (x, y, w, d, fill, rot) => `<rect x="${n(x - w / 2)}" y="${n(-y - d / 2)}" width="${n(w)}" height="${n(d)}" rx="22" fill="${fill}" stroke="rgba(0,0,0,.18)" stroke-width="2" transform="rotate(${rot} ${n(x)} ${n(-y)})"/>`;
   // the bed: the Leif platform is 75 in wide and stands out round the mattress; the others are a frame a little wider than it
   const EDGE = ' stroke="rgba(0,0,0,.22)" stroke-width="3"';      // oak is close to the colour of the floor
-  const wide = c.bed === '5', FRAME = { 1: WOOD, 2: WOOD, 3: '#66704a', 4: '#b98a56', 5: OAK }[c.bed];
+  const wide = c.bed === '5', FRAME = { 1: WOOD, 2: WOOD, 3: '#66704a', 4: '#b98a56', 5: OAK, 6: WOOD, 7: '#7a5533' }[c.bed];
   const bed = (wide ? rect(BX - 0.9525, -2.20, BX + 0.9525, -0.01, FRAME, 'rx="8"' + EDGE)
       : rect(BX - 0.84, -0.09, BX + 0.84, -0.01, FRAME, 'rx="6"' + EDGE) + rect(BX - 0.83, -2.16, BX + 0.83, -0.09, FRAME, 'rx="8"' + EDGE)) +
     rect(BX - 0.77, -2.10, BX + 0.77, -0.09, '#f1eee6', 'rx="26" stroke="rgba(0,0,0,.16)" stroke-width="2"') +
@@ -351,29 +351,30 @@ function bedPlan(c) {
   const bench = rect(BX - 0.61, -2.632, BX + 0.61, -2.252, WOOD, 'rx="6"') + rect(BX - 0.57, -2.60, BX + 0.57, -2.285, '#dccba2', 'rx="4"');
   // the four other slots. Nightstand: width, depth, wood. Dresser: width, depth, wood. Desk: width, depth, centre, how far its chair stands off centre, wood.
   // Reading chair: seat colour, where it stands, how much wider than the others it is drawn.
-  const [nw, nd, nwood] = { 1: [0.648, 0.406, OAK], 2: [0.61, 0.46, WOOD], 3: [0.508, 0.508, WOOD], 4: [0.584, 0.394, WOOD], 5: [0.61, 0.457, WOOD] }[c.nightstand];
-  const [dw, dd, dwood] = { 1: [1.60, 0.48, OAK], 2: [1.68, 0.50, WOOD], 3: [1.83, 0.457, WOOD], 4: [1.42, 0.45, WOOD], 5: [1.422, 0.533, WOOD] }[c.dresser];
-  const [kw, kd, ky, kc, kwood] = { 1: [1.63, 0.73, -2.72, 0.30, WOOD], 2: [1.07, 0.51, -2.50, 0, WOOD], 3: [1.372, 0.762, -2.72, 0, WOOD], 4: [1.003, 0.584, -2.55, 0, OAK] }[c.desk];
-  const [seat, lx, ly, lk] = { 1: ['#d9d5cc', 0.60, -1.08, 1], 2: ['#8a9292', 0.60, -1.08, 1], 3: ['#e4ded0', 0.66, -1.12, 1.2], 4: ['#6a6645', 0.60, -1.08, 1] }[c.chair];
-  const xl = BX - (wide ? 0.9725 : 0.882) - nw / 2, xr = BX + (wide ? 0.9725 : 0.862) + nw / 2, yc = -(D - 0.08 - dw / 2), xt = W - 0.015 - dd / 2;
+  const [nw, nd, nwood] = { 1: [0.648, 0.406, OAK], 2: [0.61, 0.46, WOOD], 3: [0.508, 0.508, WOOD], 4: [0.584, 0.394, WOOD], 5: [0.61, 0.457, WOOD], 6: [0.612, 0.422, WOOD], 7: [0.635, 0.483, '#b98a56'] }[c.nightstand];
+  const [dw, dd, dwood] = { 1: [1.60, 0.48, OAK], 2: [1.68, 0.50, WOOD], 3: [1.83, 0.457, WOOD], 4: [1.42, 0.45, WOOD], 5: [1.422, 0.533, WOOD], 6: [1.83, 0.528, WOOD], 7: [0.914, 0.483, '#b98a56'] }[c.dresser];
+  const tallD = c.dresser === '7';      // the Lyra dresser: no lamp, and the drawing hangs beside it
+  const [kw, kd, ky, kc, kwood] = { 1: [1.63, 0.73, -2.72, 0.30, WOOD], 2: [1.07, 0.51, -2.50, 0, WOOD], 3: [1.372, 0.762, -2.72, 0, WOOD], 4: [1.003, 0.584, -2.55, 0, OAK], 6: [1.27, 0.635, -2.68, 0, WOOD], 7: [1.372, 0.635, -2.72, 0, WOOD] }[c.desk];
+  const [seat, lx, ly, lk] = { 1: ['#d9d5cc', 0.60, -1.08, 1], 2: ['#8a9292', 0.60, -1.08, 1], 3: ['#e4ded0', 0.66, -1.12, 1.2], 4: ['#6a6645', 0.60, -1.08, 1], 6: ['#a7703c', 0.69, -1.16, 1.2], 7: ['#b5ad9e', 0.69, -1.16, 1.2] }[c.chair];
+  const xl = BX - (wide ? 0.9725 : 0.882) - nw / 2, xr = BX + (wide ? 0.9725 : 0.862) + nw / 2, yc = -(D - 0.08 - dw / 2), xt = W - 0.015 - dd / 2, fy = tallD ? yc + dw / 2 + 0.50 : yc - 0.08, vy = tallD ? yc + 0.16 : yc - 0.05;
   const stand = x => rect(x - nw / 2, -0.03 - nd, x + nw / 2, -0.03, nwood, 'rx="4"' + EDGE);
   const lounge = `<g transform="translate(${n(lx)} ${n(-ly)}) rotate(-48) scale(${lk} 1)"><rect x="-140" y="-165" width="280" height="330" rx="18" fill="${WOOD}"/>` +
     `<rect x="-112" y="-158" width="224" height="92" rx="24" fill="${seat}"/><rect x="-112" y="-70" width="224" height="222" rx="26" fill="${seat}" stroke="rgba(0,0,0,.15)" stroke-width="2"/>` +
     `<rect x="-140" y="-80" width="24" height="230" rx="8" fill="${WOOD_DK}"/><rect x="116" y="-80" width="24" height="230" rx="8" fill="${WOOD_DK}"/></g>`;
   const deskChair = `<g transform="translate(${n(kd + 0.20)} ${n(-ky + kc)}) rotate(78)"><rect x="-88" y="-84" width="176" height="168" rx="20" fill="${WOOD}"/>` +
     `<path d="M-84 -76 Q0 -100 84 -76" stroke="${WOOD_DK}" stroke-width="16" fill="none" stroke-linecap="round"/></g>`;
-  const others = rect(W + 0.012, yc - 0.305, W + 0.062, yc + 0.145, '#c9a24c') +
+  const others = rect(W + 0.012, fy - 0.225, W + 0.062, fy + 0.225, '#c9a24c') +
     stand(xl) + lamp(xl + 0.12, -0.03 - nd / 2 + 0.04) + disc(xl - 0.15, -0.03 - nd / 2 - 0.08, 0.05, '#dfe5e2', 'stroke="#7e908c" stroke-width="4"') +
     stand(xr) + lamp(xr - 0.12, -0.03 - nd / 2 + 0.04) + rect(xr + 0.04, -0.03 - nd / 2 - 0.10, xr + 0.22, -0.03 - nd / 2 + 0.04, '#b45f3c') +
-    rect(xt - dd / 2, yc - dw / 2, xt + dd / 2, yc + dw / 2, dwood, 'rx="4"' + EDGE) + lamp(xt + 0.04, yc + dw / 2 - 0.24) +
-    disc(xt + 0.02, yc - 0.05, 0.07, '#f3f0e8') + leaves(xt + 0.02, yc - 0.05, 0.16) +
+    rect(xt - dd / 2, yc - dw / 2, xt + dd / 2, yc + dw / 2, dwood, 'rx="4"' + EDGE) + (tallD ? '' : lamp(xt + 0.04, yc + dw / 2 - 0.24)) +
+    disc(xt + 0.02, vy, 0.07, '#f3f0e8') + leaves(xt + 0.02, vy, 0.16) +
     rect(xt - 0.11, yc - dw / 2 + 0.17, xt + 0.07, yc - dw / 2 + 0.31, '#51626b') + rect(xt - 0.09, yc - dw / 2 + 0.18, xt + 0.05, yc - dw / 2 + 0.30, '#c9b68f') +
     rect(0.02, ky - kw / 2, 0.02 + kd, ky + kw / 2, kwood, 'rx="4"' + EDGE) + deskChair +
     disc(0.20, ky + kw / 2 - 0.22, 0.09, '#f3f0e8') + leaves(0.20, ky + kw / 2 - 0.22, 0.13) +
     rect(0.15, ky - kw / 2 + 0.19, 0.33, ky - kw / 2 + 0.33, '#51626b') + rect(0.17, ky - kw / 2 + 0.20, 0.31, ky - kw / 2 + 0.32, '#c9b68f') +
     lounge +
     spot(5, xl + 0.12, -0.03 - nd / 2 + 0.04) + spot(6, xr + 0.10, -0.03 - nd - 0.10) + spot(8, lx, ly) + spot(9, 0.02 + kd / 2, ky - 0.12) +
-    spot(10, 0.20, ky + kw / 2 - 0.22) + spot(12, xt, yc - 0.32) + spot(13, W + 0.03, yc - 0.08);
+    spot(10, 0.20, ky + kw / 2 - 0.22) + spot(12, xt, tallD ? yc - 0.10 : yc - 0.32) + spot(13, W + 0.03, fy);
   const spots = spot(1, BX, 0.04) + spot(2, BX + 0.70, -0.05) + spot(3, BX + 0.30, -1.30) + spot(4, BX, -0.62) + spot(7, BX, -2.44) +
     spot(11, BX - 0.86, -3.12) + spot(14, -0.02, -1.36) + spot(15, 2.2, -3.84);
   return `<svg id="sketch" class="plan" viewBox="-96 -72 ${n(W) + 168} ${n(D) + 190}" role="img" aria-label="Floor plan of the bedroom: the bed against the top wall with two paintings above it and a nightstand on each side, a reading chair in the corner by the window, a desk and its chair under the window on the left wall, a bench at the foot of the bed on an ochre rug, and a dresser on the right wall">
@@ -390,7 +391,7 @@ function dinPlan(c) {
   const disc = (x, y, r, fill, more) => `<circle cx="${n(x)}" cy="${n(-y)}" r="${n(r)}" fill="${fill}" ${more || ''}/>`;
   const leaves = (x, y, r, k) => Array.from({ length: k }, (_, i) => i * 360 / k).map(a => `<ellipse cx="${n(x)}" cy="${n(-y) - n(r * 0.55)}" rx="${n(r * 0.26)}" ry="${n(r * 0.5)}" fill="${LEAF}" transform="rotate(${a + 12} ${n(x)} ${n(-y)})"/>`).join('');
   // a chair seen from above: yaw is the scene's, 0 when the chair faces the viewer with its back to the top wall
-  const [out, seatFill] = { 1: [0.085, '#9a6a48'], 2: [0.085, '#9a6a48'], 3: [0.14, '#8d8f8c'], 4: [0.16, '#a39a8c'], 5: [0.10, '#ecebe6'] }[c.chairs];   // how far a chair stands out from the table, and its seat
+  const [out, seatFill] = { 1: [0.085, '#9a6a48'], 2: [0.085, '#9a6a48'], 3: [0.14, '#8d8f8c'], 4: [0.16, '#a39a8c'], 5: [0.10, '#ecebe6'], 6: [0.13, '#9a6a48'] }[c.chairs];   // how far a chair stands out from the table, and its seat
   const chair = (x, y, yaw) => `<g transform="translate(${n(x)} ${n(-y)}) rotate(${-yaw})"><rect x="-88" y="-84" width="176" height="168" rx="20" fill="${seatFill}" stroke="rgba(0,0,0,.2)" stroke-width="2"/>` +
     `<path d="M-84 -76 Q0 -100 84 -76" stroke="${WOOD_DK}" stroke-width="16" fill="none" stroke-linecap="round"/></g>`;
   const spot = (k, x, y) => `<g class="spot" data-n="${k}" tabindex="0" role="button" aria-label="Piece ${k}"><circle cx="${n(x)}" cy="${n(-y)}" r="27"/><text x="${n(x)}" y="${n(-y) + 8}" text-anchor="middle">${k}</text></g>`;
@@ -407,7 +408,7 @@ function dinPlan(c) {
     (books ? rect(TX + 0.07, -d / 2 - 0.12, TX + 0.25, -d / 2 + 0.02, '#51626b') + rect(TX + 0.09, -d / 2 - 0.11, TX + 0.23, -d / 2 + 0.01, '#c9b68f') : '') +
     rect(TX + fx - 0.152, -0.085, TX + fx + 0.152, -0.035, OAK, 'stroke="rgba(0,0,0,.3)" stroke-width="2"') +
     spot(4, TX + (books ? 0.42 : 0.16), -d + 0.06) + spot(6, TX - hw + 0.17, -d / 2) + spot(7, TX + fx + 0.02, -0.19);
-  const boards = board(...{ 1: [0.61, 0.46, 0.37, false], 2: [0.90, 0.42, 0.66, true], 3: [0.66, 0.528, 0.42, false], 4: [0.85, 0.445, 0.61, true, 86], 5: [0.508, 0.508, 0.268, false] }[c.sideboard]);
+  const boards = board(...{ 1: [0.61, 0.46, 0.37, false], 2: [0.90, 0.42, 0.66, true], 3: [0.66, 0.528, 0.42, false], 4: [0.85, 0.445, 0.61, true, 86], 5: [0.508, 0.508, 0.268, false], 6: [0.584, 0.457, 0.344, false], 7: [0.958, 0.432, 0.72, true, 46] }[c.sideboard]);
   const tree = leaves(0.50, -0.50, 0.46, 9) + disc(0.50, -0.50, 0.17, '#e2dbcc', 'stroke="rgba(0,0,0,.2)" stroke-width="3"') + disc(0.50, -0.50, 0.05, '#6b4a30');
   const vase = leaves(TX - 0.12, TY + 0.03, 0.20, 3) + disc(TX - 0.12, TY + 0.03, 0.07, '#f3f0e8');
   const lampRing = `<circle cx="${n(TX)}" cy="${n(-TY)}" r="${n(0.26)}" fill="none" stroke="${INK}" stroke-width="5" stroke-dasharray="14 12"/>`;
@@ -419,7 +420,7 @@ function dinPlan(c) {
       : chair(TX - gap, TY + sd, 3) + chair(TX + 0.01, TY + sd + 0.01, -2) + chair(TX + gap + 0.01, TY + sd + 0.02, -4) +
         chair(TX - gap - 0.01, TY - sd, 177) + chair(TX - 0.01, TY - sd - 0.02, 182) + chair(TX + gap - 0.01, TY - sd - 0.11, 188)) +
       rect(TX - hw, TY - hd, TX + hw, TY + hd, WOOD, `rx="${rx}" stroke="rgba(0,0,0,.25)" stroke-width="3"`) + spot(3, TX - gap, TY + sd + 0.10); };
-  const tables = tableSet(...{ 1: [1.27, 0.576, 0.70, 6], 2: [1.067, 0.508, 0.60, 70], 3: [1.10, 0.50, 0.66, 6], 4: [0.80, 0.4445, 0.31, 6, true], 5: [1.016, 0.508, 0.62, 6] }[c.table]);
+  const tables = tableSet(...{ 1: [1.27, 0.576, 0.70, 6], 2: [1.067, 0.508, 0.60, 70], 3: [1.10, 0.50, 0.66, 6], 4: [0.80, 0.4445, 0.31, 6, true], 5: [1.016, 0.508, 0.62, 6], 6: [0.966, 0.419, 0.60, 6] }[c.table]);
   const spots = spot(1, TX, 0.04) + spot(2, TX + 0.50, TY - 0.14) + spot(5, TX + 0.26, TY + 0.22) + spot(8, 0.50, -0.50) + spot(9, 0.55, -3.0) +
     spot(10, TX - 0.12, TY + 0.03) + spot(11, -0.02, -1.26) + spot(12, 3.56, -3.2);
   return `<svg id="sketch" class="plan" viewBox="-96 -72 ${n(W) + 168} ${n(D) + 190}" role="img" aria-label="Floor plan of the dining room: a sideboard against the top wall with one large framed drawing above it and a small frame standing on it, a rectangular table with chairs along its two long sides in the middle of a bare wood floor under a pendant light, and a tall plant in the corner by the window on the left wall">
@@ -427,6 +428,33 @@ function dinPlan(c) {
   ${room}${art}${boards}${tree}${tables}${vase}${lampRing}${spots}
 </svg>`;
 }
+
+/* ---------- the pieces added on 25 December 2026: not ranked yet, shown as settings 6 and 7 of each switch ---------- */
+const MODEL = ' (Blu Dot’s own 3D model)', BUILT = ' (a model I built from the store’s photos and listed size)';
+const TWO = ' Two more were added on 25 December and are not ranked yet. They are the two settings marked New on the switch: ';
+const ONE = ' One more was added on 25 December and is not ranked yet. It is the setting marked New on the switch: ';
+[
+  [PIECES, 'sofa', ['sofa-10', 'sofa-11'], TWO + 'Blu Dot’s Souvenir sofa, 87 inches wide, a walnut surround with a shelf along the back, one seat cushion and a long bolster, shown in a pale stone weave' + MODEL +
+    '; and Mid in Mod’s Huxley sofa in cognac vegan leather, 92.5 inches wide and 39 deep, with wide square arms' + BUILT + '. The Souvenir is 42 inches deep, so it leaves about 6 inches less in front of the coffee table than the others.'],
+  [PIECES, 'table', ['coffee-10', 'coffee-11'], TWO + 'Blu Dot’s Strut wood coffee table in walnut, 54 × 20 inches, a top on a frame braced with a V' + MODEL +
+    '; and EQ3’s Plank rectangular coffee table in walnut, two boards with a storage box between them behind slatted sliding doors (a model I built from the store’s photos; EQ3 lists no size for it, so it is drawn at about 54 × 28 inches).'],
+  [PIECES, 'chair', ['livingchair-10', 'livingchair-11'], TWO + 'Blu Dot’s New Standard lounge chair in toffee leather, 40 inches wide, the armchair that goes with your first sofa' + MODEL +
+    '; and Medley’s Burr accent chair, 26 inches wide, an angular wooden frame with a padded seat and back, shown in walnut and ivory' + BUILT + '. The store’s photo shows the Burr in the lighter white oak.'],
+  [BED_PIECES, 'bed-bed', ['bed-10', 'bed-11'], TWO + 'Thuma’s Essential bed with its wooden headboard, in walnut: a plain box about a foot high that the mattress lies on, and a plain board 38 inches high behind it (a model I built from the store’s photos; the width is my estimate)' +
+    '; and Mid in Mod’s Ginny bed, 45 inches high: round wooden posts and rails with padded panels in brown vegan leather at the head, the foot and along the sides' + BUILT + '.'],
+  [BED_PIECES, 'bed-nightstands', ['nightstand-10', 'nightstand-11'], TWO + 'Blu Dot’s Series 11 nightstand in walnut on a black steel base, 24 inches wide and 19 high, the match of your fifth dresser' + MODEL +
+    '; and Edloe Finch’s Lyra nightstand in acacia, 25 inches wide and 25 high, an open shelf over two drawers with cane fronts, the match of your fourth bed' + BUILT + '.'],
+  [BED_PIECES, 'bed-chair', ['bedchair-10', 'bedchair-11'], TWO + 'Blu Dot’s Dandy lounge chair in camel leather on thin black legs, 35 inches wide' + MODEL +
+    '; and Medley’s Kaydan chair, 34 inches wide and 37 deep, upholstered all over with low rolled arms, shown in a warm grey weave' + BUILT + '. Both are as wide as the Classic club chair, so they stand a little further out from the corner.'],
+  [BED_PIECES, 'bed-desk', ['desk-10', 'desk-11'], TWO + 'Blu Dot’s Session desk in walnut, 50 × 25 inches, with a low curved shell round its back and sides and drawers under the top (a model I built from the store’s two photos and listed size)' +
+    '; and Blu Dot’s Open Plan large desk in walnut, 54 × 25 inches, the bigger version of your second pick' + MODEL + '.'],
+  [BED_PIECES, 'bed-dresser', ['dresser-10', 'dresser-11'], TWO + 'Blu Dot’s Shale four-drawer dresser in walnut with leather pulls, 72 inches wide' + MODEL +
+    '; and Edloe Finch’s Lyra four-drawer dresser in acacia with cane fronts, 36 inches wide and 41 tall' + BUILT + '. The Lyra is too narrow for the lamp and too tall for the drawing to hang over it, so with it the lamp goes and the Cajal hangs beside it.'],
+  [DIN_PIECES, 'din-table', ['dtable-10'], ONE + 'Blu Dot’s Second Best wood dining table in walnut, 76 × 33 inches, on broad flat legs at the corners' + MODEL + '. It is the narrowest of the six.'],
+  [DIN_PIECES, 'din-chairs', ['dchair-10'], ONE + 'Mid in Mod’s Mabel dining chair in walnut, sold in pairs: a wooden seat on splayed legs, with a low bent rail for back and arms on seven spindles' + BUILT + '.'],
+  [DIN_PIECES, 'din-sideboard', ['sideboard-10', 'sideboard-11'], TWO + 'Blu Dot’s Clad two-door credenza, walnut doors in a dark steel wrap on steel legs, 46 inches wide' + MODEL +
+    '; and Mid in Mod’s Fortitude sideboard, 75 inches long and just under 25 high, with rounded corners and a front of upright strips' + BUILT + '. The Fortitude is the longest and the lowest of the seven.'],
+].forEach(([list, key, ids, text]) => { const p = list.find(x => x.key === key); p.goods = p.goods.concat(ids); p.spec += text; });
 
 /* ---------- the rooms ---------- */
 const WALK = 'https://claude.ai/artifact/FWLSbBs6fcMZpkB6W5CfWZ';
@@ -446,14 +474,14 @@ const ROOMS = {
     sketchCap: 'A flat front view, drawn to scale at an assumed 15-foot wall. It shows where things go and is not a likeness of the pieces. Numbers match the cards below; click one to jump to it. A floor plan comes once I know the room’s size.',
     swatches: [['#f2ede2', 'Warm white'], ['#8a5a3c', 'Walnut'], ['#a9552a', 'Toffee leather'], ['#172019', 'Poster black-green'], ['#dcae3c', 'Warbler yellow'], ['#5d7482', 'Slate blue'], ['#8fa37f', 'Sage'], ['#ecdfc6', 'Cream']],
     summaryHead: 'StyleRefresh living room draft 2, my answers', about: 'About the room:',
-    says: c => 'Rendered view of the sofa wall: ' + nth(c.sofa, ['the New Standard sofa in toffee leather', 'the Kendra sofa in cognac', 'the Thuma Classic sofa in ivory', 'the Kano sofa in cognac leather', 'the Kirby sofa in olive velvet']) +
-      nth(c.chair, [' with the Eim chair', ' with the Addie chair in rust', ' with the Thuma Classic lounge chair', ' with the Lala chair in green']) +
-      nth(c.coffee, [' and the Iris oval coffee table', ' and the Beam coffee table', ' and the Swole coffee table', ' and the Sino coffee table', ' and the Open Plan coffee table']),
+    says: c => 'Rendered view of the sofa wall: ' + nth(c.sofa, ['the New Standard sofa in toffee leather', 'the Kendra sofa in cognac', 'the Thuma Classic sofa in ivory', 'the Kano sofa in cognac leather', 'the Kirby sofa in olive velvet', 'the Souvenir sofa in a walnut surround', 'the Huxley sofa in cognac']) +
+      nth(c.chair, [' with the Eim chair', ' with the Addie chair in rust', ' with the Thuma Classic lounge chair', ' with the Lala chair in green', ' with the Eim chair', ' with the New Standard lounge chair in toffee leather', ' with the Burr chair']) +
+      nth(c.coffee, [' and the Iris oval coffee table', ' and the Beam coffee table', ' and the Swole coffee table', ' and the Sino coffee table', ' and the Open Plan coffee table', ' and the Strut coffee table', ' and the Plank coffee table']),
     layers: c => ({ 'the sofa': 'sofa-' + c.sofa, 'the coffee table': 'coffee-' + c.coffee, 'the lounge chair': 'chair-' + c.chair }),
-    vars: c => { const s = nth(c.sofa, [['#a9552a', '#8f4722', '#b96539'], ['#b5733f', '#9a5f33', '#c28250'], ['#e2dccd', '#cfc7b5', '#ece7da'], ['#b5733f', '#9a5f33', '#c28250'], ['#55692c', '#46581f', '#65793a']]); return {
+    vars: c => { const s = nth(c.sofa, [['#a9552a', '#8f4722', '#b96539'], ['#b5733f', '#9a5f33', '#c28250'], ['#e2dccd', '#cfc7b5', '#ece7da'], ['#b5733f', '#9a5f33', '#c28250'], ['#55692c', '#46581f', '#65793a'], ['#d8d2c4', '#c5bead', '#e6e1d6'], ['#b5733f', '#9a5f33', '#c28250']]); return {
       '--wall': '#f2ede2',
       '--sofa': s[0], '--sofa-dk': s[1], '--sofa-lt': s[2],
-      '--p1': '#8fa37f', '--p2': '#5d7482', '--p3': '#dcae3c', '--p4': c.sofa === '3' ? '#a9572f' : '#ecdfc6', '--chair': nth(c.chair, ['#c2a25a', '#a44f2c', '#e2dccd', '#5d7462']) }; },
+      '--p1': '#8fa37f', '--p2': '#5d7482', '--p3': '#dcae3c', '--p4': c.sofa === '3' || c.sofa === '6' ? '#a9572f' : '#ecdfc6', '--chair': nth(c.chair, ['#c2a25a', '#a44f2c', '#e2dccd', '#5d7462', '#c2a25a', '#a9552a', '#e2dccd']) }; },
   },
   bedroom: {
     name: 'Bedroom', pre: 'bed-', pieces: BED_PIECES, brief: BED_BRIEF, evidence: BED_EVIDENCE, sketch: bedPlan,
@@ -469,11 +497,11 @@ const ROOMS = {
     swatches: [['#f2ede2', 'Warm white'], ['#8a5a3c', 'Walnut'], ['#c9a36f', 'Oak'], ['#2f4a33', 'Oak green'], ['#c2932f', 'Mustard'], ['#b4552d', 'Poppy orange'], ['#b8923f', 'Ochre'], ['#c9a24c', 'Gilt']],
     summaryHead: 'StyleRefresh bedroom draft 3, my answers', about: 'About the bedroom:',
     says: c => 'Rendered view of the bedroom: white bedding with mustard and green pillows under two landscape paintings, with ' +
-      nth(c.bed, ['the Marcel bed', 'the Thuma Classic bed', 'the Nook bed in moss velvet', 'the Lyra bed with cane panels', 'the Leif platform bed in oak']) +
-      nth(c.nightstand, [', oak Leif nightstands', ', Avocado nightstands', ', Atten nightstands', ', Tromso nightstands', ', Clad nightstands']) +
-      nth(c.dresser, [', the Stadium dresser', ', the Marcel dresser', ', the Clad dresser', ', the Stanley dresser', ', the Series 11 dresser']) +
-      nth(c.chair, [', the Adalyn chair', ', the Ridge chair', ', the Classic club chair', ', the Lunet chair']) +
-      nth(c.desk, [' and the Cursive desk', ' and the Open Plan desk', ' and the Kendall desk', ' and the Render desk']),
+      nth(c.bed, ['the Marcel bed', 'the Thuma Classic bed', 'the Nook bed in moss velvet', 'the Lyra bed with cane panels', 'the Leif platform bed in oak', 'the Thuma Essential bed', 'the Ginny bed with leather-look panels']) +
+      nth(c.nightstand, [', oak Leif nightstands', ', Avocado nightstands', ', Atten nightstands', ', Tromso nightstands', ', Clad nightstands', ', Series 11 nightstands', ', Lyra nightstands with cane drawers']) +
+      nth(c.dresser, [', the Stadium dresser', ', the Marcel dresser', ', the Clad dresser', ', the Stanley dresser', ', the Series 11 dresser', ', the Shale dresser', ', the tall Lyra dresser with cane drawers']) +
+      nth(c.chair, [', the Adalyn chair', ', the Ridge chair', ', the Classic club chair', ', the Lunet chair', ', the Adalyn chair', ', the Dandy chair in camel leather', ', the Kaydan chair']) +
+      nth(c.desk, [' and the Cursive desk', ' and the Open Plan desk', ' and the Kendall desk', ' and the Render desk', ' and the Cursive desk', ' and the Session desk', ' and the Open Plan large desk']),
     layers: c => ({ 'the bed': 'bed-' + c.bed, 'the nightstands': 'nightstand-' + c.nightstand + (c.bed === '5' ? '-w' : ''), 'the dresser': 'dresser-' + c.dresser,
       'the reading chair': 'chair-' + c.chair, 'the desk': 'desk-' + c.desk }),
     vars: () => ({}),
@@ -492,9 +520,9 @@ const ROOMS = {
     swatches: [['#f2ede2', 'Warm white'], ['#8a5a3c', 'Walnut'], ['#c9a36f', 'Oak frame'], ['#2f4a33', 'Lamp green'], ['#5f9a55', 'Leaf green']],
     summaryHead: 'StyleRefresh dining room draft 3, my answers', about: 'About the dining room:',
     says: c => 'Rendered view of the dining room on a bare wood floor under one large framed drawing: ' +
-      nth(c.table, ['the 100-inch Keeps table', 'the 84-inch Danu table', 'the 87-inch Adira table', 'the 63-inch Alpine table', 'the 80-inch Pillar table']) +
-      nth(c.chairs, [' with six Piper chairs', ' with six Studio chairs', ' with six Malone arm chairs', ' with six Dinah wishbone chairs', ' with six Nora chairs']) +
-      nth(c.sideboard, [' and the slatted Plank sideboard', ' and the fluted Render sideboard', ' and the Shale credenza', ' and the oval Harlan sideboard', ' and the Emilia cabinet']),
+      nth(c.table, ['the 100-inch Keeps table', 'the 84-inch Danu table', 'the 87-inch Adira table', 'the 63-inch Alpine table', 'the 80-inch Pillar table', 'the 76-inch Second Best table']) +
+      nth(c.chairs, [' with six Piper chairs', ' with six Studio chairs', ' with six Malone arm chairs', ' with six Dinah wishbone chairs', ' with six Nora chairs', ' with six Mabel chairs']) +
+      nth(c.sideboard, [' and the slatted Plank sideboard', ' and the fluted Render sideboard', ' and the Shale credenza', ' and the oval Harlan sideboard', ' and the Emilia cabinet', ' and the Clad credenza', ' and the long Fortitude sideboard']),
     layers: c => ({ 'the table and chairs': 'set-' + c.table + '-' + c.chairs, 'the sideboard': 'sideboard-' + c.sideboard }),
     vars: () => ({}),
   },
@@ -517,6 +545,7 @@ function clean(key, r) {
   if (base === 'brief') { const o = { t }; for (const [k] of R.brief) o[k] = text(r[k], 300); return o; }
   return { verdict: VERDICTS.some(v => v[0] === r.verdict) ? r.verdict : '', comment: text(r.comment, 2000), t };
 }
+for (const R of Object.values(ROOMS)) R.renderCap += ' The settings marked New are pieces added on 25 December 2026 that you have not ranked yet; their cards below say which are the maker’s own models and which I built.';
 const KEYS = Object.values(ROOMS).flatMap(R => [R.pre + 'overall', R.pre + 'choices', R.pre + 'brief', ...R.pieces.map(p => p.key)]);
 function get(key) {
   if (!data[key]) data[key] = clean(key, {});
@@ -598,7 +627,7 @@ function applyChoices() {
 function toggle([field, label, options]) {
   const key = ROOMS[room].pre + 'choices', c = get(key);
   const g = h('div', { class: 'seg2', role: 'group', 'aria-label': label, 'data-f': field });
-  for (const [v, name] of Object.entries(options)) g.append(h('button', { 'data-v': v, 'aria-pressed': c[field] === v, title: 'Your no. ' + v,
+  for (const [v, name] of Object.entries(options)) g.append(h('button', { 'data-v': v, 'aria-pressed': c[field] === v, title: Number(v) > 5 ? 'Added 25 December, not ranked yet' : 'Your no. ' + v,
     onclick: () => { c[field] = v; save(key); applyChoices(); } }, name));
   return h('div', { class: 'togglerow' }, h('span', { class: 'tl' }, label), g);
 }
@@ -606,8 +635,8 @@ function toggle([field, label, options]) {
 function allRow() {
   const R = ROOMS[room], key = R.pre + 'choices', c = get(key);
   const g = h('div', { class: 'seg2 all', role: 'group', 'aria-label': 'Every piece at once' });
-  ['First', 'Second', 'Third', 'Fourth', 'Fifth'].forEach((name, i) => { const v = String(i + 1);
-    g.append(h('button', { 'data-v': v, 'aria-pressed': 'false', onclick: () => { for (const [f, , opts] of R.slots) c[f] = opts[v] ? v : '1'; save(key); applyChoices(); } }, name + ' picks')); });
+  ['First picks', 'Second picks', 'Third picks', 'Fourth picks', 'Fifth picks', 'New pieces'].forEach((name, i) => { const v = String(i + 1);
+    g.append(h('button', { 'data-v': v, 'aria-pressed': 'false', onclick: () => { for (const [f, , opts] of R.slots) c[f] = opts[v] ? v : '1'; save(key); applyChoices(); } }, name)); });
   return h('div', { class: 'togglerow' }, h('span', { class: 'tl' }, 'Every piece'), g);
 }
 function summary() {
@@ -632,8 +661,8 @@ function build() {
     h('h3', null, h('span', { class: 'pn' }, String(p.n)), p.title),
     p.imgs ? h('div', { class: 'arts' }, p.imgs.map(([src, alt]) => h('img', { src, alt, loading: 'lazy' }))) : null,
     p.goods ? h('div', { class: 'picks' }, p.goods.map((id, i) => { const g = (window.GOODS || []).find(x => x.id === id); if (!g) return null;
-      return h('a', { href: g.url, target: '_blank', rel: 'noopener' }, h('img', { src: g.img, alt: g.name + ', ' + g.store, loading: 'lazy' }),
-        h('span', null, h('b', null, 'Your no. ' + (i + 1)), ' ' + g.name), h('span', { class: 'from' }, g.store + ', $' + g.price.toLocaleString('en-US') + (g.shown ? ' as shown' : ''))); })) : null,
+      return h('a', { href: g.url, target: '_blank', rel: 'noopener' }, goodsPic(g, { alt: g.name + ', ' + g.store, loading: 'lazy' }),
+        h('span', null, h('b', null, g.added ? 'Not ranked yet' : 'Your no. ' + (i + 1)), ' ' + g.name), h('span', { class: 'from' }, g.store + ', $' + g.price.toLocaleString('en-US') + (g.shown ? ' as shown' : ''))); })) : null,
     h('p', { class: 'spec' }, p.spec), h('p', { class: 'why' }, p.why),
     verdictRow(p.key, 'Verdict on ' + p.title), commentBox(p.key, 'Comment on ' + p.title, 'What would you change?')));
   const pick = h('div', { class: 'seg2 roomswitch', role: 'group', 'aria-label': 'Room' }, Object.entries(ROOMS).map(([id, r]) =>

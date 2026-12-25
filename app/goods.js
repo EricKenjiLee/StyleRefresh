@@ -1,5 +1,7 @@
-// Real pieces for the head-to-head tab: name, store, price and link as each store listed them on 6 December 2026.
-// Built from the stores' public catalogue feeds. The photos (goods/*.jpg) are the stores' own and are not in the repository.
+// Real pieces for the head-to-head tab: name, store, price and link as each store listed them on 6 December 2026,
+// or on the date in `added` for the pieces added later. Built from the stores' public catalogue feeds.
+// The photos (goods/*.jpg) are the stores' own and are not in the repository. The later pieces share one file,
+// goods/more.jpg; `sp` is where a piece's photo starts in it, and goodsPic() cuts it out.
 window.GOODS = [{"id":"bed-0","cat":"bed","name":"Nook Bed","store":"Blu Dot","url":"https://www.bludot.com/products/nook-bed","price":2895,"pmin":2595,"pmax":3995,"shown":"Queen / Moss Velvet","img":"goods/bed-0.jpg","w":760,"h":760},
 {"id":"bed-1","cat":"bed","name":"Woodrow Bed","store":"Blu Dot","url":"https://www.bludot.com/products/woodrow-bed","price":2595,"pmin":1956,"pmax":2595,"shown":"Queen / Walnut","img":"goods/bed-1.jpg","w":760,"h":760},
 {"id":"bed-2","cat":"bed","name":"Marcel Bed","store":"EQ3","url":"https://www.eq3.com/products/marcel-bed","price":1999,"pmin":1999,"pmax":2399,"shown":"Solid Panel / Queen / Walnut","img":"goods/bed-2.jpg","w":760,"h":570},
@@ -109,4 +111,39 @@ window.GOODS = [{"id":"bed-0","cat":"bed","name":"Nook Bed","store":"Blu Dot","u
 {"id":"sideboard-6","cat":"sideboard","name":"Emilia 2-Door Cabinet","store":"Medley","url":"https://www.medleyhome.com/products/emilia-2-door-credenza","price":2995,"pmin":2595,"pmax":3145,"shown":"Walnut / 1","img":"goods/sideboard-6.jpg","w":760,"h":531},
 {"id":"sideboard-7","cat":"sideboard","name":"Harlan 67\" Fluted Oval Sideboard Cabinet","store":"Mid in Mod","url":"https://midinmod.com/products/harlan-67-fluted-oval-sideboard-cabinet-by-modway-eei-7293-wal","price":1279,"pmin":1279,"pmax":1279,"shown":null,"img":"goods/sideboard-7.jpg","w":760,"h":760},
 {"id":"sideboard-8","cat":"sideboard","name":"Render 4-Door Fluted Sideboard Cabinet TV Stand","store":"Mid in Mod","url":"https://midinmod.com/products/render-4-door-fluted-sideboard-cabinet-tv-stand-by-modway-eei-7477-wal","price":1230,"pmin":1230,"pmax":1230,"shown":null,"img":"goods/sideboard-8.jpg","w":760,"h":760},
-{"id":"sideboard-9","cat":"sideboard","name":"Owen 59 Inch 4 Door Geometric Sideboard","store":"Mid in Mod","url":"https://midinmod.com/products/owen-59-inch-4-door-geometric-sideboard-by-modway-eei-7448-wal","price":1019,"pmin":1019,"pmax":1019,"shown":null,"img":"goods/sideboard-9.jpg","w":760,"h":760}];
+{"id":"sideboard-9","cat":"sideboard","name":"Owen 59 Inch 4 Door Geometric Sideboard","store":"Mid in Mod","url":"https://midinmod.com/products/owen-59-inch-4-door-geometric-sideboard-by-modway-eei-7448-wal","price":1019,"pmin":1019,"pmax":1019,"shown":null,"img":"goods/sideboard-9.jpg","w":760,"h":760},
+{"id":"sofa-10","cat":"sofa","name":"Souvenir Sofa","store":"Blu Dot","url":"https://www.bludot.com/products/souvenir-sofa","price":4095,"pmin":4095,"pmax":4295,"shown":"Landa Stone / Walnut","img":"goods/more.jpg","sp":[0,0],"w":600,"h":600,"added":"2026-12-25"},
+{"id":"sofa-11","cat":"sofa","name":"Huxley Cognac Vegan Leather Sofa","store":"Mid in Mod","url":"https://midinmod.com/products/huxley-cognac-vegan-leather-sofa","price":999,"pmin":999,"pmax":999,"shown":null,"img":"goods/more.jpg","sp":[600,0],"w":600,"h":600,"added":"2026-12-25"},
+{"id":"coffee-10","cat":"coffee","name":"Strut Wood Coffee Table","store":"Blu Dot","url":"https://www.bludot.com/products/strut-wood-coffee-table","price":750,"pmin":750,"pmax":750,"shown":"Walnut","img":"goods/more.jpg","sp":[1200,0],"w":600,"h":600,"added":"2026-12-25"},
+{"id":"coffee-11","cat":"coffee","name":"Plank Rectangular Coffee Table","store":"EQ3","url":"https://www.eq3.com/products/plank-rectangular-coffee-table","price":1299,"pmin":1199,"pmax":1299,"shown":"Walnut / Solid-Wood Slatted","img":"goods/more.jpg","sp":[1800,0],"w":600,"h":450,"added":"2026-12-25"},
+{"id":"livingchair-10","cat":"livingchair","name":"New Standard Lounge Chair","store":"Blu Dot","url":"https://www.bludot.com/products/new-standard-lounge-chair","price":3995,"pmin":2095,"pmax":3995,"shown":"Toffee Leather / Black","img":"goods/more.jpg","sp":[2400,0],"w":600,"h":600,"added":"2026-12-25"},
+{"id":"livingchair-11","cat":"livingchair","name":"Burr Accent Chair in Natural Latex","store":"Medley","url":"https://www.medleyhome.com/products/burr-accent-chair-in-latex-wool","price":1855,"pmin":1855,"pmax":2195,"shown":null,"img":"goods/more.jpg","sp":[0,600],"w":600,"h":414,"added":"2026-12-25"},
+{"id":"bed-10","cat":"bed","name":"Essential Bed + Headboard","store":"Thuma","url":"https://thuma.co/products/essential-bed-headboard","price":2495,"pmin":2495,"pmax":2495,"shown":"Headboard / Walnut / Queen","img":"goods/more.jpg","sp":[600,600],"w":600,"h":600,"added":"2026-12-25"},
+{"id":"bed-11","cat":"bed","name":"Ginny Queen Size Vegan Leather Platform Bed Frame","store":"Mid in Mod","url":"https://midinmod.com/products/ginny-queen-size-vegan-leather-platform-bed-frame-by-modway-mod-7249-loa-cyn","price":680,"pmin":680,"pmax":680,"shown":null,"img":"goods/more.jpg","sp":[1200,600],"w":600,"h":600,"added":"2026-12-25"},
+{"id":"nightstand-10","cat":"nightstand","name":"Series 11 Nightstand","store":"Blu Dot","url":"https://www.bludot.com/products/series-11-nightstand","price":895,"pmin":895,"pmax":895,"shown":"Walnut / Oblivion","img":"goods/more.jpg","sp":[1800,600],"w":600,"h":600,"added":"2026-12-25"},
+{"id":"nightstand-11","cat":"nightstand","name":"Lyra Nightstand","store":"Edloe Finch","url":"https://www.edloefinch.com/products/lyra-nightstand","price":545,"pmin":545,"pmax":545,"shown":null,"img":"goods/more.jpg","sp":[2400,600],"w":600,"h":401,"added":"2026-12-25"},
+{"id":"dresser-10","cat":"dresser","name":"Shale 4 Drawer Dresser","store":"Blu Dot","url":"https://www.bludot.com/products/shale-4-drawer-dresser","price":3095,"pmin":3095,"pmax":3095,"shown":"Walnut","img":"goods/more.jpg","sp":[0,1200],"w":600,"h":600,"added":"2026-12-25"},
+{"id":"dresser-11","cat":"dresser","name":"Lyra 4-Drawer Dresser","store":"Edloe Finch","url":"https://www.edloefinch.com/products/lyra-4-drawer-dresser","price":995,"pmin":995,"pmax":995,"shown":null,"img":"goods/more.jpg","sp":[600,1200],"w":600,"h":401,"added":"2026-12-25"},
+{"id":"bedchair-10","cat":"bedchair","name":"Dandy Lounge Chair","store":"Blu Dot","url":"https://www.bludot.com/products/dandy-lounge-chair","price":3295,"pmin":1995,"pmax":3295,"shown":"Camel Leather","img":"goods/more.jpg","sp":[1200,1200],"w":600,"h":600,"added":"2026-12-25"},
+{"id":"bedchair-11","cat":"bedchair","name":"Kaydan Chair in Natural Latex","store":"Medley","url":"https://www.medleyhome.com/products/kaydan-chair-in-latex-wool","price":2335,"pmin":2335,"pmax":2335,"shown":null,"img":"goods/more.jpg","sp":[1800,1200],"w":600,"h":375,"added":"2026-12-25"},
+{"id":"desk-10","cat":"desk","name":"Session Desk","store":"Blu Dot","url":"https://www.bludot.com/products/session-desk","price":1495,"pmin":1495,"pmax":1495,"shown":"Walnut","img":"goods/more.jpg","sp":[2400,1200],"w":600,"h":600,"added":"2026-12-25"},
+{"id":"desk-11","cat":"desk","name":"Open Plan Large Desk","store":"Blu Dot","url":"https://www.bludot.com/products/open-plan-large-desk","price":1295,"pmin":1295,"pmax":1295,"shown":"Walnut","img":"goods/more.jpg","sp":[0,1800],"w":600,"h":600,"added":"2026-12-25"},
+{"id":"dtable-10","cat":"dtable","name":"Second Best Wood Dining Table","store":"Blu Dot","url":"https://www.bludot.com/products/second-best-wood-dining-table","price":2695,"pmin":2695,"pmax":3095,"shown":"76\" Length / Walnut","img":"goods/more.jpg","sp":[600,1800],"w":600,"h":600,"added":"2026-12-25"},
+{"id":"dchair-10","cat":"dchair","name":"Mabel Dining Chair - Set of 2","store":"Mid in Mod","url":"https://midinmod.com/products/mabel-dining-chairs","price":266,"pmin":266,"pmax":266,"shown":null,"img":"goods/more.jpg","sp":[1200,1800],"w":600,"h":600,"added":"2026-12-25"},
+{"id":"sideboard-10","cat":"sideboard","name":"Clad 2 Door Credenza","store":"Blu Dot","url":"https://www.bludot.com/products/clad-2-door-credenza","price":2495,"pmin":2495,"pmax":2495,"shown":"Walnut / Oblivion","img":"goods/more.jpg","sp":[1800,1800],"w":600,"h":600,"added":"2026-12-25"},
+{"id":"sideboard-11","cat":"sideboard","name":"Fortitude 75\" Curved Sideboard Storage Cabinet","store":"Mid in Mod","url":"https://midinmod.com/products/fortitude-75-curved-sideboard-storage-cabinet-by-modway-eei-7359-wal","price":1097,"pmin":1097,"pmax":1097,"shown":null,"img":"goods/more.jpg","sp":[2400,1800],"w":600,"h":600,"added":"2026-12-25"}];
+
+// An <img> for a piece's photo, or a <canvas> with the same attributes for a piece whose photo is part of goods/more.jpg.
+(() => {
+  let sheet;
+  window.goodsPic = (g, attrs = {}) => {
+    const el = document.createElement(g.sp ? 'canvas' : 'img');
+    for (const [k, v] of Object.entries(attrs)) if (v != null && k !== 'src') el.setAttribute(k, v);
+    if (!g.sp) { el.src = g.img; return el; }
+    el.width = g.w; el.height = g.h; el.className = 'gpic';
+    if (attrs.alt) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', attrs.alt); } else el.setAttribute('aria-hidden', 'true');
+    sheet = sheet || new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = g.img; });
+    sheet.then(im => el.getContext('2d').drawImage(im, g.sp[0], g.sp[1], g.w, g.h, 0, 0, g.w, g.h)).catch(() => {});
+    return el;
+  };
+})();

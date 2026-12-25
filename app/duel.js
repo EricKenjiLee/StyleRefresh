@@ -82,6 +82,12 @@ function stats(c) {
   }
   return { S, met };
 }
+// Pieces added after a category was ranked: each needs a few rounds before it has a place in the ranking.
+const NEW_ROUNDS = 4;
+function owed(c) {
+  const { S, met } = stats(c), v = get(c).votes, act = items(c).filter(g => v[g.id] !== -1);
+  return act.filter(g => g.added && S.get(g.id).n < NEW_ROUNDS && act.some(o => o.id !== g.id && !met.has(pk(g.id, o.id))));
+}
 function ranked(c) {
   const { S } = stats(c), v = get(c).votes;
   const all = items(c).map(g => Object.assign({ g, vote: v[g.id] || 0 }, S.get(g.id)));
@@ -91,9 +97,11 @@ function ranked(c) {
 function nextPair(c) {
   // Two pieces still in the running that have not met: prefer the ones seen least, then the closest in rating.
   const { S, met } = stats(c), v = get(c).votes, act = items(c).filter(g => v[g.id] !== -1);
+  const fresh = new Set(owed(c).map(g => g.id));   // while a new piece is short of rounds, every pair has one in it
   let best = null, bs = Infinity;
   for (let i = 0; i < act.length; i++) for (let j = i + 1; j < act.length; j++) {
     const a = act[i].id, b = act[j].id; if (met.has(pk(a, b))) continue;
+    if (fresh.size && !fresh.has(a) && !fresh.has(b)) continue;
     const s = (S.get(a).n + S.get(b).n) * 0.6 + Math.abs(S.get(a).elo - S.get(b).elo) / 100 + Math.random() * 0.5;
     if (s < bs) { bs = s; best = Math.random() < 0.5 ? [a, b] : [b, a]; }
   }
@@ -136,7 +144,7 @@ function setCat(c) {
   try { localStorage.setItem(CAT_KEY, c); } catch (e) { /* storage may be unavailable */ }
   build();
 }
-const nextCat = () => CATS.slice(CATS.indexOf(cat) + 1).concat(CATS).find(c => c !== cat && get(c).duels.length < target(c) && nextPair(c));
+const nextCat = () => CATS.slice(CATS.indexOf(cat) + 1).concat(CATS).find(c => c !== cat && (get(c).duels.length < target(c) || owed(c).length) && nextPair(c));
 
 /* ---------- view ---------- */
 const usd = n => '$' + Math.round(n).toLocaleString('en-US');
@@ -156,9 +164,9 @@ function voteBtns(g, labels) {
 function card(g, side) {
   return h('article', { class: 'gcard' },
     h('button', { class: 'gphoto', 'aria-label': 'Pick the ' + g.name + ' from ' + g.store, onclick: () => decide(side) },
-      h('img', { src: g.img, alt: g.name + ', ' + g.store, width: g.w, height: g.h })),
+      goodsPic(g, { alt: g.name + ', ' + g.store, width: g.w, height: g.h })),
     h('div', { class: 'gbody' },
-      h('h3', null, g.name),
+      h('h3', null, g.name, g.added && !stats(g.cat).S.get(g.id).n ? h('span', { class: 'gnew' }, 'New') : null),
       h('p', { class: 'gmeta' }, g.store + ' · ' + priceLine(g)),
       g.shown ? h('p', { class: 'gshown' }, 'Shown: ' + g.shown) : null,
       h('button', { class: 'gpick', onclick: () => decide(side) }, 'This one'),
@@ -166,14 +174,14 @@ function card(g, side) {
 }
 function topThree(c) {
   return h('ol', { class: 'podium' }, ranked(c).live.slice(0, 3).map(x => h('li', null,
-    h('img', { src: x.g.img, alt: '', loading: 'lazy' }), h('div', null, h('b', null, x.g.name), h('span', null, x.g.store + ' · ' + priceLine(x.g))))));
+    goodsPic(x.g, { alt: '', loading: 'lazy' }), h('div', null, h('b', null, x.g.name), h('span', null, x.g.store + ' · ' + priceLine(x.g))))));
 }
 function duelView() {
-  const r = get(cat), n = r.duels.length, T = target(cat), label = LABEL[cat].toLowerCase();
+  const r = get(cat), n = r.duels.length, T = target(cat), label = LABEL[cat].toLowerCase(), fresh = owed(cat).length;
   if (!validPair(cat)) pair = nextPair(cat);
   const head = h('div', { class: 'dhead' },
     h('p', { class: 'dq' }, 'Which ' + (cat === 'dchair' ? 'dining chair' : label) + ' would you rather live with?'),
-    h('span', { class: 'dcount' }, n < T ? 'Round ' + (n + 1) + ' of ' + T : n + ' rounds done'),
+    h('span', { class: 'dcount' }, n < T ? 'Round ' + (n + 1) + ' of ' + T : fresh ? n + ' rounds done · ' + fresh + (fresh === 1 ? ' new piece' : ' new pieces') + ' to place' : n + ' rounds done'),
     h('button', { class: 'ghost', disabled: !n, onclick: undo }, 'Undo last'));
   const nc = nextCat();
   const onward = extra => h('div', { class: 'drow' },
@@ -182,7 +190,7 @@ function duelView() {
   if (!pair) return [head, h('div', { class: 'callout' },
     h('p', null, items(cat).filter(g => r.votes[g.id] !== -1).length < 2 ? 'You have ruled out all but one of these, so there is nothing left to compare. Undo a downvote under Ranking to bring a piece back.'
       : 'You have compared every pair that is still in the running. That is as much as these can tell me.'), topThree(cat), onward(null))];
-  if (n >= T && !more.has(cat)) return [head, h('div', { class: 'callout' },
+  if (n >= T && !fresh && !more.has(cat)) return [head, h('div', { class: 'callout' },
     h('p', null, 'That is enough to rank these. Your front-runners so far:'), topThree(cat),
     onward(h('button', { class: 'ghost', onclick: () => { more.add(cat); build(); } }, 'Keep comparing these')))];
   const [a, b] = pair.map(id => BY.get(id));
@@ -214,7 +222,7 @@ function rankView() {
   const r = get(cat), { live, out } = ranked(cat);
   const row = (x, i) => h('li', { class: 'rrow' + (x.vote === -1 ? ' out' : '') },
     h('span', { class: 'rn' }, x.vote === -1 ? '–' : String(i + 1)),
-    h('img', { src: x.g.img, alt: '', loading: 'lazy' }),
+    goodsPic(x.g, { alt: '', loading: 'lazy' }),
     h('div', { class: 'rbody' }, h('b', null, x.g.name), h('span', null, x.g.store + ' · ' + priceLine(x.g)), h('span', null, record(x), ' · ', storeLink(x.g))),
     voteBtns(x.g, false));
   const box = h('textarea', { class: 'copybox', readonly: true, hidden: true, 'aria-label': 'Your picks as text' });
@@ -235,20 +243,21 @@ function rankView() {
 function build() {
   const stores = [...new Set(GOODS.map(g => g.store))];
   const chips = GROUPS.map(([g, cs]) => h('div', { class: 'cgroup' }, h('span', { class: 'tl' }, g),
-    cs.map(([c, name]) => { const n = get(c).duels.length, T = target(c);
-      return h('button', { class: 'chip', 'aria-pressed': c === cat, onclick: () => setCat(c) }, name, n ? h('i', { class: n >= T ? 'done' : '' }, n >= T ? ' ✓' : ' ' + n + '/' + T) : null); })));
+    cs.map(([c, name]) => { const n = get(c).duels.length, T = target(c), f = owed(c).length;
+      return h('button', { class: 'chip', 'aria-pressed': c === cat, onclick: () => setCat(c) }, name,
+        f && n >= T ? h('i', null, ' +' + f + ' new') : n ? h('i', { class: n >= T ? 'done' : '' }, n >= T ? ' ✓' : ' ' + n + '/' + T) : null); })));
   const modes = h('div', { class: 'seg2', role: 'group', 'aria-label': 'View' },
     h('button', { 'aria-pressed': mode === 'duel', onclick: () => { mode = 'duel'; build(); } }, 'Head to head'),
     h('button', { 'aria-pressed': mode === 'rank', onclick: () => { mode = 'rank'; build(); } }, 'Ranking'));
   const y = root.scrollTop;
   root.replaceChildren(h('div', { class: 'wrap picks' },
     h('p', { class: 'lede' }, 'Real pieces, two at a time'),
-    h('p', { class: 'sub' }, 'Each card is a piece you can buy today, with the store’s own photo and price. Pick the one you would rather live with. About fourteen rounds ranks a category.'),
+    h('p', { class: 'sub' }, 'Each card is a piece you can buy today, with the store’s own photo and price. Pick the one you would rather live with. About fourteen rounds ranks a category. Twenty more pieces were added on 25 December: a category marked “+2 new” needs about four rounds for each new piece to find its place among the ones you have ranked.'),
     h('div', { class: 'cats' }, chips),
     h('div', { class: 'modebar' }, h('h2', { class: 'ptitle' }, LABEL[cat]), modes),
     mode === 'duel' ? duelView() : rankView(),
     h('p', { class: 'savenote', id: 'pick-status' }),
-    h('p', { class: 'fine' }, 'Prices are what each store listed on 6 December 2026 and will drift; “as shown” is the finish in the photo. Dining chairs sold in pairs say so in the name. This first batch comes from ' +
+    h('p', { class: 'fine' }, 'Prices are what each store listed on 6 December 2026, or on 25 December 2026 for the twenty pieces marked New, and will drift; “as shown” is the finish in the photo. Dining chairs sold in pairs say so in the name. The pieces come from ' +
       stores.slice(0, -1).join(', ') + ' and ' + stores[stores.length - 1] + '. West Elm, CB2, Crate & Barrel and Article do not let a program read their catalogues, so they are not here yet.')));
   root.scrollTop = y;
   status();
