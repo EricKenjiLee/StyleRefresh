@@ -1590,7 +1590,9 @@ def desk_open_plan_large():
 def table_second_best():
     """Blu Dot Second Best wood dining table, 76 in, in walnut: a top with a bevelled edge on broad flat legs at
     the corners. The maker's model. 76 x 33 x 30 in. In the file two of the four legs are open shells with a loose
-    face over the gap, which render black, so each leg is rebuilt here as a solid board of the same size."""
+    face over the gap, which render black, so each leg is rebuilt here as a solid board of the same shape: its top
+    is cut on a slope, full height at the table's edge and 26.41 of 29.84 in at its inner edge, where it meets the
+    rail under the end of the top in a mitre."""
     root = bludot("SB1-76TBLE-WL_Second_Best_76_Wood_Dining_Table.3DS", "Second Best table", lambda n, z0, z1, mn: M["walnut_obj"])
     top = S.bbox(kids(root))[1].z
     seen = []
@@ -1601,7 +1603,21 @@ def table_second_best():
                 seen.append((lo.copy(), hi.copy()))
             bpy.data.objects.remove(o)
     for lo, hi in seen:
-        leg = box("second best leg", (hi.x - lo.x, hi.y - lo.y, hi.z - lo.z - 0.004), ((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, (lo.z + hi.z) / 2 - 0.002), M["walnut"], grain="z", bevel=0.002, segs=2)
+        h = hi.z - lo.z - 0.0005
+        yc = (lo.y + hi.y) / 2
+        leg = box("second best leg", (hi.x - lo.x, hi.y - lo.y, h), ((lo.x + hi.x) / 2, yc, lo.z + h / 2), M["walnut"], grain="z", bevel=0.002, segs=2)
+        drop = (hi.z - lo.z) * (29.84 - 26.41) / 29.84
+        me = leg.data
+        uv = me.uv_layers[0].data
+        inner = [v.index for v in me.vertices if v.co.z > 0 and v.co.y * yc < 0]      # the top corners nearer the middle
+        for poly in me.polygons:
+            if abs(poly.normal.z) < 0.5:                                # on the upright faces the texture follows z
+                for li in poly.loop_indices:
+                    if me.loops[li].vertex_index in inner:
+                        uv[li].uv = (uv[li].uv[0], uv[li].uv[1] - drop)
+        for i in inner:
+            me.vertices[i].co.z -= drop
+        me.update()
         leg.parent = root
     bpy.context.view_layer.update()
     return root
