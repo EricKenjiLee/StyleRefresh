@@ -237,6 +237,14 @@ SPEC = {
 }
 
 
+def back_face(k, above=0.15):
+    """How far the face of bench k's back stands from the wall, `above` metres over the seat: where a sitter's back is."""
+    s = SPEC[k]
+    z0 = (s["rail"][0] if s.get("covered") else s["rail"][1]) - 0.6 * s["edge"]
+    u = (s["seat"] + above - z0) / (s["H"] - z0)
+    return 0.002 + s["t"] / 2 + s["lean"] * (1 - u) + s["t"] / 2 * (1 - s["thin"] * u)
+
+
 def corner_bench(k):
     """Bench k of SPEC, as (root, long side, short side, depth, height). Its corner is at the origin."""
     s, B = SPEC[k], mats()

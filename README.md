@@ -155,7 +155,9 @@ chairs.
   the Nalaya's back is a guess because no photo of it could be opened.
 - `scene_dining.py --pick bench=1,table=4,chairs=1,sideboard=1` renders the
   room with bench 1 to 4. The sideboard, drawing, tree and camera move to
-  make room for it. `bench=0`, the default, leaves the room as it was.
+  make room for it. `bench=0`, the default, leaves the room as it was. The
+  table is placed by its edges: at least `SIT` (24 in) from the face of the
+  bench's back and `GAP` (5 in) from the front of its seat, on both sides.
 - The four stills are published as one file, `app/render/nook.jpg` (one under
   the other, 1600 x 1000 each), which the Room drafts tab shows under "With a
   corner bench". It is not committed.

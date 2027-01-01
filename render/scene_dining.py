@@ -6,9 +6,9 @@
 The room has three slots: table, chairs and sideboard. --pick table=4,chairs=2,sideboard=5 chooses the ranked
 piece for each (0 leaves it out; the chairs need a table to stand at); --a sets the table and --b the chairs and
 sideboard together, as ranks 1 to 5. --mix renders one layer for the mix-and-match pages (see scene_real.py).
-All of them come from pieces.py. --pick bench=1 to 4
-puts a corner bench (benches.py) in the room, with its own layout and camera; the default, 0, leaves it out. The layout is that of draft 2, which followed the dining-room votes: a long
-wooden table, low open-backed chairs along its sides, a bare floor and one large drawing.
+All of them come from pieces.py. --pick bench=1 to 4 puts a corner bench (benches.py) in the room, with its own
+layout and camera; the default, 0, leaves it out.
+The layout is that of draft 2, which followed the dining-room votes: a long wooden table, low open-backed chairs along its sides, a bare floor and one large drawing.
 
 Shares its helpers, materials, lights and render settings with scene_real.py, and the green lamp and roller
 shade with scene_bedroom.py. The pendant, tree, bowl, vase and fruit come from Poly Haven. The art directory
@@ -34,6 +34,7 @@ S.WINDOW = (-2.9, -1.1, 0.9, 2.25)
 W, D = S.ROOM_W, S.ROOM_D
 TX, TY, TOP = W / 2, -1.95, 0.76           # table centre and the height of its top (both tables are 30 in)
 SX, AX = W / 2, W / 2                       # the middle of the sideboard and of the large drawing
+SIT, GAP = 24 * IN, 5 * IN                  # a corner bench's table stands at least this far from the face of its back, and from the front of its seat
 NOOK = None                                 # with a corner bench: its (long side, short side, depth, height)
 
 B = Bd.B
@@ -45,8 +46,9 @@ D_ = {
 
 # ---------------------------------------------------------------- table and chairs
 def corner_bench():
-    """--pick bench=1 to 4: a bench (benches.py) in the corner by the window, with the table pushed up to it and the
-    chairs on the two open sides. Everything else makes room for it: the sideboard moves to the right along the same
+    """--pick bench=1 to 4: a bench (benches.py) in the corner by the window, with the table in front of it and the
+    chairs on the two open sides. The table is placed by its edges, at least SIT from the face of the bench's back and
+    GAP from the front of its seat on both sides, so there is room to sit down and to slide along whatever its size. Everything else makes room for it: the sideboard moves to the right along the same
     wall, the drawing hangs over the bench and the tree stands in front of the window."""
     global TX, TY, SX, AX, NOOK
     off = 0.018                                      # clear of the skirting
@@ -54,8 +56,10 @@ def corner_bench():
         root, *size = benches.corner_bench(PICK["bench"])
         P.put(root, off, -off)
     NOOK = long, short, depth, high = size
-    tw, td = 63 * IN, 35 * IN                        # the Alpine's size: the edge of the top just covers the edge of the seat
-    TX, TY = off + depth - 0.04 + tw / 2, -(off + depth - 0.04 + td / 2)
+    tw, td = 63 * IN, 35 * IN                        # the Alpine
+    edge = off + max(benches.back_face(PICK["bench"]) + SIT, depth + GAP)
+    TX, TY = edge + tw / 2, -(edge + td / 2)
+    print("bench: seat to table gap %.1f in, table %.1f in past the end of the long side" % ((edge - off - depth) / IN, (edge + tw - off - long) / IN))
     SX, AX = W - 0.22 - 0.61, off + long / 2 + 0.12
 
 
