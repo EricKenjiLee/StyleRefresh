@@ -1260,13 +1260,18 @@ def table_lippa_oval():
     return group("Lippa oval table", parts), w, d, top
 
 
+def _tulip_post(foot, top, mat):
+    """The metal post of the 42 in tulip tables: slimmest near the top, on a wide flat cone of radius `foot`. Ends at `top`."""
+    post = smooth_profile([(foot, 0.005), (foot - 0.005, 0.012), (0.20, 0.036), (0.11, 0.060), (0.068, 0.082), (0.060, 0.095), (0.048, 0.20), (0.035, 0.34), (0.027, 0.50), (0.026, 0.60), (0.033, top)])
+    return lathe("tulip post", [(0.0, 0.0), (foot, 0.0), (foot, 0.0)] + post, mat)
+
+
 def table_tulip_42(top=29.5 * IN, wood=None, metal="iron"):
     """English Elm's 42.1 in round tulip table: a walnut-finish MDF top with a square edge on a black metal post that is
     slimmest near the top and stands on a wide flat cone. The listing gives only the width; the rest is read off the photo."""
     w, t = 42.1 * IN, 0.022
-    post = smooth_profile([(0.317, 0.005), (0.312, 0.012), (0.20, 0.036), (0.11, 0.060), (0.068, 0.082), (0.060, 0.095), (0.048, 0.20), (0.035, 0.34), (0.027, 0.50), (0.026, 0.60), (0.033, top - t)])
     return group("Tulip 42 table", [slab("tulip 42 top", oval(w / 2, w / 2, n=144), t, top, wood or M["walnut"], bevel=0.002),
-                                    lathe("tulip 42 post", [(0.0, 0.0), (0.317, 0.0), (0.317, 0.0)] + post, mats()[metal])]), w, w, top
+                                    _tulip_post(0.317, top - t, mats()[metal])]), w, w, top
 
 
 def seam(name, a, b, top):
@@ -1337,9 +1342,10 @@ def _hex_base(top):
     return parts
 
 
-def table_extend_42(leaf=0.0):
+def table_extend_42(leaf=0.0, post=None):
     """English Elm's 42.13 in round table that pulls apart for a leaf, 15.74 in, which makes it 57.87 in long with round ends
-    and straight sides. 29.53 in high, walnut print on MDF, on one six-sided tapering base."""
+    and straight sides. 29.53 in high, walnut print on MDF, on one six-sided tapering base. With a `post`, the name of a
+    metal, it is the same size of table as Target and others sell on a tulip stem with a 25.6 in foot."""
     r, top, t = 42.13 / 2 * IN, 29.53 * IN, 0.030
     h = leaf / 2
     edge = [(x + (h if i <= 36 or i >= 108 else -h), y) for i, (x, y) in enumerate(oval(r, r, n=144))]
@@ -1348,7 +1354,7 @@ def table_extend_42(leaf=0.0):
     board = slab("extend top", edge, t, top, mats()["print walnut"], bevel=0.003)
     for l in board.data.uv_layers[0].data:               # the grain runs across the table, not along it
         l.uv = (l.uv[1], l.uv[0])
-    parts = [board] + _hex_base(top - t)
+    parts = [board] + ([_tulip_post(25.6 / 2 * IN, top - t, mats()[post])] if post else _hex_base(top - t))
     for x in ((-h, h) if leaf else (0.0,)):
         parts.append(seam("extend seam", (x, -r + 0.004), (x, r - 0.004), top))
     if leaf:                                             # the leaf folds in half to go under the top
@@ -1357,7 +1363,8 @@ def table_extend_42(leaf=0.0):
 
 
 POST_TABLES = {8: table_hendrick, 9: table_lippa_wood, 10: table_marla, 11: table_lippa_round, 12: table_lippa_oval, 13: table_tulip_42,
-               14: table_tulip_brown, 15: table_extend_42, 16: lambda: table_extend_42(15.74 * IN)}
+               14: table_tulip_brown, 15: table_extend_42, 16: lambda: table_extend_42(15.74 * IN),
+               17: lambda: table_extend_42(15.74 * IN, "iron"), 18: lambda: table_extend_42(15.74 * IN, "brown paint")}
 
 
 def chair_dinah():

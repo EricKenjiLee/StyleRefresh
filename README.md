@@ -157,11 +157,12 @@ chairs. Six tables go with the benches and with nothing else.
   8 Article's Hendrick, 9 Modway's Lippa in solid wood, 10 Poly & Bark's Marla,
   11 and 12 Modway's round and oval Lippa on a black stem, 13 a 42 in tulip
   table from English Elm. Stem widths are measured from the product photos.
-  Three more are cheap all-brown settings, not in the app: 14 is a $243 tulip
+  Five more are cheap brown settings, not in the app: 14 is a $243 tulip
   with its black stem painted brown, 15 a $258 extending table on a six-sided
-  base, and 16 the same table pulled out to 58 in.
+  base, 16 the same table pulled out to 58 in, and 17 and 18 that long top on a
+  slim tulip stem, black as sold or painted brown.
 - `scene_dining.py --pick bench=1,table=8,chairs=1,sideboard=1` renders the
-  room with bench 1 to 4 and table 8 to 16 (7, the 47 in Alpine on four legs,
+  room with bench 1 to 4 and table 8 to 18 (7, the 47 in Alpine on four legs,
   still works). The sideboard, drawing, tree and camera move to make room for
   the bench. `bench=0`, the default, leaves the room as it was. The table is
   placed by its edges: at least `SIT` (24 in) from the face of the bench's
