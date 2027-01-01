@@ -56,7 +56,7 @@ def corner_bench():
         root, *size = benches.corner_bench(PICK["bench"])
         P.put(root, off, -off)
     NOOK = long, short, depth, high = size
-    tw, td = (47 * IN, 29.5 * IN) if PICK["table"] == 7 else (63 * IN, 35 * IN)   # the two sizes of the Alpine
+    tw, td = (v * IN for v in {7: (47, 29.5), 8: (47.25, 47.25), 9: (48, 48), 10: (47.25, 47.25), 11: (48, 48), 12: (48, 27.5), 13: (42.1, 42.1)}.get(PICK["table"], (63, 35)))
     edge = off + max(benches.back_face(PICK["bench"]) + SIT, depth + GAP)
     TX, TY = edge + tw / 2, -(edge + td / 2)
     print("bench: seat to table gap %.1f in, table %.1f in past the end of the long side" % ((edge - off - depth) / IN, (edge + tw - off - long) / IN))
@@ -70,7 +70,9 @@ def table_and_chairs():
     chairs: Mid in Mod's Dinah wishbone chair, the widest of them. Fifth-ranked table: Thuma's Pillar, 80 in, on two slab
     legs. Fifth-ranked chairs: Edloe Finch's Nora chair on a cantilevered steel frame. Setting 6 is not ranked yet: for the
     table Blu Dot's Second Best, 76 in (the maker's own model), and for the chairs Mid in Mod's Mabel chair, which has a
-    hoop for back and arms. Table 7 is the Alpine in its 47 in size, for the corner benches. Three along each long side, except at the 63 in table, which has two along each side and
+    hoop for back and arms. Table 7 is the Alpine in its 47 in size, for the corner benches.
+    Tables 8 to 13 stand on one slim central post and go with the corner benches only: Article's Hendrick, Modway's Lippa
+    in solid wood, Poly & Bark's Marla, Modway's Lippa round and oval on a black stem, and a 42 in tulip (pieces.POST_TABLES). Three along each long side, except at the 63 in table, which has two along each side and
     one at each end."""
     t, c = PICK["table"], PICK["chairs"]
     if not t:                                        # the chairs stand where the table puts them, so no table, no chairs
@@ -81,7 +83,7 @@ def table_and_chairs():
             lo, hi = S.bbox(P.kids(root))
             tw, td, top = hi.x - lo.x, hi.y - lo.y, hi.z
         else:
-            root, tw, td, top = (None, P.table_danu, P.table_adira, P.table_alpine, P.table_pillar, None, P.table_alpine_small)[t - 1]()
+            root, tw, td, top = (P.POST_TABLES[t] if t in P.POST_TABLES else (None, P.table_danu, P.table_adira, P.table_alpine, P.table_pillar, None, P.table_alpine_small)[t - 1])()
             P.put(root, TX, TY)
         print("table %.2f x %.2f, top at %.2f" % (tw, td, top))
         # one vase of leaves on the table, a little off centre
@@ -101,7 +103,13 @@ def chairs(t, c, tw, td):
     master = (P.chair_piper, P.chair_studio, P.chair_malone, P.chair_dinah, P.chair_nora, P.chair_mabel)[c - 1]()
     out = (0.085, 0.085, 0.14, 0.16, 0.10, 0.13)[c - 1]          # how far a chair's centre stands outside the edge of the table
     side = td / 2 + out
-    if NOOK:                                         # one pair: one on the long open side and one at the end
+    if NOOK and t in P.POST_TABLES:                  # one pair, set round the open half of a round or oval top
+        seats = []
+        for a in (-97, -14) if tw == td else (-84, -8):
+            ca, sa = math.cos(R(a)), math.sin(R(a))
+            edge = 1 / math.hypot(ca / (tw / 2), sa / (td / 2))       # from the centre to the rim that way
+            seats.append((TX + (edge + out + 0.02) * ca, TY + (edge + out + 0.02) * sa, R(a - 90 + (4 if a < -50 else -4))))
+    elif NOOK:                                       # one pair: one on the long open side and one at the end
         seats = [(TX + (0.30 if tw > 1.4 else 0.08), TY - side - 0.06, R(180 + 8)), (TX + tw / 2 + out + 0.05, TY - 0.03, R(-90 - 7))]
     elif t == 4:
         gap, end = (0.30, 0.30, 0.31, 0.33, 0.30, 0.33)[c - 1], tw / 2 + out + 0.03

@@ -50,6 +50,11 @@ def mats():
             "kirby": pbr("olive velvet", "velour_velvet", 0.35, tint="#3d501e", coords="Object", nor=1.0, rough=0.9, sheen=0.5),
             "boucle": pbr("white boucle", "knitted_fleece", 0.18, tint="#ece7dc", nor=1.8, rough=0.97, sheen=0.6),
             "chrome": flat("chrome", "#d6d6d6", 0.08, metallic=1.0),
+            "smoked": pbr("smoked oak", "oak_veneer_01", 0.9, nor=0.6, value=0.50, sat=1.0),
+            "mango": pbr("walnut-finish mango", "walnut_veneer", 0.9, nor=0.5, value=0.80, sat=1.08, rough_add=-0.05),
+            "rich walnut": pbr("oiled black walnut", "walnut_veneer", 0.9, nor=0.5, value=0.50, sat=1.12, rough_add=-0.12),
+            "russet": pbr("russet walnut stain", "walnut_veneer", 0.9, nor=0.4, value=0.46, sat=1.28, rough_add=-0.10),
+            "iron": flat("black powder coat", "#1d1d1e", 0.42, metallic=0.3),
         })
     return _P
 
@@ -1139,6 +1144,128 @@ def table_alpine_small():
     for sy in (-1, 1):
         parts.append(box("alpine apron", (2 * ax - 0.05, 0.022, 0.055), (0, sy * (ay + 0.008), z - 0.0275), wal, grain="x", bevel=0.003, segs=2))
     return group("Alpine 47 in table", parts), w, d, top
+
+
+# Tables on one slim central post, 42 to 48 inches. They are for the corner benches only (scene_dining.py, tables 8 to 13):
+# with no legs at the corners there is nothing in the way of sliding along a bench.
+def lathe(name, profile, mat, n=96, disc=None):
+    """A turned shape: profile is a list of (radius, height) from the floor up. Each point belongs to one smooth curve, and a
+    point given twice makes a sharp edge. The grain runs up the shape; where the radius is over `disc` it runs straight
+    across instead, as on a turned foot."""
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    mid = sum(r for r, _ in profile) / len(profile)
+    rings, run = [], 0.0
+    for i, (r, z) in enumerate(profile):
+        if i:
+            run += math.hypot(r - profile[i - 1][0], z - profile[i - 1][1])
+        rings.append((r, run, [bm.verts.new((r * math.cos(2 * math.pi * k / n), r * math.sin(2 * math.pi * k / n), z)) for k in range(n)]))
+    for (r0, v0, a), (r1, v1, b) in zip(rings, rings[1:]):
+        if abs(r0 - r1) < 1e-7 and abs(v0 - v1) < 1e-7:
+            continue
+        for k in range(n):
+            j = (k + 1) % n
+            f = bm.faces.new((a[k], a[j], b[j], b[k]))
+            flat_face = disc is not None and min(r0, r1) >= disc
+            for l, (kk, v) in zip(f.loops, ((k, v0), (k + 1, v0), (k + 1, v1), (k, v1))):
+                l[uv].uv = (l.vert.co.y + 0.9, l.vert.co.x + 0.4) if flat_face else (2 * math.pi * kk / n * mid + 0.2, v + 0.15)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(name, me)
+    col.objects.link(o)
+    return finish(o, mat)
+
+
+def smooth_profile(pts, k=8):
+    """A Catmull-Rom curve through (radius, height) points, k steps between each two."""
+    out = []
+    for i in range(len(pts) - 1):
+        p0, p1, p2, p3 = pts[max(0, i - 1)], pts[i], pts[i + 1], pts[min(len(pts) - 1, i + 2)]
+        for j in range(k):
+            t = j / k
+            out.append(tuple(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3) for a, b, c, d in zip(p0, p1, p2, p3)))
+    return out + [tuple(pts[-1])]
+
+
+def bevelled_top(name, w, d, top, lip, under, inset, mat):
+    """A round or oval top whose lower edge is cut back: an upright lip, then a slope in by `inset`."""
+    a = slab(name, oval(w / 2, d / 2, n=144), lip, top, mat, bevel=min(0.004, lip * 0.45))
+    b = slab(name + " under", oval(w / 2 - 0.0015, d / 2 - 0.0015, n=144), under, top - lip + 0.0005, mat, bevel=0.0)
+    for v in b.data.vertices:
+        if v.co.z < under / 2:
+            v.co.x *= (w - 2 * inset) / w
+            v.co.y *= (d - 2 * inset) / d
+    return [a, b]
+
+
+def table_hendrick():
+    """Article Hendrick round dining table in smoked oak, the turned tulip table: everything in the one wood, a thin top cut
+    back underneath, a waisted stem that flares into a round foot. 47.25 across x 29.25 H in, foot 23.5 in."""
+    w, top, wood = 47.25 * IN, 29.25 * IN, mats()["smoked"]
+    foot = smooth_profile([(0.2985, 0.012), (0.292, 0.022), (0.24, 0.033), (0.165, 0.050), (0.105, 0.078), (0.068, 0.125), (0.052, 0.20), (0.0435, 0.33), (0.0435, 0.45), (0.049, 0.58), (0.058, 0.66), (0.078, top - 0.038)])
+    parts = bevelled_top("hendrick top", w, w, top, 0.010, 0.022, 0.06, wood)
+    parts.append(lathe("hendrick post", [(0.0, 0.0), (0.296, 0.0), (0.296, 0.0), (0.2985, 0.003)] + foot, wood, disc=0.10))
+    return group("Hendrick table", parts), w, w, top
+
+
+def table_lippa_wood():
+    """Modway Lippa 48 in round table, the one that is solid mango wood all through, in a walnut finish: a thin round-edged
+    top, a straight slim stem and a wide turned foot. 48 across x 29.5 H in, top 1 in thick, foot 26.5 in."""
+    w, top, t, wood = 48 * IN, 29.5 * IN, 1 * IN, mats()["mango"]
+    foot = smooth_profile([(0.3365, 0.012), (0.325, 0.026), (0.25, 0.052), (0.165, 0.078), (0.100, 0.102), (0.058, 0.130), (0.0455, 0.165), (0.0405, 0.30), (0.0385, 0.46), (0.0385, 0.60), (0.045, 0.672), (0.063, top - t)])
+    return group("Lippa wood table", [slab("lippa wood top", oval(w / 2, w / 2, n=144), t, top, wood, bevel=0.010),
+                                      lathe("lippa wood post", [(0.0, 0.0), (0.333, 0.0), (0.333, 0.0), (0.3365, 0.004)] + foot, wood, disc=0.10)]), w, w, top
+
+
+def table_marla():
+    """Poly & Bark Marla round table in American black walnut: a 0.75 in top with a rounded edge, a waisted stem, a slim
+    brass ring and a thick, softly domed foot. 47.25 across x 29.25 H in; the foot is about 22.7 in wide, read off the photo."""
+    w, top, t, wood, ring = 47.25 * IN, 29.25 * IN, 0.75 * IN, mats()["rich walnut"], 0.158
+    foot = smooth_profile([(0.2885, 0.022), (0.2860, 0.042), (0.262, 0.058), (0.200, 0.073), (0.130, 0.090), (0.085, 0.110), (0.061, 0.134), (0.0555, ring - 0.008)])
+    stem = smooth_profile([(0.0545, ring + 0.008), (0.0490, 0.26), (0.0430, 0.42), (0.0408, 0.53), (0.0435, 0.64), (0.0520, top - t)])
+    return group("Marla table", [slab("marla top", oval(w / 2, w / 2, n=144), t, top, wood, bevel=0.008),
+                                 lathe("marla foot", [(0.0, 0.0), (0.272, 0.0), (0.272, 0.0), (0.283, 0.008)] + foot, wood, disc=0.10),
+                                 lathe("marla ring", [(0.0560, ring - 0.0085), (0.0575, ring - 0.006), (0.0575, ring + 0.006), (0.0560, ring + 0.0085)], mats()["brass"]),
+                                 lathe("marla stem", stem, wood)]), w, w, top
+
+
+def _trumpet(name, foot, waist, neck, top, mat):
+    """The black metal tulip stem of Modway's Lippa tables, from a foot of the given radius up to the underside of the top."""
+    curve = smooth_profile([(foot, 0.008), (foot * 0.80, 0.030), (foot * 0.52, 0.056), (foot * 0.30, 0.090), (waist * 1.25, 0.150), (waist, 0.25), (waist * 0.97, 0.45), (waist * 1.02, 0.60), (neck * 0.86, top - 0.030), (neck * 1.35, top)])
+    return lathe(name, [(0.0, 0.0), (foot, 0.0), (foot, 0.0)] + curve, mat)
+
+
+def table_lippa_round():
+    """Modway Lippa 48 in round table with a solid wood top: a thick top with a rounded edge and a fine line let in near the
+    rim, in a walnut stain, on a black metal tulip stem. 48 across x 29.1 H in, top 1.6 in thick, foot 23.9 in."""
+    w, top, t, wood = 48 * IN, 29.1 * IN, 1.6 * IN, mats()["russet"]
+    parts = [slab("lippa top", oval(w / 2, w / 2, n=144), t, top, wood, bevel=0.016)]
+    bpy.ops.mesh.primitive_torus_add(major_radius=20.3 * IN, minor_radius=0.0011, location=(0, 0, top - 0.0004), major_segments=160, minor_segments=6)
+    parts.append(finish(bpy.context.object, mats()["dark"]))
+    parts.append(_trumpet("lippa stem", 23.9 / 2 * IN, 0.0325, 0.046, top - t + 0.001, mats()["iron"]))
+    return group("Lippa round table", parts), w, w, top
+
+
+def table_lippa_oval():
+    """Modway Lippa 48 in oval table: a 1 in walnut-veneered top cut back underneath, on a slimmer black metal tulip stem.
+    48 W x 27.5 D x 28.5 H in, foot 20 in."""
+    w, d, top = 48 * IN, 27.5 * IN, 28.5 * IN
+    parts = bevelled_top("lippa oval top", w, d, top, 0.006, 0.0194, 0.045, M["walnut"])
+    parts.append(_trumpet("lippa oval stem", 10 * IN, 0.0255, 0.040, top - 1 * IN + 0.001, mats()["iron"]))
+    return group("Lippa oval table", parts), w, d, top
+
+
+def table_tulip_42():
+    """English Elm's 42.1 in round tulip table: a walnut-finish MDF top with a square edge on a black metal post that is
+    slimmest near the top and stands on a wide flat cone. The listing gives only the width; the rest is read off the photo."""
+    w, top, t = 42.1 * IN, 29.5 * IN, 0.022
+    post = smooth_profile([(0.317, 0.005), (0.312, 0.012), (0.20, 0.036), (0.11, 0.060), (0.068, 0.082), (0.060, 0.095), (0.048, 0.20), (0.035, 0.34), (0.027, 0.50), (0.026, 0.60), (0.033, top - t)])
+    return group("Tulip 42 table", [slab("tulip 42 top", oval(w / 2, w / 2, n=144), t, top, M["walnut"], bevel=0.002),
+                                    lathe("tulip 42 post", [(0.0, 0.0), (0.317, 0.0), (0.317, 0.0)] + post, mats()["iron"])]), w, w, top
+
+
+POST_TABLES = {8: table_hendrick, 9: table_lippa_wood, 10: table_marla, 11: table_lippa_round, 12: table_lippa_oval, 13: table_tulip_42}
 
 
 def chair_dinah():

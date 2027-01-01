@@ -9,7 +9,7 @@ const GOODS = window.GOODS || [];
 const GROUPS = [
   ['Bedroom', [['bed', 'Bed frame'], ['dresser', 'Dresser'], ['nightstand', 'Nightstand'], ['bedchair', 'Bedroom chair'], ['desk', 'Bedroom desk']]],
   ['Living room', [['sofa', 'Sofa'], ['coffee', 'Coffee table'], ['livingchair', 'Living room chair']]],
-  ['Dining room', [['dtable', 'Dining table'], ['dchair', 'Dining chairs'], ['nook', 'Corner dining bench'], ['sideboard', 'Sideboard']]],
+  ['Dining room', [['dtable', 'Dining table'], ['dchair', 'Dining chairs'], ['nook', 'Corner dining bench'], ['post', 'Table for the corner bench'], ['sideboard', 'Sideboard']]],
 ].map(([g, cs]) => [g, cs.filter(([c]) => GOODS.some(x => x.cat === c))]).filter(([, cs]) => cs.length);
 const CATS = GROUPS.flatMap(g => g[1].map(c => c[0]));
 const LABEL = Object.fromEntries(GROUPS.flatMap(g => g[1]));
@@ -252,13 +252,13 @@ function build() {
   const y = root.scrollTop;
   root.replaceChildren(h('div', { class: 'wrap picks' },
     h('p', { class: 'lede' }, 'Real pieces, two at a time'),
-    h('p', { class: 'sub' }, 'Each card is a piece you can buy today, with the store’s own photo and price. Pick the one you would rather live with. About fourteen rounds ranks a category. Twenty more pieces were added on 25 December: a category marked “+2 new” needs about four rounds for each new piece to find its place among the ones you have ranked. The corner dining benches are a new category, all unranked.'),
+    h('p', { class: 'sub' }, 'Each card is a piece you can buy today, with the store’s own photo and price. Pick the one you would rather live with. About fourteen rounds ranks a category. Twenty more pieces were added on 25 December: a category marked “+2 new” needs about four rounds for each new piece to find its place among the ones you have ranked. The corner dining benches and the tables that go with them are new categories, all unranked.'),
     h('div', { class: 'cats' }, chips),
     h('div', { class: 'modebar' }, h('h2', { class: 'ptitle' }, LABEL[cat]), modes),
     mode === 'duel' ? duelView() : rankView(),
     h('p', { class: 'savenote', id: 'pick-status' }),
-    h('p', { class: 'fine' }, 'Prices are what each store listed on 6 December 2026, or on 25 December 2026 for the twenty pieces marked New and 1 January 2027 for the corner dining benches, and will drift; “as shown” is the finish in the photo. Dining chairs sold in pairs say so in the name. The pieces come from ' +
-      stores.slice(0, -1).join(', ') + ' and ' + stores[stores.length - 1] + '. West Elm, Pottery Barn, CB2, Crate & Barrel and Article do not let a program read their pages, so they are not here, except for the Rosin bench from Article, which is from your own photo and screenshot.')));
+    h('p', { class: 'fine' }, 'Prices are what each store listed on 6 December 2026, or on 25 December 2026 for the twenty pieces marked New and 1 January 2027 for the corner dining benches and their tables, and will drift; “as shown” is the finish in the photo. Dining chairs sold in pairs say so in the name. The pieces come from ' +
+      stores.slice(0, -1).join(', ') + ' and ' + stores[stores.length - 1] + '. West Elm, Pottery Barn, CB2, Crate & Barrel and Article do not let a program read their pages, so they are not here, except for two pieces from Article: the Rosin bench, which is from your own photo and screenshot, and the Hendrick table, whose price comes from a web search.')));
   root.scrollTop = y;
   status();
 }

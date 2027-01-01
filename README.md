@@ -146,44 +146,51 @@ wood, a sturdy rectangular table and low chairs with open backs:
 ### The dining room with a corner bench
 
 Asked for on 1 January 2027: four L-shaped padded benches, each in the
-corner by the window with the 47 in Alpine table and one pair of Piper
-chairs.
+corner by the window with a table on one slim post and one pair of Piper
+chairs. Six tables go with the benches and with nothing else.
 
 - `render/benches.py` builds them: Article's Rosin, Castlery's Elliot, Wade
   Logan's Chesnee and George Oliver's Nalaya. `SPEC` holds each one's sizes,
   cloth and wood. The Chesnee's size is judged from a photo, and the shape of
   the Nalaya's back is a guess because no photo of it could be opened.
-- `scene_dining.py --pick bench=1,table=7,chairs=1,sideboard=1` renders the
-  room with bench 1 to 4. Table 7 is the shorter Alpine (4 is the 63 in one,
-  which reaches well past the benches). The sideboard, drawing, tree and camera move to
-  make room for it. `bench=0`, the default, leaves the room as it was. The
-  table is placed by its edges: at least `SIT` (24 in) from the face of the
-  bench's back and `GAP` (5 in) from the front of its seat, on both sides.
-- The four stills are published as one file, `app/render/nook.jpg` (one under
-  the other, 1600 x 1000 each), which the Room drafts tab shows under "With a
-  corner bench". It is not committed.
+- `POST_TABLES` in `render/pieces.py` holds the six tables, 42 to 48 in wide:
+  8 Article's Hendrick, 9 Modway's Lippa in solid wood, 10 Poly & Bark's Marla,
+  11 and 12 Modway's round and oval Lippa on a black stem, 13 a 42 in tulip
+  table from English Elm. Stem widths are measured from the product photos.
+- `scene_dining.py --pick bench=1,table=8,chairs=1,sideboard=1` renders the
+  room with bench 1 to 4 and table 8 to 13 (7, the 47 in Alpine on four legs,
+  still works). The sideboard, drawing, tree and camera move to make room for
+  the bench. `bench=0`, the default, leaves the room as it was. The table is
+  placed by its edges: at least `SIT` (24 in) from the face of the bench's
+  back and `GAP` (5 in) from the front of its seat, on both sides.
+- The 24 stills are published as four files, `app/render/nook-<bench>.jpg`,
+  each with that bench's six tables one under the other (1440 x 900 each).
+  The Room drafts tab shows them under "With a corner bench", with one switch
+  for the bench and one for the table. They are not committed.
 
 ### Pick pieces
 
 A fifth tab that shows real furniture two at a time, by category (bed
 frame, dresser, nightstand, bedroom chair, bedroom desk, sofa, coffee
 table, living room chair, dining table, dining chairs, corner dining bench,
-sideboard).
+table for the corner bench, sideboard).
 
-- `app/goods.js` lists 140 pieces: name, store, product page, the price of
+- `app/goods.js` lists 146 pieces: name, store, product page, the price of
   the finish in the photo and the range across the finishes in stock. 110 of
   them, ten per category, are as each store listed them on 6 December 2026.
   Twenty more were added on 25 December 2026 (two per category, one each for
   dining tables and dining chairs) and carry `added`. Ten corner dining
-  benches (`nook`) were added on 1 January 2027 as a category of their own and
-  carry `priced`. The data comes from the public catalogue feeds and product
+  benches (`nook`) were added on 1 January 2027 as a category of their own, and
+  so were six tables on a slim post to go with them (`post`). Both carry
+  `priced`. The data comes from the public catalogue feeds and product
   pages of stores that allow it. Stores that refuse automated requests are left
-  out, except for one bench entered by hand from a screenshot.
+  out, except for two benches entered by hand from screenshots and one table
+  whose facts came from a web search.
 - The product photos (`app/goods/`) are the stores' own. They are published
-  privately with the artifact and are not committed. The first 110 are a file
-  each. The artifact holds 512 files at most, so the later ones share two
-  sprite sheets, `goods/more.jpg` (the twenty) and `goods/nook.jpg` (the
-  benches): such an item has `sp` (its corner in the sheet), `w` and `h`, and
+  privately with the artifact and are not committed. The artifact holds 512
+  files at most, so the bed frames and everything added later share sprite
+  sheets, `goods/bed.jpg`, `more.jpg` (the twenty), `nook.jpg` (the benches)
+  and `post.jpg` (their tables); the rest are a file each. Such an item has `sp` (its corner in the sheet), `w` and `h`, and
   `goodsPic()` in `goods.js` draws it on a canvas.
 - A category that was already ranked asks for about four more rounds for each
   added piece (`owed()` in `duel.js`), and until then every pair has a new
