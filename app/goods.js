@@ -1,7 +1,7 @@
 // Real pieces for the head-to-head tab: name, store, price and link as each store listed them on 6 December 2026,
-// or on the date in `added` for the pieces added later. Built from the stores' public catalogue feeds.
-// The photos (goods/*.jpg) are the stores' own and are not in the repository. The later pieces share one file,
-// goods/more.jpg; `sp` is where a piece's photo starts in it, and goodsPic() cuts it out.
+// or on the date in `added` or `priced` for the pieces that came later. Built from the stores' public catalogue feeds
+// and product pages. The photos (goods/*.jpg) are the stores' own and are not in the repository. The later pieces share
+// two files, goods/more.jpg and goods/nook.jpg; `sp` is where a piece's photo starts in its file, and goodsPic() cuts it out.
 window.GOODS = [{"id":"bed-0","cat":"bed","name":"Nook Bed","store":"Blu Dot","url":"https://www.bludot.com/products/nook-bed","price":2895,"pmin":2595,"pmax":3995,"shown":"Queen / Moss Velvet","img":"goods/bed-0.jpg","w":760,"h":760},
 {"id":"bed-1","cat":"bed","name":"Woodrow Bed","store":"Blu Dot","url":"https://www.bludot.com/products/woodrow-bed","price":2595,"pmin":1956,"pmax":2595,"shown":"Queen / Walnut","img":"goods/bed-1.jpg","w":760,"h":760},
 {"id":"bed-2","cat":"bed","name":"Marcel Bed","store":"EQ3","url":"https://www.eq3.com/products/marcel-bed","price":1999,"pmin":1999,"pmax":2399,"shown":"Solid Panel / Queen / Walnut","img":"goods/bed-2.jpg","w":760,"h":570},
@@ -131,19 +131,29 @@ window.GOODS = [{"id":"bed-0","cat":"bed","name":"Nook Bed","store":"Blu Dot","u
 {"id":"dtable-10","cat":"dtable","name":"Second Best Wood Dining Table","store":"Blu Dot","url":"https://www.bludot.com/products/second-best-wood-dining-table","price":2695,"pmin":2695,"pmax":3095,"shown":"76\" Length / Walnut","img":"goods/more.jpg","sp":[600,1800],"w":600,"h":600,"added":"2026-12-25"},
 {"id":"dchair-10","cat":"dchair","name":"Mabel Dining Chair - Set of 2","store":"Mid in Mod","url":"https://midinmod.com/products/mabel-dining-chairs","price":266,"pmin":266,"pmax":266,"shown":null,"img":"goods/more.jpg","sp":[1200,1800],"w":600,"h":600,"added":"2026-12-25"},
 {"id":"sideboard-10","cat":"sideboard","name":"Clad 2 Door Credenza","store":"Blu Dot","url":"https://www.bludot.com/products/clad-2-door-credenza","price":2495,"pmin":2495,"pmax":2495,"shown":"Walnut / Oblivion","img":"goods/more.jpg","sp":[1800,1800],"w":600,"h":600,"added":"2026-12-25"},
-{"id":"sideboard-11","cat":"sideboard","name":"Fortitude 75\" Curved Sideboard Storage Cabinet","store":"Mid in Mod","url":"https://midinmod.com/products/fortitude-75-curved-sideboard-storage-cabinet-by-modway-eei-7359-wal","price":1097,"pmin":1097,"pmax":1097,"shown":null,"img":"goods/more.jpg","sp":[2400,1800],"w":600,"h":600,"added":"2026-12-25"}];
+{"id":"sideboard-11","cat":"sideboard","name":"Fortitude 75\" Curved Sideboard Storage Cabinet","store":"Mid in Mod","url":"https://midinmod.com/products/fortitude-75-curved-sideboard-storage-cabinet-by-modway-eei-7359-wal","price":1097,"pmin":1097,"pmax":1097,"shown":null,"img":"goods/more.jpg","sp":[2400,1800],"w":600,"h":600,"added":"2026-12-25"},
+{"id":"nook-0","cat":"nook","name":"Rosin 74.75\" Corner Banquette Set","store":"Article","url":"https://www.article.com/product/33572/rosin-74-75-right-arm-banquette-set-smoked-oak-and-welsh-green","price":1299,"pmin":1299,"pmax":1299,"shown":"Welsh green / smoked oak, about 75 × 57 in, no table","img":"goods/nook.jpg","sp":[0,0],"w":600,"h":600,"priced":"2027-01-01"},
+{"id":"nook-1","cat":"nook","name":"Okinawa Rattan and Wood 2-Piece Banquette Set","store":"Home Depot","url":"https://www.homedepot.com/p/bali-pari-Okinawa-Light-Honey-Rattan-and-Wood-2-Piece-Dining-Nook-Banquette-Set-2611353813539HD/336993585","price":883,"pmin":883,"pmax":883,"shown":"Honey rattan / dark wood, 77 × 59 in","img":"goods/nook.jpg","sp":[600,0],"w":600,"h":600,"priced":"2027-01-01"},
+{"id":"nook-2","cat":"nook","name":"Daymond 2-Piece Banquette Set","store":"Office Depot","url":"https://www.officedepot.com/a/products/6756052/Baxton-Studio-Daymond-2-Piece-Dining/","price":890,"pmin":890,"pmax":890,"shown":"Tan faux leather / walnut, about 74 × 54 in","img":"goods/nook.jpg","sp":[1200,0],"w":600,"h":600,"priced":"2027-01-01"},
+{"id":"nook-3","cat":"nook","name":"Bryna 2-Piece Banquette Set","store":"Home Depot","url":"https://www.homedepot.com/p/Baxton-Studio-Bryna-Moss-Green-Velvet-Fabric-Upholstered-2-Piece-Dining-Nook-Banquette-Set-284-15004-HD/346771310","price":737,"pmin":737,"pmax":737,"shown":"Moss green velvet, 72 × 52 in","img":"goods/nook.jpg","sp":[1800,0],"w":600,"h":600,"priced":"2027-01-01"},
+{"id":"nook-4","cat":"nook","name":"Ellis 4-Piece Storage Banquette","store":"Home Depot","url":"https://www.homedepot.com/p/Spruce-Spring-Ellis-4-Piece-Green-Fabric-L-Shaped-Dining-Chair-with-Lift-Top-Storage-and-Reversible-Cushions-Mid-Century-Banquette-SSDC7503-G0402170W-4PCL/344855616","price":1000,"pmin":1000,"pmax":1000,"shown":"Green fabric, storage under the seats, 74 × 50 in, no table","img":"goods/nook.jpg","sp":[2400,0],"w":600,"h":600,"priced":"2027-01-01"},
+{"id":"nook-5","cat":"nook","name":"Kalimantan Rattan 2-Piece Banquette Set","store":"Home Depot","url":"https://www.homedepot.com/p/bali-pari-Kalimantan-Light-Honey-Rattan-2-Piece-Dining-Nook-Banquette-Set-2441353613537HD/329985551","price":577,"pmin":577,"pmax":577,"shown":"Honey rattan / white cushion, 75 × 58 in","img":"goods/nook.jpg","sp":[0,600],"w":600,"h":600,"priced":"2027-01-01"},
+{"id":"nook-6","cat":"nook","name":"Galway 3-Piece Banquette","store":"World Market","url":"https://www.worldmarket.com/p/galway-light-gray-upholstered-3-piece-dining-banquette-57006793.html","price":1130,"pmin":1130,"pmax":1130,"shown":"Light gray, natural or espresso legs, 73 × 62 in","img":"goods/nook.jpg","sp":[600,600],"w":600,"h":600,"priced":"2027-01-01"},
+{"id":"nook-7","cat":"nook","name":"Risa Banquette","store":"Plank+Beam","url":"https://plankandbeam.com/products/risa-banquette","price":599,"pmin":449,"pmax":599,"shown":"Blonde wood / cream cushions, 63 × 63 in","img":"goods/nook.jpg","sp":[1200,600],"w":600,"h":600,"priced":"2027-01-01"},
+{"id":"nook-8","cat":"nook","name":"Adderley Reversible Corner Nook","store":"Home Depot","url":"https://www.homedepot.com/p/Linon-Home-Decor-Adderley-Banquette-Reversible-Upholstered-Corner-Nook-109-5-in-W-Tan-Dining-Bench-with-Back-KNK181NKTAN01U/345991141","price":999,"pmin":999,"pmax":999,"shown":"Tan velvet with arched base, listed as 109.5 in wide","img":"goods/nook.jpg","sp":[1800,600],"w":600,"h":600,"priced":"2027-01-01"},
+{"id":"nook-9","cat":"nook","name":"Ellington Modular Banquette","store":"France & Son","url":"https://franceandson.com/products/build-your-own-ellington-dining-banquette-fh","price":3797,"pmin":3797,"pmax":3797,"shown":"Flax / brown oak; sold by the piece, priced as a corner with 50 in and 39 in benches, 79 × 69 in","img":"goods/nook.jpg","sp":[2400,600],"w":600,"h":600,"priced":"2027-01-01"}];
 
-// An <img> for a piece's photo, or a <canvas> with the same attributes for a piece whose photo is part of goods/more.jpg.
+// An <img> for a piece's photo, or a <canvas> with the same attributes for a piece whose photo is part of a shared file.
 (() => {
-  let sheet;
+  const sheets = {};
   window.goodsPic = (g, attrs = {}) => {
     const el = document.createElement(g.sp ? 'canvas' : 'img');
     for (const [k, v] of Object.entries(attrs)) if (v != null && k !== 'src') el.setAttribute(k, v);
     if (!g.sp) { el.src = g.img; return el; }
     el.width = g.w; el.height = g.h; el.className = 'gpic';
     if (attrs.alt) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', attrs.alt); } else el.setAttribute('aria-hidden', 'true');
-    sheet = sheet || new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = g.img; });
-    sheet.then(im => el.getContext('2d').drawImage(im, g.sp[0], g.sp[1], g.w, g.h, 0, 0, g.w, g.h)).catch(() => {});
+    sheets[g.img] = sheets[g.img] || new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = g.img; });
+    sheets[g.img].then(im => el.getContext('2d').drawImage(im, g.sp[0], g.sp[1], g.w, g.h, 0, 0, g.w, g.h)).catch(() => {});
     return el;
   };
 })();

@@ -147,20 +147,24 @@ wood, a sturdy rectangular table and low chairs with open backs:
 
 A fifth tab that shows real furniture two at a time, by category (bed
 frame, dresser, nightstand, bedroom chair, bedroom desk, sofa, coffee
-table, living room chair, dining table, dining chairs, sideboard).
+table, living room chair, dining table, dining chairs, corner dining bench,
+sideboard).
 
-- `app/goods.js` lists 130 pieces: name, store, product page, the price of
+- `app/goods.js` lists 140 pieces: name, store, product page, the price of
   the finish in the photo and the range across the finishes in stock. 110 of
   them, ten per category, are as each store listed them on 6 December 2026.
   Twenty more were added on 25 December 2026 (two per category, one each for
-  dining tables and dining chairs) and carry `added`. The data comes from the
-  public catalogue feeds of stores that publish one. Stores that refuse
-  automated requests are left out.
+  dining tables and dining chairs) and carry `added`. Ten corner dining
+  benches (`nook`) were added on 1 January 2027 as a category of their own and
+  carry `priced`. The data comes from the public catalogue feeds and product
+  pages of stores that allow it. Stores that refuse automated requests are left
+  out, except for one bench entered by hand from a screenshot.
 - The product photos (`app/goods/`) are the stores' own. They are published
   privately with the artifact and are not committed. The first 110 are a file
-  each. The artifact holds 512 files at most, so the later twenty share one
-  sprite sheet, `goods/more.jpg`: such an item has `sp` (its corner in the
-  sheet), `w` and `h`, and `goodsPic()` in `goods.js` draws it on a canvas.
+  each. The artifact holds 512 files at most, so the later ones share two
+  sprite sheets, `goods/more.jpg` (the twenty) and `goods/nook.jpg` (the
+  benches): such an item has `sp` (its corner in the sheet), `w` and `h`, and
+  `goodsPic()` in `goods.js` draws it on a canvas.
 - A category that was already ranked asks for about four more rounds for each
   added piece (`owed()` in `duel.js`), and until then every pair has a new
   piece in it.
