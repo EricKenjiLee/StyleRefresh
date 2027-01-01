@@ -143,6 +143,23 @@ wood, a sturdy rectangular table and low chairs with open backs:
   `viewer/frames-din2-<table>-<seat>/`; neither is committed. Draft 1 of
   the scene is in the file's history.
 
+### The dining room with a corner bench
+
+Asked for on 1 January 2027: four L-shaped padded benches, each in the
+corner by the window with the 63 in Alpine table and one pair of Piper
+chairs.
+
+- `render/benches.py` builds them: Article's Rosin, Castlery's Elliot, Wade
+  Logan's Chesnee and George Oliver's Nalaya. `SPEC` holds each one's sizes,
+  cloth and wood. The Chesnee's size is judged from a photo, and the shape of
+  the Nalaya's back is a guess because no photo of it could be opened.
+- `scene_dining.py --pick bench=1,table=4,chairs=1,sideboard=1` renders the
+  room with bench 1 to 4. The sideboard, drawing, tree and camera move to
+  make room for it. `bench=0`, the default, leaves the room as it was.
+- The four stills are published as one file, `app/render/nook.jpg` (one under
+  the other, 1600 x 1000 each), which the Room drafts tab shows under "With a
+  corner bench". It is not committed.
+
 ### Pick pieces
 
 A fifth tab that shows real furniture two at a time, by category (bed
@@ -150,11 +167,11 @@ frame, dresser, nightstand, bedroom chair, bedroom desk, sofa, coffee
 table, living room chair, dining table, dining chairs, corner dining bench,
 sideboard).
 
-- `app/goods.js` lists 139 pieces: name, store, product page, the price of
+- `app/goods.js` lists 140 pieces: name, store, product page, the price of
   the finish in the photo and the range across the finishes in stock. 110 of
   them, ten per category, are as each store listed them on 6 December 2026.
   Twenty more were added on 25 December 2026 (two per category, one each for
-  dining tables and dining chairs) and carry `added`. Nine corner dining
+  dining tables and dining chairs) and carry `added`. Ten corner dining
   benches (`nook`) were added on 1 January 2027 as a category of their own and
   carry `priced`. The data comes from the public catalogue feeds and product
   pages of stores that allow it. Stores that refuse automated requests are left

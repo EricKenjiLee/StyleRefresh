@@ -6,7 +6,8 @@
 The room has three slots: table, chairs and sideboard. --pick table=4,chairs=2,sideboard=5 chooses the ranked
 piece for each (0 leaves it out; the chairs need a table to stand at); --a sets the table and --b the chairs and
 sideboard together, as ranks 1 to 5. --mix renders one layer for the mix-and-match pages (see scene_real.py).
-All of them come from pieces.py. The layout is that of draft 2, which followed the dining-room votes: a long
+All of them come from pieces.py. --pick bench=1 to 4
+puts a corner bench (benches.py) in the room, with its own layout and camera; the default, 0, leaves it out. The layout is that of draft 2, which followed the dining-room votes: a long
 wooden table, low open-backed chairs along its sides, a bare floor and one large drawing.
 
 Shares its helpers, materials, lights and render settings with scene_real.py, and the green lamp and roller
@@ -23,6 +24,7 @@ import scene_bedroom as Bd  # noqa: E402  (its lamp, shade and materials; its ro
 from scene_real import IN, M, R, Vector, bmesh, bpy, box, col, curve_tube, cyl, finish, flat, lin, pbr, place, rnd, scene  # noqa: E402
 
 import pieces as P  # noqa: E402
+import benches  # noqa: E402
 
 PA, PB = S.PA, S.PB                          # the rank each switch shows: 1 to 5
 PICK = S.PICK                                # slot -> rank, filled in by main(): table, chairs, sideboard
@@ -31,6 +33,8 @@ S.ROOM_W, S.ROOM_D = 156 * IN, 3.5          # 13 ft along the sideboard wall, 11
 S.WINDOW = (-2.9, -1.1, 0.9, 2.25)
 W, D = S.ROOM_W, S.ROOM_D
 TX, TY, TOP = W / 2, -1.95, 0.76           # table centre and the height of its top (both tables are 30 in)
+SX, AX = W / 2, W / 2                       # the middle of the sideboard and of the large drawing
+NOOK = None                                 # with a corner bench: its (long side, short side, depth, height)
 
 B = Bd.B
 D_ = {
@@ -40,6 +44,21 @@ D_ = {
 
 
 # ---------------------------------------------------------------- table and chairs
+def corner_bench():
+    """--pick bench=1 to 4: a bench (benches.py) in the corner by the window, with the table pushed up to it and the
+    chairs on the two open sides. Everything else makes room for it: the sideboard moves to the right along the same
+    wall, the drawing hangs over the bench and the tree stands in front of the window."""
+    global TX, TY, SX, AX, NOOK
+    off = 0.018                                      # clear of the skirting
+    with S.slot("bench"):
+        root, *size = benches.corner_bench(PICK["bench"])
+        P.put(root, off, -off)
+    NOOK = long, short, depth, high = size
+    tw, td = 63 * IN, 35 * IN                        # the Alpine's size: the edge of the top just covers the edge of the seat
+    TX, TY = off + depth - 0.04 + tw / 2, -(off + depth - 0.04 + td / 2)
+    SX, AX = W - 0.22 - 0.61, off + long / 2 + 0.12
+
+
 def table_and_chairs():
     """First-ranked table: Blu Dot's Keeps, 100 in (the maker's own model). Second: Medley's Danu, 84 in. Third:
     Mid in Mod's Adira, 87 in. First-ranked chairs: Mid in Mod's Piper. Second: Thuma's Studio chair. Third: Mid in
@@ -78,7 +97,9 @@ def chairs(t, c, tw, td):
     master = (P.chair_piper, P.chair_studio, P.chair_malone, P.chair_dinah, P.chair_nora, P.chair_mabel)[c - 1]()
     out = (0.085, 0.085, 0.14, 0.16, 0.10, 0.13)[c - 1]          # how far a chair's centre stands outside the edge of the table
     side = td / 2 + out
-    if t == 4:
+    if NOOK:                                         # one pair: one on the long open side and one at the end
+        seats = [(TX + 0.30, TY - side - 0.06, R(180 + 8)), (TX + tw / 2 + out + 0.05, TY - 0.03, R(-90 - 7))]
+    elif t == 4:
         gap, end = (0.30, 0.30, 0.31, 0.33, 0.30, 0.33)[c - 1], tw / 2 + out + 0.03
         seats = [(TX - gap, TY + side, R(3)), (TX + gap + 0.01, TY + side + 0.02, R(-4)),
                  (TX - gap - 0.01, TY - side, R(180 - 3)), (TX + gap - 0.01, TY - side - 0.09, R(180 + 8)),
@@ -104,16 +125,16 @@ def sideboard(books):
         return
     root, w, d, top = (P.sideboard_plank, P.sideboard_render, P.sideboard_shale, P.sideboard_harlan, P.sideboard_emilia, P.sideboard_clad, P.sideboard_fortitude)[k - 1]()
     yc = -0.012 - d / 2
-    P.put(root, W / 2, yc)
+    P.put(root, SX, yc)
     wide = w > 1.5
-    Bd.dome_lamp(W / 2 - w / 2 + 0.17, yc + 0.02, top)
-    bx = W / 2 - (0.12 if wide else 0.10)
+    Bd.dome_lamp(SX - w / 2 + 0.17, yc + 0.02, top)
+    bx = SX - (0.12 if wide else 0.10)
     place(S.ph_model("wooden_bowl_01"), bx, yc - 0.02, top, scale=1.0 if wide else 0.85)
     place(S.ph_model("food_pears_asian_01"), bx, yc - 0.02, top + 0.035, rot=R(40), scale=1.0 if wide else 0.85)
     if wide:
         z = top
         for yaw in (4, -7):
-            lo2, hi2 = place([books.pop()], W / 2 + 0.16, yc - 0.03, z, rot=(0, R(90), R(yaw)))
+            lo2, hi2 = place([books.pop()], SX + 0.16, yc - 0.03, z, rot=(0, R(90), R(yaw)))
             z = hi2.z
     art(w, top)
 
@@ -137,8 +158,8 @@ def art(sb_w, sb_h):
     """One large drawing over the sideboard, Cajal's hippocampus in a thin oak frame with a wide mat, and one small
     Audubon plate (395, three warblers) leaning on the wall toward the far end of the sideboard. Nothing on the other walls."""
     fw, fh = 42 * IN, 33 * IN
-    S.frame_at(W / 2, max(1.10, sb_h + 0.48) + fh / 2, fw, fh, M["oak"], 4 * IN, "hippo.jpg", bar=0.8 * IN)
-    leaning_frame(W / 2 + min(0.72, sb_w / 2 - 0.24), sb_h, 12 * IN, 16 * IN, M["oak"], 1.5 * IN, "audubon395.jpg", 0.5 * IN)
+    S.frame_at(AX, (NOOK[3] + 0.36 if NOOK else max(1.10, sb_h + 0.48)) + fh / 2, fw, fh, M["oak"], 4 * IN, "hippo.jpg", bar=0.8 * IN)
+    leaning_frame(SX + min(0.72, sb_w / 2 - 0.24), sb_h, 12 * IN, 16 * IN, M["oak"], 1.5 * IN, "audubon395.jpg", 0.5 * IN)
 
 
 # ---------------------------------------------------------------- pendant, tree
@@ -175,7 +196,7 @@ def tree():
     base = [bark.matrix_world @ v.co for v in bark.data.vertices]
     low = [p for p in base if p.z < 0.06]
     bx, by = sum(p.x for p in low) / len(low), sum(p.y for p in low) / len(low)
-    px, py, pot_h = 0.50, -0.50, 0.40
+    px, py, pot_h = (0.40, -2.45, 0.40) if NOOK else (0.50, -0.50, 0.40)
     root = bpy.data.objects.new("tree", None)
     col.objects.link(root)
     for o in keep:
@@ -207,13 +228,15 @@ def corner_fill():
 
 
 def main():
-    PICK.update(S.picks({"table": PA, "chairs": PB, "sideboard": PB}))
+    PICK.update(S.picks({"table": PA, "chairs": PB, "sideboard": PB, "bench": 0}))
     win = S.shell()
     outlet = bpy.data.objects.get("outlet")
     if outlet:
         outlet.location.x = W - 0.45
     corner_fill()
     Bd.roller_shade(win)
+    if PICK["bench"]:
+        corner_bench()
     table_and_chairs()
     rnd.seed("books")   # each slot and each fixed thing restarts the random numbers, so it comes out the same whatever else was built
     books = [o for o in S.ph_model("decorative_book_set_01") if o.type == "MESH"]
@@ -232,6 +255,8 @@ def main():
     bpy.data.lights["sun"].energy = 4.4
     # the still is taken from just outside the room, through the wall opposite the sideboard
     S.camera(loc=(W / 2 - 0.75, -D - 1.55, 1.30), target=(W / 2 + 0.05, -0.9, 0.98), lens=26, focus=4.2)
+    if NOOK:                                         # from the right, so that both sides of the bench show
+        S.camera(loc=(3.10, -4.35, 1.60), target=(1.38, -0.75, 0.69), lens=29, focus=3.7)
     bpy.data.objects["front wall"].visible_camera = False
     S.ORBIT.update(target=(W / 2, -1.55, 0.85), radius=3.7, height=1.40)
     S.finish_and_render()

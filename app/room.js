@@ -194,7 +194,17 @@ const DIN_PIECES = [
   { key: 'din-walls', n: 12, title: 'Walls',
     spec: 'Warm white on all four walls.',
     why: 'Most of the rooms you upvoted are white, and all six rooms labelled dark went down. The exception is D51, which has sage green walls, and it is one of the rooms you pinned. If you want to try sage here, say so on this card. White needs no landlord.' },
+  { key: 'din-bench', n: 13, title: 'Corner bench instead of some chairs', goods: ['nook-0', 'nook-10', 'nook-17'], plain: true,
+    spec: 'An L-shaped padded bench in the corner by the window, with the 63-inch Alpine table pushed up to it and one pair of your first-ranked Piper chairs on the open sides. The four you asked to see are in the second picture above: the Rosin in green, the Elliot in cream, the Chesnee in beige and the Nalaya in olive. The Nalaya has no photo here because Wayfair does not let a program open its pages.',
+    why: 'You said you love the Rosin nearly exactly as it is: upholstered, with wood, and a match for the walnut and cognac in the other rooms. A bench this size seats about four, so one pair of chairs is enough and the corner takes up less of the room than chairs all round. The Alpine is the only table you kept that is short enough. It still reaches past the end of the long side of each bench, by about 8 inches with the Rosin and 19 with the Chesnee, so measure the real corner before you settle on both.' },
 ];
+// the corner benches asked for on 1 January 2027, each rendered whole with the Alpine table and a pair of Piper chairs (render/nook.jpg holds them one under the other, 1600 x 1000 each, in this order)
+const DIN_BENCHES = {
+  1: ['Rosin', 'Article’s Rosin in Welsh green on smoked oak', 'built from your photo and Article’s listed size, 75 × 57 inches'],
+  2: ['Elliot', 'Castlery’s Elliot in cream chenille on blonde oak', 'built from Castlery’s photos and listed size, 77 × 55 inches'],
+  3: ['Chesnee', 'Wade Logan’s Chesnee in beige with buttoned backs', 'built from your screenshot. I could not find its size, so it is drawn at about 67 × 67 inches, judged from the photo'],
+  4: ['Nalaya', 'George Oliver’s Nalaya in olive green chenille', 'built from Wayfair’s listed size, 74 × 53 inches, its tapered oak legs and its fabric. I could not open a photo of it, so the shape of its back and cushions is my guess'],
+};
 const DIN_EVIDENCE = [
   ['D51', '“I like these chairs and all the wood.”'],
   ['D67', '“These low backed chairs without upholstered backs is what I like.”'],
@@ -511,9 +521,9 @@ const ROOMS = {
     slots: DIN_SLOTS, mix: 'din',
     eyebrow: 'Draft 3, with the pieces you ranked', title: 'A long wooden table and low chairs',
     lead: 'You upvoted 22 of the 97 dining rooms, and they agree with each other more than the other two decks did. Most of them are a rectangular wooden table on a bare floor in a bright room with very little on the walls. Your four pins are about wood and about chairs with low, open backs. So this draft drops the round table, the rug, the lemons and three of the four frames from the first one. It keeps the walnut, the sideboard, the globe pendant, the green lamp and the tree, and it adds the kind of chair you pinned. In this version the table, chairs and sideboard are the ones you ranked first on the Pick pieces tab, and each has its own switch above the picture, so any table can stand with any chairs and any sideboard. What is left to settle is how long a table the real room can take.',
-    rate: 'Rate dining rooms', rateDeck: 'dining',
+    rate: 'Rate dining rooms', rateDeck: 'dining', benches: DIN_BENCHES,
     on: 'A sturdy rectangular wooden table. Low chairs with open wooden backs. Wood on wood, with a bare floor. Big windows and daylight. One quiet picture. A plain pendant. A sideboard. One plant, or branches in a vase.',
-    off: 'Padded shell chairs and tall upholstered backs. Round and pedestal tables. Glass, marble and black tabletops. Chandeliers. Walls of frames and bright abstract art. Colored rugs. Dark rooms. Heavy drapes and formal, traditional rooms. Banquettes and nooks.',
+    off: 'Padded shell chairs and tall upholstered backs. Round and pedestal tables. Glass, marble and black tabletops. Chandeliers. Walls of frames and bright abstract art. Colored rugs. Dark rooms. Heavy drapes and formal, traditional rooms. Built-in banquettes, though a padded corner bench on wooden legs is now in, see the second picture.',
     sec: 'The room', walk: WALKS.includes('din'), walkNote: ' to see it from other angles (choose Dining room at the top of that page). Each piece can be changed there too.', sketchClass: 'narrow',
     renderCap: 'A 3D model of this layout, lit by an assumed window on the left with afternoon sun. It follows the switches above. Each table was rendered with each set of chairs, and each sideboard on its own, and the page puts the picture together from the pieces you choose, so a piece throws its shadow on the room but not on the sideboard. The Keeps table and the Shale credenza are Blu Dot’s own 3D models of the products. The other tables and sideboards and the chairs are models I built from each store’s photos and listed sizes, so they are close likenesses and not exact. The pendant, plants, bowl and fruit are free library models. ',
     sketchCap: 'A floor plan, drawn to scale for an assumed room of 13 × 11½ feet with the window on the left wall. The pale bar on the top wall is the Cajal and the short one on the sideboard is the leaning Audubon. The dashed ring is the pendant overhead. It follows the switches. Numbers match the cards below; click one to jump to it. I will redraw it once I know the real room.',
@@ -650,6 +660,22 @@ function summary() {
   for (const [k, q] of R.brief) if (brief[k].trim()) L.push('- ' + q + ' ' + brief[k].trim());
   return L.join('\n');
 }
+// whole renders of the room with each corner bench; the switch is not saved, it only changes the picture
+function benchView(B) {
+  const cv = h('canvas', { id: 'bench-img', width: 1600, height: 1000, role: 'img' }), cap = h('figcaption', { class: 'cap', id: 'bench-cap' });
+  const g = h('div', { class: 'seg2', role: 'group', 'aria-label': 'Corner bench' });
+  const im = new Image(); let now = '1';
+  const draw = () => { if (im.naturalWidth) cv.getContext('2d').drawImage(im, 0, 1000 * (Number(now) - 1), 1600, 1000, 0, 0, 1600, 1000); };
+  im.onload = draw; im.onerror = () => { cap.textContent = 'The picture could not be loaded. Reload the page to try again.'; };
+  im.src = 'render/nook.jpg';
+  const show = k => { now = k; draw();
+    cv.setAttribute('aria-label', 'Rendered view of the dining room with a corner bench by the window: ' + B[k][1] + ', with a walnut table, two Piper chairs, a globe pendant, one large framed drawing and the slatted sideboard');
+    cap.textContent = B[k][1] + ', with the 63-inch Alpine table, two Piper chairs and the Plank sideboard. The bench is a model I ' + B[k][2] + '. The room is the same one, seen from the right: the sideboard has moved along its wall and the tree stands in front of the window to make room for the bench.';
+    g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === k))); };
+  for (const k of Object.keys(B)) g.append(h('button', { 'data-v': k, 'aria-pressed': 'false', onclick: () => show(k) }, B[k][0]));
+  show('1');
+  return [h('h3', { class: 'sec', id: 'bench-view' }, 'With a corner bench'), h('div', { class: 'controls' }, h('div', { class: 'togglerow' }, h('span', { class: 'tl' }, 'Bench'), g)), h('figure', { class: 'render' }, cv, cap)];
+}
 function build() {
   const R = ROOMS[room], bk = R.pre + 'brief', ok = R.pre + 'overall';
   const sw = ([c, name]) => h('li', null, h('i', { style: 'background:' + c }), name);
@@ -662,7 +688,7 @@ function build() {
     p.imgs ? h('div', { class: 'arts' }, p.imgs.map(([src, alt]) => h('img', { src, alt, loading: 'lazy' }))) : null,
     p.goods ? h('div', { class: 'picks' }, p.goods.map((id, i) => { const g = (window.GOODS || []).find(x => x.id === id); if (!g) return null;
       return h('a', { href: g.url, target: '_blank', rel: 'noopener' }, goodsPic(g, { alt: g.name + ', ' + g.store, loading: 'lazy' }),
-        h('span', null, h('b', null, g.added ? 'Not ranked yet' : 'Your no. ' + (i + 1)), ' ' + g.name), h('span', { class: 'from' }, g.store + ', $' + g.price.toLocaleString('en-US') + (g.shown ? ' as shown' : ''))); })) : null,
+        h('span', null, h('b', null, g.added || p.plain ? 'Not ranked yet' : 'Your no. ' + (i + 1)), ' ' + g.name), h('span', { class: 'from' }, g.store + ', $' + g.price.toLocaleString('en-US') + (g.shown ? ' as shown' : ''))); })) : null,
     h('p', { class: 'spec' }, p.spec), h('p', { class: 'why' }, p.why),
     verdictRow(p.key, 'Verdict on ' + p.title), commentBox(p.key, 'Comment on ' + p.title, 'What would you change?')));
   const pick = h('div', { class: 'seg2 roomswitch', role: 'group', 'aria-label': 'Room' }, Object.entries(ROOMS).map(([id, r]) =>
@@ -686,6 +712,8 @@ function build() {
       h('p', { class: 'savenote', id: 'render-pending', hidden: true }),
       h('figcaption', { class: 'cap' }, R.renderCap,
         R.walk ? h('a', { href: WALK, target: '_blank', rel: 'noopener' }, 'Walk around this room') : null, R.walk ? (R.walkNote || ' to see it from other angles. Each piece can be changed there too.') : null)),
+    R.benches ? benchView(R.benches) : null,
+    R.benches ? h('h3', { class: 'sec' }, 'The plan, without the bench') : null,
     holder,
     h('p', { class: 'cap' }, R.sketchCap),
     h('ul', { class: 'swatches' }, R.swatches.map(sw)),
