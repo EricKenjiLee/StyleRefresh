@@ -58,6 +58,8 @@ def mats():
             "brown paint": flat("satin brown paint", "#4e3519", 0.42),
             "print walnut": pbr("walnut print", "walnut_veneer", 0.9, nor=0.3, value=0.40, sat=1.22, rough_add=-0.08),
             "print dark": pbr("dark walnut print", "walnut_veneer", 0.9, nor=0.3, value=0.27, sat=1.12, rough_add=-0.05),
+            "sand oak": pbr("light brown oak print", "oak_veneer_01", 0.9, nor=0.4, value=0.60, sat=0.92),
+            "rustic walnut": pbr("rustic walnut print", "walnut_veneer", 0.9, nor=0.3, value=0.56, sat=1.06, rough_add=-0.05),
             "inlay": flat("pale inlay", "#b08a58", 0.5),
         })
     return _P
@@ -1289,6 +1291,38 @@ def table_tulip_brown():
     return root, w, d, top
 
 
+def _sides(n, r0, r1, z0, top, quads, name, mat, out, back):
+    """Quads drawn on every face of a tapering n-sided column, as (across, up the slope) in metres. r0 and r1 are the radii
+    to the corners at heights z0 and top; `out` lifts the quads off the face and `back` gives them that much thickness."""
+    c = math.cos(math.pi / n)
+    lean = math.atan2((r0 - r1) * c, top - z0)
+    bm = bmesh.new()
+    uv = bm.loops.layers.uv.new("UVMap")
+    for k in range(n):
+        yaw = math.pi / n + k * 2 * math.pi / n          # the middle of each side
+        ux, uy, nx, ny = -math.sin(yaw), math.cos(yaw), math.cos(yaw), math.sin(yaw)
+
+        def at(u, v, o):
+            rad = r0 * c - v * math.sin(lean) + o * math.cos(lean)
+            return rad * nx + u * ux, rad * ny + u * uy, z0 + v * math.cos(lean) + o * math.sin(lean)
+        for q in quads:
+            front = [bm.verts.new(at(u, v, out)) for u, v in q]
+            faces = [(bm.faces.new(front), q)]
+            if back:
+                rear = [bm.verts.new(at(u, v, out - back)) for u, v in q]
+                faces += [(bm.faces.new((front[i], rear[i], rear[(i + 1) % 4], front[(i + 1) % 4])), (q[i], q[i], q[(i + 1) % 4], q[(i + 1) % 4])) for i in range(4)]
+            for f, pts in faces:
+                for l, (u, v) in zip(f.loops, pts):
+                    l[uv].uv = (u + 0.17 * k + 0.2, v + 0.1 + 0.37 * (k % 3))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(name, me)
+    col.objects.link(o)
+    return finish(o, mat, smooth=False)
+
+
 def _hex_base(top):
     """Six tapered boards round a dark core, a dark groove at each corner, pale lines let into every board one inside the
     other; the inner ones close to a point. 21.65 in across the corners at the floor and about 17 in under the top."""
@@ -1296,37 +1330,11 @@ def _hex_base(top):
     c = math.cos(math.pi / 6)
     parts = [lathe("hex plinth", [(0.0, 0.0), (r0 * 0.985, 0.0), (r0 * 0.985, 0.0), (r0 * 0.985, z0), (r0 * 0.985, z0), (0.0, z0)], wood, n=6),
              lathe("hex core", [(0.0, z0), (r0 - 0.016, z0), (r0 - 0.016, z0), (r1 - 0.016, top)], P["dark"], n=6)]
-    lean = math.atan2((r0 - r1) * c, top - z0)
     high = math.hypot((r0 - r1) * c, top - z0)
     half0, half1, gap, thick = r0 / 2, r1 / 2, 0.006, 0.012
 
     def board(quads, name, mat, out, back):
-        """Quads drawn on the face of a board: across, and up its slope."""
-        bm = bmesh.new()
-        uv = bm.loops.layers.uv.new("UVMap")
-        for k in range(6):
-            yaw = math.pi / 6 + k * math.pi / 3          # the middle of each side
-            ux, uy, nx, ny = -math.sin(yaw), math.cos(yaw), math.cos(yaw), math.sin(yaw)
-
-            def at(u, v, o):
-                rad = r0 * c - v * math.sin(lean) + o * math.cos(lean)
-                return rad * nx + u * ux, rad * ny + u * uy, z0 + v * math.cos(lean) + o * math.sin(lean)
-            for q in quads:
-                front = [bm.verts.new(at(u, v, out)) for u, v in q]
-                faces = [(bm.faces.new(front), q)]
-                if back:
-                    rear = [bm.verts.new(at(u, v, out - back)) for u, v in q]
-                    faces += [(bm.faces.new((front[i], rear[i], rear[(i + 1) % 4], front[(i + 1) % 4])), (q[i], q[i], q[(i + 1) % 4], q[(i + 1) % 4])) for i in range(4)]
-                for f, pts in faces:
-                    for l, (u, v) in zip(f.loops, pts):
-                        l[uv].uv = (u + 0.17 * k + 0.2, v + 0.1)
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-        me = bpy.data.meshes.new(name)
-        bm.to_mesh(me)
-        bm.free()
-        o = bpy.data.objects.new(name, me)
-        col.objects.link(o)
-        return finish(o, mat, smooth=False)
+        return _sides(6, r0, r1, z0, top, quads, name, mat, out, back)
     parts.append(board([((-half0 + gap, 0.0), (half0 - gap, 0.0), (half1 - gap, high), (-half1 + gap, high))], "hex boards", wood, 0.0, thick))
     lines, wide = [], 0.0017
     for i in range(7):
@@ -1362,9 +1370,30 @@ def table_extend_42(leaf=0.0, post=None):
     return group("Extending table", parts), 2 * r + leaf, 2 * r, top
 
 
+def table_tribesigns(wood="sand oak"):
+    """Tribesigns 55 in oval table: round ends either side of a band whose grain runs the other way, on a round cone of 24
+    planks over a thin plinth. 55.11 x 39.37 x 29.92 in, top 1.18 in thick, plinth 23.62 in; the cone is about 19 in under
+    the top, read off the photo. Light brown (a greyish oak print) or rustic brown (a warm walnut one)."""
+    r, top, t, h, W_ = 39.37 / 2 * IN, 29.92 * IN, 1.18 * IN, 15.74 / 2 * IN, mats()[wood]
+    half = [(h + r * math.cos(math.pi * (i / 72 - 0.5)), r * math.sin(math.pi * (i / 72 - 0.5))) for i in range(73)]
+    band = slab("tribe band", [(-h, -r), (h, -r), (h, r), (-h, r)], t, top, W_, bevel=0.0007)
+    for l in band.data.uv_layers[0].data:
+        l.uv = (l.uv[1], l.uv[0])
+    under = top - t
+    r0, r1, z0 = 23.1 / 2 * IN, 18.9 / 2 * IN, 0.020
+    high = math.hypot((r0 - r1) * math.cos(math.pi / 24), under - z0)
+    a, b, gap = r0 * math.sin(math.pi / 24), r1 * math.sin(math.pi / 24), 0.0019
+    return group("Tribesigns table", [
+        slab("tribe end", half, t, top, W_, bevel=0.0007), slab("tribe end", [(-x, -y) for x, y in half], t, top, W_, bevel=0.0007), band,
+        slab("tribe plinth", oval(23.62 / 2 * IN, 23.62 / 2 * IN, n=96), z0, z0, W_, bevel=0.002),
+        lathe("tribe core", [(0.0, z0), (r0 - 0.006, z0), (r0 - 0.006, z0), (r1 - 0.006, under)], mats()["dark"], n=48),
+        _sides(24, r0, r1, z0, under, [((-a + gap, 0.0), (a - gap, 0.0), (b - gap, high), (-b + gap, high))], "tribe planks", W_, 0.0, 0.008)]), 2 * (r + h), 2 * r, top
+
+
 POST_TABLES = {8: table_hendrick, 9: table_lippa_wood, 10: table_marla, 11: table_lippa_round, 12: table_lippa_oval, 13: table_tulip_42,
                14: table_tulip_brown, 15: table_extend_42, 16: lambda: table_extend_42(15.74 * IN),
-               17: lambda: table_extend_42(15.74 * IN, "iron"), 18: lambda: table_extend_42(15.74 * IN, "brown paint")}
+               17: lambda: table_extend_42(15.74 * IN, "iron"), 18: lambda: table_extend_42(15.74 * IN, "brown paint"),
+               19: table_tribesigns, 20: lambda: table_tribesigns("rustic walnut")}
 
 
 def chair_dinah():

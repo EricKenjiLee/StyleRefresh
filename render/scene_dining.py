@@ -57,7 +57,7 @@ def corner_bench():
         P.put(root, off, -off)
     NOOK = long, short, depth, high = size
     tw, td = (v * IN for v in {7: (47, 29.5), 8: (47.25, 47.25), 9: (48, 48), 10: (47.25, 47.25), 11: (48, 48), 12: (48, 27.5), 13: (42.1, 42.1),
-                                    14: (42.1, 42.1), 15: (42.13, 42.13), 16: (57.87, 42.13), 17: (57.87, 42.13), 18: (57.87, 42.13)}.get(PICK["table"], (63, 35)))
+                                    14: (42.1, 42.1), 15: (42.13, 42.13), 16: (57.87, 42.13), 17: (57.87, 42.13), 18: (57.87, 42.13), 19: (55.11, 39.37), 20: (55.11, 39.37)}.get(PICK["table"], (63, 35)))
     edge = off + max(benches.back_face(PICK["bench"]) + SIT, depth + GAP)
     TX, TY = edge + tw / 2, -(edge + td / 2)
     print("bench: seat to table gap %.1f in, table %.1f in past the end of the long side" % ((edge - off - depth) / IN, (edge + tw - off - long) / IN))
@@ -75,7 +75,8 @@ def table_and_chairs():
     Tables 8 to 13 stand on one slim central post and go with the corner benches only: Article's Hendrick, Modway's Lippa
     in solid wood, Poly & Bark's Marla, Modway's Lippa round and oval on a black stem, and a 42 in tulip (pieces.POST_TABLES).
     14 is a cheaper 42 in tulip with its stem painted brown, 15 an extending table on a six-sided base and 16 the same table
-    pulled out to 58 in. 17 and 18 have that same long top on a slim tulip stem, black or painted brown. Three along each long side, except at the 63 in table, which has two along each side and
+    pulled out to 58 in. 17 and 18 have that same long top on a slim tulip stem, black or painted brown.
+    19 and 20 are the Tribesigns 55 in oval on a plank cone, in light and in rustic brown. Three along each long side, except at the 63 in table, which has two along each side and
     one at each end."""
     t, c = PICK["table"], PICK["chairs"]
     if not t:                                        # the chairs stand where the table puts them, so no table, no chairs
