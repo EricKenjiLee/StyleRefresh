@@ -35,6 +35,7 @@ W, D = S.ROOM_W, S.ROOM_D
 TX, TY, TOP = W / 2, -1.95, 0.76           # table centre and the height of its top (both tables are 30 in)
 SX, AX = W / 2, W / 2                       # the middle of the sideboard and of the large drawing
 SIT, GAP = 24 * IN, 5 * IN                  # a corner bench's table stands at least this far from the face of its back, and from the front of its seat
+PULL = 0.0                                  # how much nearer the long side the table is drawn once people have sat down (scene_seated.py)
 NOOK = None                                 # with a corner bench: its (long side, short side, depth, height)
 
 B = Bd.B
@@ -59,7 +60,7 @@ def corner_bench():
     tw, td = (v * IN for v in {7: (47, 29.5), 8: (47.25, 47.25), 9: (48, 48), 10: (47.25, 47.25), 11: (48, 48), 12: (48, 27.5), 13: (42.1, 42.1),
                                     14: (42.1, 42.1), 15: (42.13, 42.13), 16: (57.87, 42.13), 17: (57.87, 42.13), 18: (57.87, 42.13), 19: (55.11, 39.37), 20: (55.11, 39.37)}.get(PICK["table"], (63, 35)))
     edge = off + max(benches.back_face(PICK["bench"]) + SIT, depth + GAP)
-    TX, TY = edge + tw / 2, -(edge + td / 2)
+    TX, TY = edge + tw / 2, -(edge - PULL + td / 2)
     print("bench: seat to table gap %.1f in, table %.1f in past the end of the long side" % ((edge - off - depth) / IN, (edge + tw - off - long) / IN))
     SX, AX = W - 0.22 - 0.61, off + long / 2 + 0.12
 

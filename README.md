@@ -168,6 +168,12 @@ chairs. Six tables go with the benches and with nothing else.
   the bench. `bench=0`, the default, leaves the room as it was. The table is
   placed by its edges: at least `SIT` (24 in) from the face of the bench's
   back and `GAP` (5 in) from the front of its seat, on both sides.
+- `render/scene_seated.py` puts average-sized people at that table, to see how
+  its base gets on with their knees: a man on the long side of the bench and a
+  woman on the end chair, or a side view with the man alone. `--pull` draws the
+  table in once they have sat down, and it prints how near his knees and shoes
+  come to the base. `render/person.py` makes the two figures with MPFB, whose
+  files are not in the repository; its first lines say what to fetch.
 - The 24 stills are published as four files, `app/render/nook-<bench>.jpg`,
   each with that bench's six tables one under the other (1440 x 900 each).
   The Room drafts tab shows them under "With a corner bench", with one switch
