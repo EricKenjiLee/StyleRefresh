@@ -146,15 +146,16 @@ wood, a sturdy rectangular table and low chairs with open backs:
 ### The dining room with a corner bench
 
 Asked for on 1 January 2027: four L-shaped padded benches, each in the
-corner by the window with the 63 in Alpine table and one pair of Piper
+corner by the window with the 47 in Alpine table and one pair of Piper
 chairs.
 
 - `render/benches.py` builds them: Article's Rosin, Castlery's Elliot, Wade
   Logan's Chesnee and George Oliver's Nalaya. `SPEC` holds each one's sizes,
   cloth and wood. The Chesnee's size is judged from a photo, and the shape of
   the Nalaya's back is a guess because no photo of it could be opened.
-- `scene_dining.py --pick bench=1,table=4,chairs=1,sideboard=1` renders the
-  room with bench 1 to 4. The sideboard, drawing, tree and camera move to
+- `scene_dining.py --pick bench=1,table=7,chairs=1,sideboard=1` renders the
+  room with bench 1 to 4. Table 7 is the shorter Alpine (4 is the 63 in one,
+  which reaches well past the benches). The sideboard, drawing, tree and camera move to
   make room for it. `bench=0`, the default, leaves the room as it was. The
   table is placed by its edges: at least `SIT` (24 in) from the face of the
   bench's back and `GAP` (5 in) from the front of its seat, on both sides.

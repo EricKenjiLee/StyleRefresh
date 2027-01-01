@@ -56,7 +56,7 @@ def corner_bench():
         root, *size = benches.corner_bench(PICK["bench"])
         P.put(root, off, -off)
     NOOK = long, short, depth, high = size
-    tw, td = 63 * IN, 35 * IN                        # the Alpine
+    tw, td = (47 * IN, 29.5 * IN) if PICK["table"] == 7 else (63 * IN, 35 * IN)   # the two sizes of the Alpine
     edge = off + max(benches.back_face(PICK["bench"]) + SIT, depth + GAP)
     TX, TY = edge + tw / 2, -(edge + td / 2)
     print("bench: seat to table gap %.1f in, table %.1f in past the end of the long side" % ((edge - off - depth) / IN, (edge + tw - off - long) / IN))
@@ -70,7 +70,7 @@ def table_and_chairs():
     chairs: Mid in Mod's Dinah wishbone chair, the widest of them. Fifth-ranked table: Thuma's Pillar, 80 in, on two slab
     legs. Fifth-ranked chairs: Edloe Finch's Nora chair on a cantilevered steel frame. Setting 6 is not ranked yet: for the
     table Blu Dot's Second Best, 76 in (the maker's own model), and for the chairs Mid in Mod's Mabel chair, which has a
-    hoop for back and arms. Three along each long side, except at the 63 in table, which has two along each side and
+    hoop for back and arms. Table 7 is the Alpine in its 47 in size, for the corner benches. Three along each long side, except at the 63 in table, which has two along each side and
     one at each end."""
     t, c = PICK["table"], PICK["chairs"]
     if not t:                                        # the chairs stand where the table puts them, so no table, no chairs
@@ -81,7 +81,7 @@ def table_and_chairs():
             lo, hi = S.bbox(P.kids(root))
             tw, td, top = hi.x - lo.x, hi.y - lo.y, hi.z
         else:
-            root, tw, td, top = (None, P.table_danu, P.table_adira, P.table_alpine, P.table_pillar)[t - 1]()
+            root, tw, td, top = (None, P.table_danu, P.table_adira, P.table_alpine, P.table_pillar, None, P.table_alpine_small)[t - 1]()
             P.put(root, TX, TY)
         print("table %.2f x %.2f, top at %.2f" % (tw, td, top))
         # one vase of leaves on the table, a little off centre
@@ -102,7 +102,7 @@ def chairs(t, c, tw, td):
     out = (0.085, 0.085, 0.14, 0.16, 0.10, 0.13)[c - 1]          # how far a chair's centre stands outside the edge of the table
     side = td / 2 + out
     if NOOK:                                         # one pair: one on the long open side and one at the end
-        seats = [(TX + 0.30, TY - side - 0.06, R(180 + 8)), (TX + tw / 2 + out + 0.05, TY - 0.03, R(-90 - 7))]
+        seats = [(TX + (0.30 if tw > 1.4 else 0.08), TY - side - 0.06, R(180 + 8)), (TX + tw / 2 + out + 0.05, TY - 0.03, R(-90 - 7))]
     elif t == 4:
         gap, end = (0.30, 0.30, 0.31, 0.33, 0.30, 0.33)[c - 1], tw / 2 + out + 0.03
         seats = [(TX - gap, TY + side, R(3)), (TX + gap + 0.01, TY + side + 0.02, R(-4)),
@@ -260,7 +260,7 @@ def main():
     # the still is taken from just outside the room, through the wall opposite the sideboard
     S.camera(loc=(W / 2 - 0.75, -D - 1.55, 1.30), target=(W / 2 + 0.05, -0.9, 0.98), lens=26, focus=4.2)
     if NOOK:                                         # from the right, so that both sides of the bench show
-        S.camera(loc=(3.10, -4.35, 1.60), target=(1.38, -0.75, 0.69), lens=29, focus=3.7)
+        S.camera(loc=(3.10, -4.35, 1.60), target=(1.31, -0.75, 0.68), lens=31, focus=3.7)
     bpy.data.objects["front wall"].visible_camera = False
     S.ORBIT.update(target=(W / 2, -1.55, 0.85), radius=3.7, height=1.40)
     S.finish_and_render()

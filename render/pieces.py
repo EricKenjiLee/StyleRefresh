@@ -1119,6 +1119,28 @@ def table_alpine():
     return group("Alpine table", parts), w, d, top
 
 
+def table_alpine_small():
+    """Mid in Mod Alpine 47-inch dining table in walnut, the shorter one of the same design: clipped corners, the edge of
+    the top cut back underneath, tapered legs near the corners. 47 x 29.5 x 29.5 in. Returns (root, width, depth, top height)."""
+    wal, legs = M["walnut"], M["walnut_obj"]
+    w, d, top, lip, under = 47 * IN, 29.5 * IN, 29.5 * IN, 0.009, 0.019
+    parts = [slab("alpine top", round_rect(w, d, 0.022), lip, top, wal, bevel=0.003),
+             slab("alpine top under", round_rect(w - 0.002, d - 0.002, 0.021), under, top - lip + 0.0005, wal, bevel=0.0)]
+    for v in parts[1].data.vertices:                 # its lower edge is drawn in, which makes the slope
+        if v.co.z < under / 2:
+            v.co.x *= (w - 0.05) / w
+            v.co.y *= (d - 0.05) / d
+    z = top - lip - under
+    ax, ay = w / 2 - 0.125, d / 2 - 0.105
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            parts.append(taper_leg("alpine leg", (sx * ax, sy * ay, z), (sx * (ax + 0.075), sy * (ay + 0.055), 0.0), 0.058, 0.032, legs))
+        parts.append(box("alpine end apron", (0.022, 2 * ay - 0.05, 0.055), (sx * (ax + 0.008), 0, z - 0.0275), wal, grain="y", bevel=0.003, segs=2))
+    for sy in (-1, 1):
+        parts.append(box("alpine apron", (2 * ax - 0.05, 0.022, 0.055), (0, sy * (ay + 0.008), z - 0.0275), wal, grain="x", bevel=0.003, segs=2))
+    return group("Alpine 47 in table", parts), w, d, top
+
+
 def chair_dinah():
     """Mid in Mod Dinah wishbone dining chair in walnut: a bent half-round rail that is back and arms in one, held
     up by the back legs, which sweep outward, and by a Y-shaped splat; a padded seat in a grey-brown weave and

@@ -195,10 +195,11 @@ const DIN_PIECES = [
     spec: 'Warm white on all four walls.',
     why: 'Most of the rooms you upvoted are white, and all six rooms labelled dark went down. The exception is D51, which has sage green walls, and it is one of the rooms you pinned. If you want to try sage here, say so on this card. White needs no landlord.' },
   { key: 'din-bench', n: 13, title: 'Corner bench instead of some chairs', goods: ['nook-0', 'nook-10', 'nook-17'], plain: true,
-    spec: 'An L-shaped padded bench in the corner by the window, with the 63-inch Alpine table in front of it and one pair of your first-ranked Piper chairs on the open sides. The table stands about 24 to 26 inches from the back cushion and at least 5 inches clear of the seat, so a person can sit down and slide along. The four you asked to see are in the second picture above: the Rosin in green, the Elliot in cream, the Chesnee in beige and the Nalaya in olive. The Nalaya has no photo here because Wayfair does not let a program open its pages.',
-    why: 'You said you love the Rosin nearly exactly as it is: upholstered, with wood, and a match for the walnut and cognac in the other rooms. A bench this size seats about four, so one pair of chairs is enough and the corner takes up less of the room than chairs all round. The Alpine is the only table you kept that is short enough. With room to sit, it reaches past the end of the long side of each bench: about 16 inches with the Elliot, 17 with the Rosin, 20 with the Nalaya and 26 with the Chesnee. Mid in Mod also sells the Alpine at 47 × 29½ inches ($231 on 1 January 2027), which would end about level with the Elliot and the Rosin.' },
+    spec: 'An L-shaped padded bench in the corner by the window, with the smaller Alpine table, 47 × 29½ inches, in front of it and one pair of your first-ranked Piper chairs on the open sides. The table stands about 24 to 26 inches from the back cushion and at least 5 inches clear of the seat, so a person can sit down and slide along. The four you asked to see are in the second picture above: the Rosin in green, the Elliot in cream, the Chesnee in beige and the Nalaya in olive. The Nalaya has no photo here because Wayfair does not let a program open its pages.',
+    why: 'You said you love the Rosin nearly exactly as it is: upholstered, with wood, and a match for the walnut and cognac in the other rooms. A bench this size seats about four, so one pair of chairs is enough and the corner takes up less of the room than chairs all round. The table is the 47-inch size of the walnut Alpine you ranked fourth, because the 63-inch one sticks out 16 to 26 inches past the long side of these benches once there is room to sit. The shorter one ends about level with the Elliot and the Rosin, 4 inches past the Nalaya and 10 past the Chesnee.',
+    more: ['The 47-inch Alpine at Mid in Mod, $231 on 1 January 2027', 'https://midinmod.com/products/alpine-dining-table-small-walnut'] },
 ];
-// the corner benches asked for on 1 January 2027, each rendered whole with the Alpine table and a pair of Piper chairs (render/nook.jpg holds them one under the other, 1600 x 1000 each, in this order)
+// the corner benches asked for on 1 January 2027, each rendered whole with the 47-inch Alpine table and a pair of Piper chairs (render/nook.jpg holds them one under the other, 1600 x 1000 each, in this order)
 const DIN_BENCHES = {
   1: ['Rosin', 'Article’s Rosin in Welsh green on smoked oak', 'built from your photo and Article’s listed size, 75 × 57 inches'],
   2: ['Elliot', 'Castlery’s Elliot in cream chenille on blonde oak', 'built from Castlery’s photos and listed size, 77 × 55 inches'],
@@ -670,7 +671,7 @@ function benchView(B) {
   im.src = 'render/nook.jpg';
   const show = k => { now = k; draw();
     cv.setAttribute('aria-label', 'Rendered view of the dining room with a corner bench by the window: ' + B[k][1] + ', with a walnut table, two Piper chairs, a globe pendant, one large framed drawing and the slatted sideboard');
-    cap.textContent = B[k][1] + ', with the 63-inch Alpine table, two Piper chairs and the Plank sideboard. The bench is a model I ' + B[k][2] + '. The room is the same one, seen from the right: the sideboard has moved along its wall and the tree stands in front of the window to make room for the bench. The table is set out from the bench far enough to sit down and slide along.';
+    cap.textContent = B[k][1] + ', with the 47-inch Alpine table, two Piper chairs and the Plank sideboard. The bench is a model I ' + B[k][2] + '. The room is the same one, seen from the right: the sideboard has moved along its wall and the tree stands in front of the window to make room for the bench. The table is set out from the bench far enough to sit down and slide along.';
     g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === k))); };
   for (const k of Object.keys(B)) g.append(h('button', { 'data-v': k, 'aria-pressed': 'false', onclick: () => show(k) }, B[k][0]));
   show('1');
@@ -689,7 +690,7 @@ function build() {
     p.goods ? h('div', { class: 'picks' }, p.goods.map((id, i) => { const g = (window.GOODS || []).find(x => x.id === id); if (!g) return null;
       return h('a', { href: g.url, target: '_blank', rel: 'noopener' }, goodsPic(g, { alt: g.name + ', ' + g.store, loading: 'lazy' }),
         h('span', null, h('b', null, g.added || p.plain ? 'Not ranked yet' : 'Your no. ' + (i + 1)), ' ' + g.name), h('span', { class: 'from' }, g.store + ', $' + g.price.toLocaleString('en-US') + (g.shown ? ' as shown' : ''))); })) : null,
-    h('p', { class: 'spec' }, p.spec), h('p', { class: 'why' }, p.why),
+    h('p', { class: 'spec' }, p.spec), p.more ? h('p', { class: 'cap' }, h('a', { href: p.more[1], target: '_blank', rel: 'noopener' }, p.more[0])) : null, h('p', { class: 'why' }, p.why),
     verdictRow(p.key, 'Verdict on ' + p.title), commentBox(p.key, 'Comment on ' + p.title, 'What would you change?')));
   const pick = h('div', { class: 'seg2 roomswitch', role: 'group', 'aria-label': 'Room' }, Object.entries(ROOMS).map(([id, r]) =>
     h('button', { 'aria-pressed': id === room, onclick: () => { if (id === room) return; room = id;
