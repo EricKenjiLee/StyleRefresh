@@ -150,11 +150,11 @@ frame, dresser, nightstand, bedroom chair, bedroom desk, sofa, coffee
 table, living room chair, dining table, dining chairs, corner dining bench,
 sideboard).
 
-- `app/goods.js` lists 140 pieces: name, store, product page, the price of
+- `app/goods.js` lists 138 pieces: name, store, product page, the price of
   the finish in the photo and the range across the finishes in stock. 110 of
   them, ten per category, are as each store listed them on 6 December 2026.
   Twenty more were added on 25 December 2026 (two per category, one each for
-  dining tables and dining chairs) and carry `added`. Ten corner dining
+  dining tables and dining chairs) and carry `added`. Eight corner dining
   benches (`nook`) were added on 1 January 2027 as a category of their own and
   carry `priced`. The data comes from the public catalogue feeds and product
   pages of stores that allow it. Stores that refuse automated requests are left
