@@ -55,7 +55,7 @@ def mats():
             "rich walnut": pbr("oiled black walnut", "walnut_veneer", 0.9, nor=0.5, value=0.50, sat=1.12, rough_add=-0.12),
             "russet": pbr("russet walnut stain", "walnut_veneer", 0.9, nor=0.4, value=0.46, sat=1.28, rough_add=-0.10),
             "iron": flat("black powder coat", "#1d1d1e", 0.42, metallic=0.3),
-            "brown paint": flat("satin brown paint", "#4a3122", 0.38),
+            "brown paint": flat("satin brown paint", "#4e3519", 0.42),
             "print walnut": pbr("walnut print", "walnut_veneer", 0.9, nor=0.3, value=0.40, sat=1.22, rough_add=-0.08),
             "print dark": pbr("dark walnut print", "walnut_veneer", 0.9, nor=0.3, value=0.27, sat=1.12, rough_add=-0.05),
             "inlay": flat("pale inlay", "#b08a58", 0.5),
