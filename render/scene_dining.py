@@ -56,7 +56,8 @@ def corner_bench():
         root, *size = benches.corner_bench(PICK["bench"])
         P.put(root, off, -off)
     NOOK = long, short, depth, high = size
-    tw, td = (v * IN for v in {7: (47, 29.5), 8: (47.25, 47.25), 9: (48, 48), 10: (47.25, 47.25), 11: (48, 48), 12: (48, 27.5), 13: (42.1, 42.1)}.get(PICK["table"], (63, 35)))
+    tw, td = (v * IN for v in {7: (47, 29.5), 8: (47.25, 47.25), 9: (48, 48), 10: (47.25, 47.25), 11: (48, 48), 12: (48, 27.5), 13: (42.1, 42.1),
+                                    14: (42.1, 42.1), 15: (42.13, 42.13), 16: (57.87, 42.13)}.get(PICK["table"], (63, 35)))
     edge = off + max(benches.back_face(PICK["bench"]) + SIT, depth + GAP)
     TX, TY = edge + tw / 2, -(edge + td / 2)
     print("bench: seat to table gap %.1f in, table %.1f in past the end of the long side" % ((edge - off - depth) / IN, (edge + tw - off - long) / IN))
@@ -72,7 +73,9 @@ def table_and_chairs():
     table Blu Dot's Second Best, 76 in (the maker's own model), and for the chairs Mid in Mod's Mabel chair, which has a
     hoop for back and arms. Table 7 is the Alpine in its 47 in size, for the corner benches.
     Tables 8 to 13 stand on one slim central post and go with the corner benches only: Article's Hendrick, Modway's Lippa
-    in solid wood, Poly & Bark's Marla, Modway's Lippa round and oval on a black stem, and a 42 in tulip (pieces.POST_TABLES). Three along each long side, except at the 63 in table, which has two along each side and
+    in solid wood, Poly & Bark's Marla, Modway's Lippa round and oval on a black stem, and a 42 in tulip (pieces.POST_TABLES).
+    14 is a cheaper 42 in tulip with its stem painted brown, 15 an extending table on a six-sided base and 16 the same table
+    pulled out to 58 in. Three along each long side, except at the 63 in table, which has two along each side and
     one at each end."""
     t, c = PICK["table"], PICK["chairs"]
     if not t:                                        # the chairs stand where the table puts them, so no table, no chairs

@@ -55,6 +55,10 @@ def mats():
             "rich walnut": pbr("oiled black walnut", "walnut_veneer", 0.9, nor=0.5, value=0.50, sat=1.12, rough_add=-0.12),
             "russet": pbr("russet walnut stain", "walnut_veneer", 0.9, nor=0.4, value=0.46, sat=1.28, rough_add=-0.10),
             "iron": flat("black powder coat", "#1d1d1e", 0.42, metallic=0.3),
+            "brown paint": flat("satin brown paint", "#4a3122", 0.38),
+            "print walnut": pbr("walnut print", "walnut_veneer", 0.9, nor=0.3, value=0.40, sat=1.22, rough_add=-0.08),
+            "print dark": pbr("dark walnut print", "walnut_veneer", 0.9, nor=0.3, value=0.27, sat=1.12, rough_add=-0.05),
+            "inlay": flat("pale inlay", "#b08a58", 0.5),
         })
     return _P
 
@@ -1256,16 +1260,104 @@ def table_lippa_oval():
     return group("Lippa oval table", parts), w, d, top
 
 
-def table_tulip_42():
+def table_tulip_42(top=29.5 * IN, wood=None, metal="iron"):
     """English Elm's 42.1 in round tulip table: a walnut-finish MDF top with a square edge on a black metal post that is
     slimmest near the top and stands on a wide flat cone. The listing gives only the width; the rest is read off the photo."""
-    w, top, t = 42.1 * IN, 29.5 * IN, 0.022
+    w, t = 42.1 * IN, 0.022
     post = smooth_profile([(0.317, 0.005), (0.312, 0.012), (0.20, 0.036), (0.11, 0.060), (0.068, 0.082), (0.060, 0.095), (0.048, 0.20), (0.035, 0.34), (0.027, 0.50), (0.026, 0.60), (0.033, top - t)])
-    return group("Tulip 42 table", [slab("tulip 42 top", oval(w / 2, w / 2, n=144), t, top, M["walnut"], bevel=0.002),
-                                    lathe("tulip 42 post", [(0.0, 0.0), (0.317, 0.0), (0.317, 0.0)] + post, mats()["iron"])]), w, w, top
+    return group("Tulip 42 table", [slab("tulip 42 top", oval(w / 2, w / 2, n=144), t, top, wood or M["walnut"], bevel=0.002),
+                                    lathe("tulip 42 post", [(0.0, 0.0), (0.317, 0.0), (0.317, 0.0)] + post, mats()[metal])]), w, w, top
 
 
-POST_TABLES = {8: table_hendrick, 9: table_lippa_wood, 10: table_marla, 11: table_lippa_round, 12: table_lippa_oval, 13: table_tulip_42}
+def seam(name, a, b, top):
+    """The hairline where two panels of a top meet, from point a to point b."""
+    (x0, y0), (x1, y1) = a, b
+    return box(name, (math.hypot(x1 - x0, y1 - y0), 0.0011, 0.0006), ((x0 + x1) / 2, (y0 + y1) / 2, top), mats()["dark"], rot=(0, 0, math.atan2(y1 - y0, x1 - x0)))
+
+
+def table_tulip_brown():
+    """English Elm's cheaper 42.12 in tulip table, 28.74 in high: a dark walnut print on a top of two half-round panels. It
+    is sold on a black metal stem; here the stem is painted satin brown to go with the top."""
+    top, r = 28.74 * IN, 21.05 * IN
+    root, w, d, top = table_tulip_42(top, mats()["print walnut"], "brown paint")
+    seam("tulip seam", (-r + 0.004, 0), (r - 0.004, 0), top).parent = root
+    return root, w, d, top
+
+
+def _hex_base(top):
+    """Six tapered boards round a dark core, a dark groove at each corner, pale lines let into every board one inside the
+    other; the inner ones close to a point. 21.65 in across the corners at the floor and about 17 in under the top."""
+    r0, r1, z0, wood, P = 21.65 / 2 * IN, 17.0 / 2 * IN, 0.016, mats()["print dark"], mats()
+    c = math.cos(math.pi / 6)
+    parts = [lathe("hex plinth", [(0.0, 0.0), (r0 * 0.985, 0.0), (r0 * 0.985, 0.0), (r0 * 0.985, z0), (r0 * 0.985, z0), (0.0, z0)], wood, n=6),
+             lathe("hex core", [(0.0, z0), (r0 - 0.016, z0), (r0 - 0.016, z0), (r1 - 0.016, top)], P["dark"], n=6)]
+    lean = math.atan2((r0 - r1) * c, top - z0)
+    high = math.hypot((r0 - r1) * c, top - z0)
+    half0, half1, gap, thick = r0 / 2, r1 / 2, 0.006, 0.012
+
+    def board(quads, name, mat, out, back):
+        """Quads drawn on the face of a board: across, and up its slope."""
+        bm = bmesh.new()
+        uv = bm.loops.layers.uv.new("UVMap")
+        for k in range(6):
+            yaw = math.pi / 6 + k * math.pi / 3          # the middle of each side
+            ux, uy, nx, ny = -math.sin(yaw), math.cos(yaw), math.cos(yaw), math.sin(yaw)
+
+            def at(u, v, o):
+                rad = r0 * c - v * math.sin(lean) + o * math.cos(lean)
+                return rad * nx + u * ux, rad * ny + u * uy, z0 + v * math.cos(lean) + o * math.sin(lean)
+            for q in quads:
+                front = [bm.verts.new(at(u, v, out)) for u, v in q]
+                faces = [(bm.faces.new(front), q)]
+                if back:
+                    rear = [bm.verts.new(at(u, v, out - back)) for u, v in q]
+                    faces += [(bm.faces.new((front[i], rear[i], rear[(i + 1) % 4], front[(i + 1) % 4])), (q[i], q[i], q[(i + 1) % 4], q[(i + 1) % 4])) for i in range(4)]
+                for f, pts in faces:
+                    for l, (u, v) in zip(f.loops, pts):
+                        l[uv].uv = (u + 0.17 * k + 0.2, v + 0.1)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        me = bpy.data.meshes.new(name)
+        bm.to_mesh(me)
+        bm.free()
+        o = bpy.data.objects.new(name, me)
+        col.objects.link(o)
+        return finish(o, mat, smooth=False)
+    parts.append(board([((-half0 + gap, 0.0), (half0 - gap, 0.0), (half1 - gap, high), (-half1 + gap, high))], "hex boards", wood, 0.0, thick))
+    lines, wide = [], 0.0017
+    for i in range(7):
+        m = 0.016 + 0.0168 * i
+        b, t, v0, v1 = half0 - m, half1 - 1.17 * m, 0.010 + 0.0165 * i, high
+        if t < 0:                                        # the two sides meet below the top
+            v1 = v0 + (high - v0) * b / (b - t)
+            t = 0.0
+        lines.append(((-b, v0), (b, v0), (b, v0 + wide), (-b, v0 + wide)))
+        for s in (-1, 1):
+            lines.append(((s * b - wide / 2, v0), (s * b + wide / 2, v0), (s * t + wide / 2, v1), (s * t - wide / 2, v1)))
+    parts.append(board(lines, "hex inlay", P["inlay"], 0.0005, 0.0))
+    return parts
+
+
+def table_extend_42(leaf=0.0):
+    """English Elm's 42.13 in round table that pulls apart for a leaf, 15.74 in, which makes it 57.87 in long with round ends
+    and straight sides. 29.53 in high, walnut print on MDF, on one six-sided tapering base."""
+    r, top, t = 42.13 / 2 * IN, 29.53 * IN, 0.030
+    h = leaf / 2
+    edge = [(x + (h if i <= 36 or i >= 108 else -h), y) for i, (x, y) in enumerate(oval(r, r, n=144))]
+    if leaf:                                             # the two ends of each straight side
+        edge = edge[:37] + [(-h, r)] + edge[37:108] + [(-h, -r)] + [(h, -r)] + edge[109:]
+    board = slab("extend top", edge, t, top, mats()["print walnut"], bevel=0.003)
+    for l in board.data.uv_layers[0].data:               # the grain runs across the table, not along it
+        l.uv = (l.uv[1], l.uv[0])
+    parts = [board] + _hex_base(top - t)
+    for x in ((-h, h) if leaf else (0.0,)):
+        parts.append(seam("extend seam", (x, -r + 0.004), (x, r - 0.004), top))
+    if leaf:                                             # the leaf folds in half to go under the top
+        parts.append(seam("leaf seam", (-h, 0), (h, 0), top))
+    return group("Extending table", parts), 2 * r + leaf, 2 * r, top
+
+
+POST_TABLES = {8: table_hendrick, 9: table_lippa_wood, 10: table_marla, 11: table_lippa_round, 12: table_lippa_oval, 13: table_tulip_42,
+               14: table_tulip_brown, 15: table_extend_42, 16: lambda: table_extend_42(15.74 * IN)}
 
 
 def chair_dinah():
