@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daylight Naturalist Walkaround</title>
+<meta name="claude:search" content="A drag-to-rotate walkaround of four rendered rooms: a living room, a bedroom, a dining room and the same dining room with a green corner bench. Switches change each piece of furniture, and a plan shows where the camera stands. Dark page with photoreal pictures, like a 360 product viewer for a room.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -73,7 +74,7 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
   <header>
     <p class="eyebrow" id="eyebrow">StyleRefresh, room draft 1</p>
     <h1 id="title">Daylight naturalist</h1>
-    <p class="lede">Walk around each room. Drag the picture sideways, move the slider, or press the left and right arrow keys. The switches change the room and each piece in it, one at a time, among the pieces ranked first to fifth and the ones added since, which are marked New. Changing a piece keeps your place.</p>
+    <p class="lede">Walk around each room. Drag the picture sideways, move the slider, or press the left and right arrow keys. The switches change the room and each piece in it, one at a time, among the pieces ranked first to fifth and the ones added since, which are marked New. Changing a piece keeps your place. The corner bench is a second way to lay out the dining room.</p>
   </header>
 
   <div class="versions">
@@ -95,7 +96,7 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
       <button type="button" id="centre">Straight on</button>
       <button type="button" id="sweep" aria-pressed="false">Sweep</button>
     </div>
-    <div class="ends" aria-hidden="true"><span>From the window side</span><span id="end-right">From the bookcase side</span></div>
+    <div class="ends" aria-hidden="true"><span id="end-left">From the window side</span><span id="end-right">From the bookcase side</span></div>
   </div>
 
   <div class="below">
@@ -221,6 +222,26 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
           </g>
           <circle cx="55.8" cy="57.6" r="3" fill="#f3f0e8"/>
         </g>
+        <g id="plan-nook" hidden>
+          <rect x="0" y="0" width="118.9" height="105" fill="#1e2921" stroke="#3b4b3f" stroke-width="1.5"/>
+          <line x1="0" y1="0" x2="118.9" y2="0" stroke="#f1ece1" stroke-width="4"/>
+          <line x1="0" y1="33" x2="0" y2="87" stroke="#8fb6d9" stroke-width="4"/>
+          <rect x="75.6" y="0.4" width="36.6" height="13.8" rx="1" fill="#6b4630"/><circle cx="80.7" cy="7.2" r="4" fill="#2f4a33"/>
+          <circle cx="12" cy="73.5" r="9" fill="#3f7a44"/>
+          <rect x="0.5" y="0.5" width="16.5" height="43.3" rx="1.5" fill="#5f7d61"/><rect x="17.4" y="0.5" width="40.2" height="16.5" rx="1.5" fill="#5f7d61"/>
+          <g data-s="table" data-v="1">
+            <g class="chairs" fill="#9a6a48"><rect x="-6.5" y="-6.5" width="13" height="13" rx="2" transform="translate(38.3 56.5) rotate(183)"/><rect x="-6.5" y="-6.5" width="13" height="13" rx="2" transform="translate(61.7 40.4) rotate(108)"/></g>
+            <rect x="22.6" y="16.9" width="36.6" height="36.6" rx="18.3" fill="#8a5a3c"/>
+          </g>
+          <g data-s="table" data-v="2">
+            <g class="chairs" fill="#9a6a48"><rect x="-6.5" y="-6.5" width="13" height="13" rx="2" transform="translate(36.3 52.0) rotate(183)"/><rect x="-6.5" y="-6.5" width="13" height="13" rx="2" transform="translate(57.3 37.6) rotate(108)"/></g>
+            <rect x="22.6" y="16.9" width="32.1" height="32.1" rx="16.0" fill="#8a5a3c"/>
+          </g>
+          <g data-s="table" data-v="3">
+            <g class="chairs" fill="#9a6a48"><rect x="-6.5" y="-6.5" width="13" height="13" rx="2" transform="translate(46.7 52.1) rotate(170)"/><rect x="-6.5" y="-6.5" width="13" height="13" rx="2" transform="translate(69.5 36.4) rotate(102)"/></g>
+            <rect x="22.6" y="16.9" width="44.1" height="32.1" rx="16.0" fill="#8a5a3c"/>
+          </g>
+        </g>
         <path id="arc" d="" fill="none" stroke="#a4ae9f" stroke-width="1" stroke-dasharray="2 3"/>
         <line id="sight" x1="69" y1="151.5" x2="69" y2="28.5" stroke="#e8c23f" stroke-width="1" opacity=".55"/>
         <circle id="cam" cx="69" cy="151.5" r="5" fill="#e8c23f" stroke="#161f19" stroke-width="1.5"/>
@@ -239,7 +260,7 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
 <script src="mix.js"></script>
 <script>
 (function () {
-  var N = 25, SPAN = 96, W = 1280, H = 800;
+  var N = 25, FIRST = -48, STEP = 4, W = 1280, H = 800;      // how many views the room on show has, and their angles
   // Each room has a slot for each kind of piece and a switch for each slot: value 1 is the piece ranked first, 2 the
   // one ranked second, up to 5 (three kinds were ranked four deep). Values 6 and 7 are pieces added later and not ranked yet. Every piece was rendered on its own from the 25
   // views, and mix.js puts a view together from the pieces chosen: mix-<tag>/ holds them (see render/mixpack.py).
@@ -285,6 +306,18 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
       cap: 'The dining room from above. The yellow dot is where you are standing. The sideboard wall is along the top, and the blue line is the window.',
       views: ' on a 96° arc, 3.7 m from the middle of the room, a little below standing eye height.',
       models: 'The furniture is what was ranked first to fifth in a head-to-head of real pieces. The Keeps table and the Shale credenza are Blu Dot’s own 3D models of the products. The Danu table (Medley), the Adira and Alpine tables, Piper, Malone and Dinah chairs and Render and Harlan sideboards (Mid in Mod), the Studio chairs and Pillar table (Thuma), the Nora chairs (Edloe Finch), the Emilia cabinet (Medley) and the Plank sideboard (EQ3) were modelled for this scene from the stores’ photos and listed sizes, so they are likenesses and not exact. The settings marked New were added on 25 December 2026 and are not ranked yet: the Second Best table and Clad credenza are Blu Dot’s own 3D models, and the Mabel chairs and Fortitude sideboard (Mid in Mod) were modelled from the stores’ photos. The pendant, plants, bowl and fruit are free library models. The window and afternoon sun are assumed. Over the sideboard is Cajal’s drawing of the hippocampus, and the small frame leaning on it is Audubon’s plate 395 (three warblers).'
+    },
+    nook: {
+      name: 'Dining, corner bench', tag: 'nook', eyebrow: 'StyleRefresh, dining room with a corner bench', title: 'A green corner bench', right: 'bench', centre: [1.36, 1.02], radius: 3.45,
+      n: 17, first: 0, step: 6, start: 8, ends: ['Straight on', 'Along the bench'], whole: true,      // whole views, nine to a picture
+      slots: [
+        { id: 'table', label: 'Table', opts: { 1: ['Lippa, 48 in round', 'Lippa round table in solid wood'], 2: ['Pull-out oval, closed', 'pull-out oval table closed to a 42-inch round'], 3: ['Pull-out oval, open', 'pull-out oval table opened to 58 inches'] } },
+        { id: 'chairs', label: 'Chairs', opts: { 1: ['Piper', 'Piper chairs'], 2: ['Studio', 'Studio chairs'], 3: ['Malone', 'Malone arm chairs'], 4: ['Dinah', 'Dinah wishbone chairs'], 5: ['Nora', 'Nora chairs'], 6: ['New: Mabel', 'Mabel chairs'] } }
+      ],
+      layers: function (p) { var n = 'set-' + p.table + '-' + p.chairs; return { table: n, chairs: n }; },
+      cap: 'The dining room with the corner bench, from above. The yellow dot is where you are standing. The long side of the bench is along the top, and the blue line is the window.',
+      views: ' on a 96° arc, 3.45 m from the table, from straight on to looking along the bench. Each table was rendered with each pair of chairs.',
+      models: 'The bench is Article’s Rosin in Welsh green on smoked oak. The Lippa is Modway’s 48-inch round table in solid mango wood. The pull-out oval is sold without a maker’s name: a 42-inch round that opens to 58 inches, always 42 inches deep, on a slim metal stem that comes in black and is shown painted brown. The table is drawn in to 16½ inches from the back cushion, where it would be with someone sitting there. All of them, the chairs and the Plank sideboard were modelled for this scene from the stores’ photos and listed sizes, so they are likenesses and not exact. The pendant, plants, bowl and fruit are free library models. The window and afternoon sun are assumed. Over the bench is Cajal’s drawing of the hippocampus.'
     }
   };
   var canvas = document.getElementById('view'), ctx = canvas.getContext('2d');
@@ -319,14 +352,15 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
   }
   function describe(deg) {
     if (deg === 0) return 'Straight on';
+    if (ROOMS[room].ends) return deg === 90 ? 'Along the bench' : deg + '° round';
     return Math.abs(deg) + '° toward the ' + (deg < 0 ? 'window' : ROOMS[room].right) + ' side';
   }
   function camAt(p) {      // plan position: 30 units per metre, y down
-    var R = ROOMS[room], th = (-SPAN / 2 + SPAN * p / (N - 1)) * Math.PI / 180;
+    var R = ROOMS[room], th = (FIRST + STEP * p) * Math.PI / 180;
     return [(R.centre[0] + R.radius * Math.sin(th)) * 30, (R.centre[1] + R.radius * Math.cos(th)) * 30];
   }
   function updateUi() {
-    var R = ROOMS[room], idx = Math.round(pos), deg = Math.round(-SPAN / 2 + SPAN * idx / (N - 1));
+    var R = ROOMS[room], idx = Math.round(pos), deg = FIRST + STEP * idx;
     var text = describe(deg);
     badge.textContent = text;
     slider.value = idx;
@@ -365,16 +399,28 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
     var set = store[key()];
     if (failed) { loading.hidden = false; loading.textContent = 'Some views did not load. Reload the page to try again.'; return; }
     loading.hidden = set.loaded === N;
-    loading.textContent = (meta[room] ? 'Putting views together ' : 'Loading views ') + set.loaded + ' of ' + N;
+    loading.textContent = (meta[room] && !ROOMS[room].whole ? 'Putting views together ' : 'Loading views ') + set.loaded + ' of ' + N;
   }
   function picture(src) {
     return new Promise(function (ok, no) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { no(new Error(src)); }; im.src = src; });
   }
   function make(r, list, i) {            // view i of room r: put together from its layers, or the whole render
     if (!meta[r]) return picture('frames-pk-' + ROOMS[r].tag + '-11/v' + (i < 10 ? '0' : '') + i + '.jpg');
+    if (ROOMS[r].whole) return cut(r, list[0], i);
     return window.Mix.sheet(bench, 'mix-' + ROOMS[r].tag + '/', list, i).then(function () {
       return new Promise(function (ok, no) { bench.toBlob(function (b) { if (b) ok(b); else no(new Error('blob')); }, 'image/jpeg', 0.93); });
     }).then(function (blob) { return picture(URL.createObjectURL(blob)); });
+  }
+  // A room of whole views keeps nine of them in a picture, three to a row: cut view i out of its picture.
+  var sheets = {}, recent = [];
+  function cut(r, name, i) {
+    var m = meta[r], w = m.size[0], h = m.size[1], src = 'mix-' + ROOMS[r].tag + '/' + name + '.' + Math.floor(i / 9) + '.webp', c = i % 9;
+    if (!sheets[src]) { sheets[src] = picture(src); recent.push(src); if (recent.length > 4) delete sheets[recent.shift()]; }
+    return sheets[src].then(function (im) {
+      bench.width = w; bench.height = h;
+      bench.getContext('2d').drawImage(im, (c % 3) * w, Math.floor(c / 3) * h, w, h, 0, 0, w, h);
+      return new Promise(function (ok, no) { bench.toBlob(function (b) { if (b) ok(b); else no(new Error('blob')); }, 'image/jpeg', 0.93); });
+    }, function (e) { delete sheets[src]; throw e; }).then(function (blob) { return picture(URL.createObjectURL(blob)); });
   }
   var working = false;
   function work() {
@@ -423,7 +469,8 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
     var R = ROOMS[r], changedRoom = r !== room;
     room = r;
     if (id) pick[r][id] = v;
-    if (changedRoom) { stopSweep(); cancelAnimationFrame(anim); pos = 12; }
+    N = R.n || 25; FIRST = R.n ? R.first : -48; STEP = R.n ? R.step : 4; slider.max = N - 1;
+    if (changedRoom) { stopSweep(); cancelAnimationFrame(anim); pos = R.n ? R.start : 12; imgs = []; ready = []; }
     var p = pick[r];
     use(key());
     var rooms = document.getElementById('g-room');
@@ -454,19 +501,20 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
       Array.prototype.forEach.call(plan.querySelectorAll('.nl'), function (el) { el.setAttribute('transform', p.bed === '5' ? 'translate(-2.7 0)' : ''); });
       Array.prototype.forEach.call(plan.querySelectorAll('.nr'), function (el) { el.setAttribute('transform', p.bed === '5' ? 'translate(3.3 0)' : ''); });
     }
-    if (room === 'dining') Array.prototype.forEach.call(plan.querySelectorAll('.chairs'), function (el) { el.setAttribute('fill', { 1: '#9a6a48', 2: '#9a6a48', 3: '#8d8f8c', 4: '#a39a8c', 5: '#ecebe6', 6: '#9a6a48' }[p.chairs]); });
+    if (room === 'dining' || room === 'nook') Array.prototype.forEach.call(plan.querySelectorAll('.chairs'), function (el) { el.setAttribute('fill', { 1: '#9a6a48', 2: '#9a6a48', 3: '#8d8f8c', 4: '#a39a8c', 5: '#ecebe6', 6: '#9a6a48' }[p.chairs]); });
     var d = '';
     for (var i = 0; i < N; i++) { var c = camAt(i); d += (i ? 'L' : 'M') + c[0].toFixed(1) + ' ' + c[1].toFixed(1); }
     document.getElementById('arc').setAttribute('d', d);
     document.getElementById('plan-cap').textContent = R.cap;
     document.getElementById('eyebrow').textContent = R.eyebrow;
     document.getElementById('title').textContent = R.title;
-    document.getElementById('end-right').textContent = 'From the ' + R.right + ' side';
+    document.getElementById('end-left').textContent = R.ends ? R.ends[0] : 'From the window side';
+    document.getElementById('end-right').textContent = R.ends ? R.ends[1] : 'From the ' + R.right + ' side';
     document.getElementById('note-views').textContent = '';
     var strong = document.createElement('strong');
-    strong.textContent = '25 rendered views';
+    strong.textContent = N + ' rendered views';
     document.getElementById('note-views').appendChild(strong);
-    document.getElementById('note-views').appendChild(document.createTextNode(R.views + (meta[r] ? ' Each piece was rendered on its own in the room from all 25, and the page puts each view together from the pieces you choose, so a piece throws its shadow on the room but not on another piece.' : '')));
+    document.getElementById('note-views').appendChild(document.createTextNode(R.views + (meta[r] && !R.whole ? ' Each piece was rendered on its own in the room from all 25, and the page puts each view together from the pieces you choose, so a piece throws its shadow on the room but not on another piece.' : '')));
     document.getElementById('note-models').textContent = R.models;
     showProgress(); draw(); updateUi();
   }
@@ -492,7 +540,7 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
   canvas.addEventListener('pointercancel', endDrag);
 
   slider.addEventListener('input', function () { stopSweep(); cancelAnimationFrame(anim); set(Number(slider.value)); });
-  document.getElementById('centre').addEventListener('click', function () { stopSweep(); glideTo(12); });
+  document.getElementById('centre').addEventListener('click', function () { stopSweep(); glideTo(-FIRST / STEP); });
   sweepBtn.addEventListener('click', function () {
     cancelAnimationFrame(anim);
     sweeping = !sweeping;
@@ -508,8 +556,11 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
   Promise.all(Object.keys(ROOMS).map(function (r) {
     return window.Mix.info('mix-' + ROOMS[r].tag + '/').then(function (m) { meta[r] = m; }, function () { meta[r] = null; });
   })).then(function () {
-    room = Object.keys(ROOMS).filter(function (r) { return meta[r]; })[0] || room;
+    var asked = function () { return { '#living-room': 'living', '#bedroom': 'bedroom', '#dining-room': 'dining', '#corner-bench': 'nook' }[location.hash]; };
+    room = asked() || Object.keys(ROOMS).filter(function (r) { return meta[r]; })[0] || room;
+    pos = ROOMS[room].n ? ROOMS[room].start : 12;
     choose(room);
+    window.addEventListener('hashchange', function () { if (asked()) choose(asked()); });
   });
 })();
 </script>

@@ -195,28 +195,35 @@ const DIN_PIECES = [
     spec: 'Warm white on all four walls.',
     why: 'Most of the rooms you upvoted are white, and all six rooms labelled dark went down. The exception is D51, which has sage green walls, and it is one of the rooms you pinned. If you want to try sage here, say so on this card. White needs no landlord.' },
   { key: 'din-bench', n: 13, title: 'Corner bench instead of some chairs', goods: ['nook-0', 'nook-10', 'nook-17'], plain: true,
-    spec: 'An L-shaped padded bench in the corner by the window, with a table on one slim post in front of it (see the next card) and one pair of your first-ranked Piper chairs on the open sides. The table stands about 24 to 26 inches from the back cushion and at least 5 inches clear of the seat, so a person can sit down and slide along. The four you asked to see are in the second picture above: the Rosin in green, the Elliot in cream, the Chesnee in beige and the Nalaya in olive. The Nalaya has no photo here because Wayfair does not let a program open its pages.',
+    spec: 'An L-shaped padded bench in the corner by the window, with a table on one slim post in front of it (see the next card) and one pair of chairs on the open sides, your first-ranked Piper unless you switch them. The table stands about 24 to 26 inches from the back cushion and at least 5 inches clear of the seat, so a person can sit down and slide along. With the two tables you kept it is drawn in to 16½ inches, where it would be once someone is sitting there. The four you asked to see are in the second picture above: the Rosin in green, the Elliot in cream, the Chesnee in beige and the Nalaya in olive. The Nalaya has no photo here because Wayfair does not let a program open its pages.',
     why: 'You said you love the Rosin nearly exactly as it is: upholstered, with wood, and a match for the walnut and cognac in the other rooms. A bench this size seats about four, so one pair of chairs is enough and the corner takes up less of the room than chairs all round.' },
-  { key: 'din-post', n: 14, title: 'Table for the corner bench', goods: ['post-0', 'post-1', 'post-2', 'post-3', 'post-4', 'post-5'], plain: true,
-    spec: 'Six tables on a single slim post, 42 to 48 inches wide, for the corner benches only. The first three are wood from top to foot: Article’s Hendrick in smoked oak, Modway’s Lippa in solid mango wood and Poly & Bark’s Marla in black walnut. The other three have a walnut-colored top on a black metal stem. The stems are about 2 to 3¼ inches thick at the narrowest, measured from the photos. Each one can be switched in beside each bench in the second picture above.',
-    why: 'You asked for posts that are narrow and leave the seats easy to reach. Four corner legs stand exactly where you slide in, and so does a wide wooden cone or drum, so those are out. What is left on the floor here is a flat round foot, 20 to 27 inches across, under the middle of the table. The Hendrick is the one that appears to be in your photo of the Rosin. The oval is the shallowest at 27½ inches, which leaves the most room on the open side.' },
+  { key: 'din-post', n: 14, title: 'Table for the corner bench', goods: ['post-1', 'post-0', 'post-2', 'post-3', 'post-4', 'post-5'], plain: true,
+    spec: 'The two you kept are Modway’s Lippa, a 48-inch round in solid mango wood, and a pull-out oval: a 42-inch round that opens to 58 inches on a slim metal stem, painted brown here to match the legs of the Rosin. Both can be seen beside the Rosin with each of the six pairs of chairs in the second picture above. The oval has no photo here because the stores that sell it do not let a program open their pages. It is sold without a maker’s name, for about $300 to $370 where I saw a price, with a black stem. Both are for the corner benches only, like the five below. The Hendrick, the Lippa and the Marla are wood from top to foot, Article’s in smoked oak and Poly & Bark’s in black walnut. The other three have a walnut-colored top on a black metal stem. The stems are about 2 to 3¼ inches thick at the narrowest, measured from the photos. The five can be switched in beside each bench too, with the Piper chairs.', more: ['See the pull-out oval at Walmart', 'https://www.walmart.com/ip/57-87-Walnut-Round-Extendable-Dining-Table-4-6-Modern-Dining-Table-Tulip-Table-MDF-Tabletop-Metal-Pedestal-Modern-Oval-Dining-Table-Mid-Century-Coffe/21762124177'],
+    why: 'You asked for posts that are narrow and leave the seats easy to reach. Four corner legs stand exactly where you slide in, and so does a wide wooden cone or drum, so those are out. What is left on the floor here is a flat round foot, 20 to 27 inches across, under the middle of the table. The Hendrick is the one that appears to be in your photo of the Rosin. You were worried that the Lippa sticks out too far into the room: it goes 13 inches past the short side of the Rosin, and the pull-out oval 7, closed or open, because it only grows sideways. Of all of them the Lippa oval is the shallowest at 27½ inches.' },
 ];
-// the corner benches asked for on 1 January 2027, each rendered whole with each of the six tables on a slim post and a pair of
-// Piper chairs. render/nook-<bench>.jpg holds a bench's six pictures one under the other, 1440 x 900 each, in the order of DIN_POSTS
+// the corner benches asked for on 1 January 2027, each rendered whole with each of six tables on a slim post and a pair of
+// Piper chairs. render/nook-<bench>.jpg holds a bench's six pictures one under the other, 1440 x 900 each: `row` in DIN_POSTS.
+// The two tables kept on 2 January are rendered with the Rosin and all six pairs of chairs: render/corner-<table>.jpg holds a
+// table's six pictures, in the order of DIN_PAIRS. `set` names the file, `far` is how far the table and each pair of chairs
+// reach, in inches: out from the wall behind the bench, and along it from the window wall (the lines scene_seated.py prints)
 const DIN_BENCHES = {
   1: ['Rosin', 'Article’s Rosin in Welsh green on smoked oak', 'built from your photo and Article’s listed size, 75 × 57 inches'],
   2: ['Elliot', 'Castlery’s Elliot in cream chenille on blonde oak', 'built from Castlery’s photos and listed size, 77 × 55 inches'],
   3: ['Chesnee', 'Wade Logan’s Chesnee in beige with buttoned backs', 'built from your screenshot. I could not find its size, so it is drawn at about 67 × 67 inches, judged from the photo'],
   4: ['Nalaya', 'George Oliver’s Nalaya in olive green chenille', 'built from Wayfair’s listed size, 74 × 53 inches, its tapered oak legs and its fabric. I could not open a photo of it, so the shape of its back and cushions is my guess'],
 };
+const LIPPA = 'Modway’s Lippa in solid mango wood, walnut finish', OVAL = 'the store’s photos and listed size, with the black stem painted brown';
 const DIN_POSTS = [   // button, name in the caption, what the model was built from
-  ['Hendrick', 'Article’s Hendrick table, smoked oak from top to foot', 'the photo you sent and Article’s listed size'],
-  ['Lippa wood', 'Modway’s Lippa in solid mango wood, walnut finish', 'Modway’s photos and listed size'],
-  ['Marla', 'Poly & Bark’s Marla table in black walnut with a brass ring', 'Poly & Bark’s photo and listed size'],
-  ['Lippa round', 'Modway’s round Lippa, a solid wood top on a black stem', 'Modway’s photos and listed size'],
-  ['Lippa oval', 'Modway’s oval Lippa, walnut veneer on a black stem', 'Modway’s photos and listed size'],
-  ['Tulip 42', 'English Elm’s 42-inch tulip table, a walnut-finish top on a black stem', 'the store’s photo and listed width; its height is my guess'],
+  { name: 'Lippa wood', full: LIPPA, from: 'Modway’s photos and listed size', row: 1, set: 'lippa', far: [[85, 94], [84, 92], [90, 99], [88, 96], [85, 93], [88, 97]] },
+  { name: 'Pull-out oval, closed', full: 'the pull-out oval closed to a 42-inch round', from: OVAL, set: 'oval-closed', far: [[79, 88], [78, 87], [84, 93], [82, 90], [79, 87], [82, 91]] },
+  { name: 'Pull-out oval, open', full: 'the pull-out oval opened to 58 inches', from: OVAL, set: 'oval-open', far: [[80, 103], [79, 102], [85, 108], [83, 106], [80, 103], [83, 106]] },
+  { name: 'Hendrick', full: 'Article’s Hendrick table, smoked oak from top to foot', from: 'the photo you sent and Article’s listed size', row: 0 },
+  { name: 'Marla', full: 'Poly & Bark’s Marla table in black walnut with a brass ring', from: 'Poly & Bark’s photo and listed size', row: 2 },
+  { name: 'Lippa round', full: 'Modway’s round Lippa, a solid wood top on a black stem', from: 'Modway’s photos and listed size', row: 3 },
+  { name: 'Lippa oval', full: 'Modway’s oval Lippa, walnut veneer on a black stem', from: 'Modway’s photos and listed size', row: 4 },
+  { name: 'Tulip 42', full: 'English Elm’s 42-inch tulip table, a walnut-finish top on a black stem', from: 'the store’s photo and listed width; its height is my guess', row: 5 },
 ];
+const DIN_PAIRS = ['Piper', 'Studio', 'Malone', 'Dinah', 'Nora', 'Mabel'];
 const DIN_EVIDENCE = [
   ['D51', '“I like these chairs and all the wood.”'],
   ['D67', '“These low backed chairs without upholstered backs is what I like.”'],
@@ -672,32 +679,45 @@ function summary() {
   for (const [k, q] of R.brief) if (brief[k].trim()) L.push('- ' + q + ' ' + brief[k].trim());
   return L.join('\n');
 }
-// whole renders of the room with each corner bench; the switch is not saved, it only changes the picture
+// whole renders of the room with each corner bench; the switches are not saved, they only change the picture
 function benchView(B) {
   const W = 1440, H = 900, cv = h('canvas', { id: 'bench-img', width: W, height: H, role: 'img' }), cap = h('figcaption', { class: 'cap', id: 'bench-cap' });
   const group = label => h('div', { class: 'seg2', role: 'group', 'aria-label': label });
-  const gb = group('Corner bench'), gt = group('Table for the corner bench');
-  const files = {}; let bench = '1', table = 0;
-  const draw = () => { const im = files[bench]; if (im && im.naturalWidth) cv.getContext('2d').drawImage(im, 0, H * table, W, H, 0, 0, W, H); };
+  const gb = group('Corner bench'), gt = group('Table for the corner bench'), gc = group('Chairs with the corner bench');
+  const files = {}; let bench = '1', table = 0, chair = 0;
+  // the picture for a choice: its file and how far down it, or null where there is none. The Rosin has every pair of chairs
+  // with the tables kept; everything else was rendered with the Piper chairs only
+  const pic = (b, t, c) => b === '1' && DIN_POSTS[t].set ? ['corner-' + DIN_POSTS[t].set, c] : c === 0 && DIN_POSTS[t].row != null ? ['nook-' + b, DIN_POSTS[t].row] : null;
+  const draw = () => { const [file, row] = pic(bench, table, chair), im = files[file]; if (im && im.naturalWidth) cv.getContext('2d').drawImage(im, 0, H * row, W, H, 0, 0, W, H); };
   const show = () => {
-    const [, b, how] = B[bench], [, t, from] = DIN_POSTS[table];
-    cv.setAttribute('aria-label', 'Rendered view of the dining room with a corner bench by the window: ' + b + ', with ' + t + ', two Piper chairs, a globe pendant, one large framed drawing and the slatted sideboard');
-    cap.textContent = b + ', with ' + t + ', two Piper chairs and the Plank sideboard. The bench is a model I ' + how + '. The table is a model built from ' + from + '. The room is the same one, seen from the right: the sideboard has moved along its wall and the tree stands in front of the window to make room for the bench. The table is set out from the bench far enough to sit down and slide along.';
-    gb.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === bench)));
-    gt.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(Number(x.dataset.v) === table)));
-    if (!files[bench]) {   // one file per bench, fetched when that bench is first shown
-      const im = files[bench] = new Image(), k = bench;
+    if (!pic(bench, table, chair)) chair = 0;
+    if (!pic(bench, table, chair)) table = 0;
+    const [, b, how] = B[bench], T = DIN_POSTS[table], [file] = pic(bench, table, chair), kept = file.startsWith('corner-'), far = kept && T.far[chair];
+    cv.setAttribute('aria-label', 'Rendered view of the dining room with a corner bench by the window: ' + b + ', with ' + T.full + ', two ' + DIN_PAIRS[chair] + ' chairs, a globe pendant, one large framed drawing and the slatted sideboard');
+    cap.textContent = b + ', with ' + T.full + ', two ' + DIN_PAIRS[chair] + ' chairs and the Plank sideboard. ' +
+      (kept ? 'With these chairs the set reaches about ' + far[0] + ' inches out from the wall behind the bench and ' + far[1] + ' along it from the window wall. The table is drawn in to 16½ inches from the back cushion, where it would be once someone is sitting there. '
+        : 'The table is set out from the bench far enough to sit down and slide along. ') +
+      'The bench is a model I ' + how + '. The table is a model built from ' + T.from + '. The room is the same one, seen from the right: the sideboard has moved along its wall and the tree stands in front of the window to make room for the bench.' +
+      (kept ? '' : ' The other chairs are rendered with the Rosin only, and with the Lippa wood and the pull-out oval, so the rest are greyed out.');
+    const mark = (g, now, can) => g.querySelectorAll('button').forEach(x => { x.setAttribute('aria-pressed', String(x.dataset.v === String(now))); x.disabled = !can(x.dataset.v); });
+    mark(gb, bench, () => true);
+    mark(gt, table, v => Boolean(pic(bench, Number(v), 0)));
+    mark(gc, chair, v => Boolean(pic(bench, table, Number(v))));
+    if (!files[file]) {   // six pictures to a file, fetched when one of them is first shown
+      const im = files[file] = new Image();
       im.onload = draw;
-      im.onerror = () => { delete files[k]; if (bench === k) cap.textContent = 'The picture could not be loaded. Press the button again to retry.'; };
-      im.src = 'render/nook-' + k + '.jpg';
+      im.onerror = () => { delete files[file]; if (pic(bench, table, chair)[0] === file) cap.textContent = 'The picture could not be loaded. Press the button again to retry.'; };
+      im.src = 'render/' + file + '.jpg';
     }
     draw();
   };
-  for (const k of Object.keys(B)) gb.append(h('button', { 'data-v': k, 'aria-pressed': 'false', onclick: () => { bench = k; show(); } }, B[k][0]));
-  DIN_POSTS.forEach(([name], i) => gt.append(h('button', { 'data-v': String(i), 'aria-pressed': 'false', onclick: () => { table = i; show(); } }, name)));
+  const fill = (g, list, set) => list.forEach(([v, name]) => g.append(h('button', { 'data-v': String(v), 'aria-pressed': 'false', onclick: () => { set(v); show(); } }, name)));
+  fill(gb, Object.keys(B).map(k => [k, B[k][0]]), v => { bench = v; });
+  fill(gt, DIN_POSTS.map((t, i) => [i, t.name]), v => { table = v; });
+  fill(gc, DIN_PAIRS.map((c, i) => [i, c]), v => { chair = v; });
   show();
   const row = (name, g) => h('div', { class: 'togglerow' }, h('span', { class: 'tl' }, name), g);
-  return [h('h3', { class: 'sec', id: 'bench-view' }, 'With a corner bench'), h('div', { class: 'controls' }, row('Bench', gb), row('Table', gt)), h('figure', { class: 'render' }, cv, cap)];
+  return [h('h3', { class: 'sec', id: 'bench-view' }, 'With a corner bench'), h('div', { class: 'controls' }, row('Bench', gb), row('Table', gt), row('Chairs', gc)), h('figure', { class: 'render' }, cv, cap)];
 }
 function build() {
   const R = ROOMS[room], bk = R.pre + 'brief', ok = R.pre + 'overall';

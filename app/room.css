@@ -28,6 +28,7 @@
 .seg2 { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
 .seg2 button { background: none; border: 0; padding: 6px 14px; font-size: 14px; color: var(--muted); }
 .seg2 button:hover { color: var(--ink); }
+.seg2 button:disabled { opacity: .4; cursor: default; color: var(--muted); }
 .seg2 button[aria-pressed="true"] { background: var(--ink); color: var(--ground); font-weight: 600; }
 .sketch { border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 18px 40px rgba(0, 0, 0, .4); }
 .sketch svg { display: block; width: 100%; height: auto; }
