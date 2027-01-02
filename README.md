@@ -163,7 +163,7 @@ chairs. Six tables go with the benches and with nothing else.
   slim tulip stem, black as sold or painted brown. 19 and 20 are Tribesigns' 55 in
   oval on a cone of planks, in light and in rustic brown.
 - `scene_dining.py --pick bench=1,table=8,chairs=1,sideboard=1` renders the
-  room with bench 1 to 4 and table 8 to 20 (7, the 47 in Alpine on four legs,
+  room with bench 1 to 4 and table 8 to 21 (7, the 47 in Alpine on four legs,
   still works). The sideboard, drawing, tree and camera move to make room for
   the bench. `bench=0`, the default, leaves the room as it was. The table is
   placed by its edges: at least `SIT` (24 in) from the face of the bench's
@@ -180,6 +180,15 @@ chairs. Six tables go with the benches and with nothing else.
   on (0°) to just past the line of the bench (96°) in steps of 6°, as `p000.jpg` to `p096.jpg` with the people and
   `e000.jpg` to `e096.jpg` without. They go in `corner/views/<table number>/` and are not committed. The distances in
   `corner/data.js` are the `plan:` lines that the script prints, with `--pull 7.5`.
+- The two tables that were kept, the Lippa (9) and that oval closed (21) and open (18), stand at the Rosin bench with each
+  of the six pairs of chairs, in both pages. `scene_seated.py --sets <folder>` renders them: the first pair in the whole
+  picture, the others only in the part of it that chairs can change, and `cornerpack.py` joins the two.
+  - Room drafts: `cornerpack.py still` writes `app/render/corner-<lippa|oval-closed|oval-open>.jpg`, six pictures one
+    under the other in the order of `DIN_PAIRS`. The reach of each pair in `DIN_POSTS` is the script's `chairs` lines.
+  - The walkaround has a fourth room, `#corner-bench`. `cornerpack.py views` writes its files to `viewer/mix-nook/`:
+    `set-<table>-<chairs>.<0|1>.webp`, whole views of the same arc as `corner/`, nine to a picture, where table 1 is the
+    Lippa, 2 the closed oval and 3 the open one. Nothing is mixed in the browser there.
+  - None of these pictures are committed.
 - The 24 stills are published as four files, `app/render/nook-<bench>.jpg`,
   each with that bench's six tables one under the other (1440 x 900 each).
   The Room drafts tab shows them under "With a corner bench", with one switch
