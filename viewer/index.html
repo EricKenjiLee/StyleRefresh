@@ -308,7 +308,7 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
       models: 'The furniture is what was ranked first to fifth in a head-to-head of real pieces. The Keeps table and the Shale credenza are Blu Dot’s own 3D models of the products. The Danu table (Medley), the Adira and Alpine tables, Piper, Malone and Dinah chairs and Render and Harlan sideboards (Mid in Mod), the Studio chairs and Pillar table (Thuma), the Nora chairs (Edloe Finch), the Emilia cabinet (Medley) and the Plank sideboard (EQ3) were modelled for this scene from the stores’ photos and listed sizes, so they are likenesses and not exact. The settings marked New were added on 25 December 2026 and are not ranked yet: the Second Best table and Clad credenza are Blu Dot’s own 3D models, and the Mabel chairs and Fortitude sideboard (Mid in Mod) were modelled from the stores’ photos. The pendant, plants, bowl and fruit are free library models. The window and afternoon sun are assumed. Over the sideboard is Cajal’s drawing of the hippocampus, and the small frame leaning on it is Audubon’s plate 395 (three warblers).'
     },
     nook: {
-      name: 'Dining, corner bench', tag: 'nook', eyebrow: 'StyleRefresh, dining room with a corner bench', title: 'A green corner bench', right: 'bench', centre: [1.36, 1.02], radius: 3.45,
+      name: 'Dining, corner bench', said: 'dining room, at the corner bench,', tag: 'nook', eyebrow: 'StyleRefresh, dining room with a corner bench', title: 'A green corner bench', right: 'bench', centre: [1.36, 1.02], radius: 3.45,
       n: 17, first: 0, step: 6, start: 8, ends: ['Straight on', 'Along the bench'], whole: true,      // whole views, nine to a picture
       slots: [
         { id: 'table', label: 'Table', opts: { 1: ['Lippa, 48 in round', 'Lippa round table in solid wood'], 2: ['Pull-out oval, closed', 'pull-out oval table closed to a 42-inch round'], 3: ['Pull-out oval, open', 'pull-out oval table opened to 58 inches'] } },
@@ -365,7 +365,7 @@ button:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); 
     badge.textContent = text;
     slider.value = idx;
     slider.setAttribute('aria-valuetext', text);
-    canvas.setAttribute('aria-label', 'Rendered view of the ' + R.name.toLowerCase() + ' with the ' +
+    canvas.setAttribute('aria-label', 'Rendered view of the ' + (R.said || R.name.toLowerCase()) + ' with the ' +
       R.slots.map(function (sl) { return sl.opts[pick[room][sl.id]][1]; }).join(', the ') + ', ' + text.charAt(0).toLowerCase() + text.slice(1));
     var c = camAt(pos), cam = document.getElementById('cam'), sight = document.getElementById('sight');
     cam.setAttribute('cx', c[0].toFixed(1)); cam.setAttribute('cy', c[1].toFixed(1));
