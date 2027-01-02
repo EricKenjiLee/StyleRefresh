@@ -488,7 +488,7 @@ const ONE = ' One more was added on 25 December and is not ranked yet. It is the
 /* ---------- the rooms ---------- */
 const WALK = 'https://claude.ai/artifact/FWLSbBs6fcMZpkB6W5CfWZ';
 // Rooms whose walkaround has been re-rendered with the picked pieces.
-const WALKS = ['liv', 'bed', 'din'];
+const WALKS = ['liv', 'bed', 'din', 'nook'];
 const nth = (k, list) => list[Number(k) - 1] || list[0];
 const ROOMS = {
   living: {
@@ -718,7 +718,7 @@ function benchView(B) {
   show();
   const row = (name, g) => h('div', { class: 'togglerow' }, h('span', { class: 'tl' }, name), g);
   return [h('h3', { class: 'sec', id: 'bench-view' }, 'With a corner bench'), h('div', { class: 'controls' }, row('Bench', gb), row('Table', gt), row('Chairs', gc)), h('figure', { class: 'render' }, cv, cap),
-    WALKS.includes('nook') ? h('p', { class: 'cap' }, h('a', { href: WALK + '#corner-bench', target: '_blank', rel: 'noopener' }, 'Walk around the corner bench'), ' to turn the Rosin with these two tables and all six pairs of chairs.') : null];
+    WALKS.includes('nook') ? h('p', { class: 'cap' }, h('a', { href: WALK + '#corner-bench', target: '_blank', rel: 'noopener' }, 'Walk around the corner bench'), ' to turn the Rosin with the Lippa wood or the pull-out oval and any of the six pairs of chairs (choose Dining, corner bench at the top of that page if it opens on another room).') : null];
 }
 function build() {
   const R = ROOMS[room], bk = R.pre + 'brief', ok = R.pre + 'overall';
