@@ -9,6 +9,7 @@ looks along the bench from its open end, with the chairs left out and only the m
 (leave the sideboard out as well, with sideboard=0)."""
 import argparse
 import math
+import os
 import sys
 
 import scene_dining as Dn
@@ -21,10 +22,13 @@ ap.add_argument("--woman", default="")
 ap.add_argument("--pull", type=float, default=0.0)
 ap.add_argument("--at", type=float, default=0.0)
 ap.add_argument("--view", default="room")
+ap.add_argument("--turn", default="", help="a folder: render the corner from an arc of angles instead, with and without the people")
+ap.add_argument("--angles", default="0:96:6", help="with --turn: first:last:step in degrees, 0 straight on, 90 along the bench")
 opt, _ = ap.parse_known_args(sys.argv[1:])
 Dn.PULL = opt.pull * IN
 SEATS = []                                           # where the chairs went: x, y, yaw
 OFF = 0.018
+TREE, TOPBOX = [], []
 
 
 def person(path, x, y, yaw=0.0):
@@ -43,6 +47,53 @@ def plate(x, y, z):
     white = flat("stoneware", "#e9e4d9", 0.35, coat=0.4)
     o = P.lathe("plate", [(0.0, 0.004), (0.085, 0.004), (0.128, 0.018), (0.132, 0.020), (0.130, 0.014), (0.088, 0.0), (0.0, 0.0)], white, n=96)
     o.location = (x, y, z + 0.0005)
+
+
+def turn():
+    """The corner from an arc round the table, twice for each angle: p for with the people and their plates, e for
+    empty. A wall the camera stands behind is hidden, and with it what stands against it: the tree goes with the window
+    wall, the sideboard with the wall on the right."""
+    cam, target, radius, height = scene.camera, Vector((1.36, -1.02, 0.62)), 3.45, 1.55
+    cam.data.lens, cam.data.dof.use_dof = 31, False
+    walls = {"right": [o for o in scene.objects if o.name in ("right wall", "base right")],
+             "left": [o for o in scene.objects if o.name.startswith(("lw ", "win ")) or o.name == "base left"],
+             "front": [o for o in scene.objects if o.name == "front wall"]}
+    def low(o):                                      # the drawing over the bench belongs to the sideboard's slot too, but it stays
+        return o.type != "MESH" or sum((o.matrix_world @ Vector(c)).x for c in o.bound_box) / 8 > 2.0
+    goes = {"right": [o for o in scene.objects if o.get("slot") == "sideboard" and low(o)], "left": TREE}
+    for o in scene.objects:
+        if o.get("hide_with") in walls:
+            walls[o["hide_with"]].append(o)
+    folk = [o for o in scene.objects if o.name.startswith(("man ", "woman ", "plate"))]
+    first, last, step = (int(v) for v in opt.angles.split(":"))
+    scene.render.use_persistent_data = True
+    os.makedirs(opt.turn, exist_ok=True)
+    for a in range(first, last + 1, step):
+        cam.location = (target.x + radius * math.sin(R(a)), target.y - radius * math.cos(R(a)), height)
+        cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
+        behind = {"right": cam.location.x > S.ROOM_W - 0.2, "left": cam.location.x < 0.2, "front": cam.location.y < -S.ROOM_D + 0.2}
+        for k, objs in walls.items():
+            for o in objs:
+                o.visible_camera = not behind[k]
+        for k, objs in goes.items():                 # out of the room altogether, or it would leave a black shadow where it stood
+            for o in objs:
+                o.hide_render = behind[k]
+        for state in "pe":
+            dest = os.path.join(opt.turn, "%s%03d.jpg" % (state, a - first))
+            if os.path.exists(dest):
+                continue
+            for o in folk:
+                o.hide_render = state == "e"
+            S.render_to(dest, S.args.orbit_width, S.args.orbit_samples, "JPEG")
+            print("view", a, state, flush=True)
+
+
+def reach():
+    """How far the set stands out from the wall behind the bench, for the plan: edges in inches from the two walls."""
+    def box_of(names):
+        pts = [o.matrix_world @ Vector(c) for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(names) for c in o.bound_box]
+        return [round(v / IN, 1) for v in (min(p.x for p in pts), max(p.x for p in pts), -max(p.y for p in pts), -min(p.y for p in pts))] if pts else None
+    print("plan: top", [round(v / IN, 1) for v in TOPBOX], "chairs", [[round(x / IN, 1), round(-y / IN, 1), round(math.degrees(w), 1)] for x, y, w in SEATS], "chair box", box_of("piper"))
 
 
 def clearances(tw, td):
@@ -77,6 +128,8 @@ def chairs(t, c, tw, td):
     chairs0(t, c, tw, td)
     P.put = put
     bpy.context.view_layer.update()
+    TOPBOX[:] = [Dn.TX - tw / 2, Dn.TX + tw / 2, -Dn.TY - td / 2, -Dn.TY + td / 2]
+    reach()
     top = scene.ray_cast(bpy.context.evaluated_depsgraph_get(), Vector((Dn.TX, Dn.TY + td / 2 - 0.20, 1.1)), Vector((0, 0, -1)))[1].z
     back = -(OFF + benches.back_face(Dn.PICK["bench"]))
     man = Dn.TX + opt.at * IN
@@ -101,6 +154,15 @@ def camera(loc, target, lens, focus):
     camera0(loc=loc, target=target, lens=lens, focus=focus)
 
 
+def tree():
+    had = set(bpy.data.objects)
+    tree0()
+    TREE.extend(o for o in bpy.data.objects if o not in had)
+
+
+tree0, Dn.tree = Dn.tree, tree
 Dn.chairs, S.camera = chairs, camera
+if opt.turn:
+    S.args.orbit_dir, S.orbit = opt.turn, turn
 if __name__ == "__main__":
     Dn.main()

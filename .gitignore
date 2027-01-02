@@ -16,3 +16,6 @@ app/goods/
 viewer/*.png
 viewer/mix.js
 viewer/mix-*/
+
+# The corner viewer's frames are rendered, not committed
+corner/views/

@@ -1393,7 +1393,8 @@ def table_tribesigns(wood="sand oak"):
 POST_TABLES = {8: table_hendrick, 9: table_lippa_wood, 10: table_marla, 11: table_lippa_round, 12: table_lippa_oval, 13: table_tulip_42,
                14: table_tulip_brown, 15: table_extend_42, 16: lambda: table_extend_42(15.74 * IN),
                17: lambda: table_extend_42(15.74 * IN, "iron"), 18: lambda: table_extend_42(15.74 * IN, "brown paint"),
-               19: table_tribesigns, 20: lambda: table_tribesigns("rustic walnut")}
+               19: table_tribesigns, 20: lambda: table_tribesigns("rustic walnut"),
+               21: lambda: table_extend_42(0.0, "brown paint")}
 
 
 def chair_dinah():

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corner table walkaround</title>
+<meta name="claude:search" content="A drag-to-rotate viewer of a dining corner: a green L-shaped bench with one of three walnut-brown pedestal tables. Switch between a 48 inch round table and an oval one closed or open, show or hide two seated people, and turn the view from straight on to along the bench. A plan from above gives the distances from the wall. Dark page, photoreal renders.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* The look of the room walkaround (viewer/): one dark theme by choice, so the render is the only light thing here. */
+:root {
+  color-scheme: dark;
+  --ground: #161f19; --panel: #1e2921; --line: #3b4b3f; --ink: #ece8da; --muted: #a4ae9f; --warbler: #e8c23f;
+  --display: "Fraunces", Georgia, serif;
+  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 16px/1.5 var(--body); overflow-x: clip; }
+main { max-width: 1180px; margin: 0 auto; padding: 22px 20px 40px; display: grid; gap: 16px; }
+h1 { font: 400 clamp(28px, 4vw, 36px)/1.1 var(--display); margin: 0; }
+p { margin: 0; max-width: 65ch; }
+.lede, .ends, figcaption { color: var(--muted); }
+.switches { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+.group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.group > span { font-size: 14px; color: var(--muted); }
+button { font: 500 15px/1 var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; min-height: 44px; padding: 0 16px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button[aria-pressed="true"] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--warbler); outline-offset: 2px; }
+.stage { position: relative; border-radius: 10px; overflow: hidden; background: var(--panel); box-shadow: 0 0 0 1px var(--line), 0 20px 44px rgba(0, 0, 0, .45); }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; cursor: grab; touch-action: pan-y; }
+canvas.dragging { cursor: grabbing; }
+.chip { position: absolute; bottom: 12px; padding: 5px 11px; border-radius: 999px; background: rgba(22, 31, 25, .8); font: 500 13px/1.3 var(--body); font-variant-numeric: tabular-nums; pointer-events: none; }
+#badge { left: 12px; }
+#loading { right: 12px; color: var(--muted); }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 16px; }
+.hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+input[type="range"] { display: block; width: 100%; accent-color: var(--warbler); height: 44px; margin: 0; }
+.ends { display: flex; justify-content: space-between; font-size: 13px; }
+.below { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px 32px; align-items: center; margin-top: 12px; }
+h2 { font: 400 24px/1.2 var(--display); margin: 0 0 14px; }
+h3 { font: 500 14px/1.3 var(--body); color: var(--muted); margin: 0 0 8px; }
+figure { margin: 0; }
+svg { display: block; width: 100%; height: auto; }
+svg text { font: 500 6.6px/1 var(--body); fill: var(--ink); paint-order: stroke; stroke: #161f19; stroke-width: 1.2px; }
+svg text.in { stroke: #8a5a3c; }
+figcaption { font-size: 14px; margin-top: 8px; }
+.bars { display: grid; gap: 10px; margin: 0 0 18px; }
+.bar { display: grid; gap: 4px; }
+.bar div { display: flex; justify-content: space-between; gap: 12px; }
+.bar b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar i { display: block; height: 12px; border-radius: 2px; background: linear-gradient(90deg, #5f7d61 0 var(--b), #8a5a3c var(--b) var(--t), transparent var(--t)); box-shadow: inset 0 0 0 1px var(--line); }
+.bar.on span { color: var(--warbler); }
+@media (max-width: 720px) { .below { grid-template-columns: minmax(0, 1fr); } svg { max-width: 420px; } }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>Corner table walkaround</h1>
+    <p class="lede">Drag the picture sideways, move the slider, or use the left and right arrow keys.</p>
+  </div>
+  <div class="switches">
+    <div class="group" role="group" aria-label="Table" id="tables"><span>Table</span></div>
+    <div class="group" role="group" aria-label="People" id="people"><span>People</span></div>
+  </div>
+  <div class="stage">
+    <canvas id="view" width="1120" height="700" role="img" aria-label="Rendered view of the dining corner"></canvas>
+    <div class="chip" id="badge">Straight on</div>
+    <div class="chip" id="loading">Loading views</div>
+  </div>
+  <div class="row">
+    <div>
+      <label for="angle" class="hide">View angle</label>
+      <input type="range" id="angle" min="0" max="16" step="1" value="8" aria-describedby="badge">
+      <div class="ends" aria-hidden="true"><span>Straight on</span><span>Along the bench</span></div>
+    </div>
+    <button type="button" id="sweep" aria-pressed="false">Sweep</button>
+  </div>
+  <div class="below">
+    <figure>
+      <svg id="plan" viewBox="-5 -5 202 187" role="img" aria-label="Plan of the corner from above, in inches"></svg>
+      <figcaption>From above, with the window on the left. The yellow dot is where you are standing. Dashed outlines are the other two tables.</figcaption>
+    </figure>
+    <div>
+      <h2>How far each table sticks out past the bench</h2>
+      <h3>Into the room, from the wall behind the bench</h3>
+      <div class="bars" id="bars1"></div>
+      <h3>Sideways, from the window wall</h3>
+      <div class="bars" id="bars0"></div>
+      <p class="lede">Green is the bench and brown is the table past the end of it. <span id="note"></span></p>
+    </div>
+  </div>
+</main>
+<script src="data.js"></script>
+<script>
+{
+  const { N, STEP, FIRST, CENTRE, RADIUS, BENCH, TABLES } = window.CORNER;
+  const $ = id => document.getElementById(id), canvas = $('view'), ctx = canvas.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let table = 'lippa', folk = true, pos = 8, anim = 0, sweeping = false, dir = 1, last = null;
+  const sets = {};                                   // table + people -> its pictures, loaded the nearest first
+  const key = () => TABLES[table].dir + (folk ? '/p' : '/e');
+
+  function load(k) {
+    const s = sets[k] ||= { im: [], n: 0, bad: 0, busy: 0 };
+    const pump = () => {
+      while (s.busy < 4) {
+        let i = -1;
+        for (let d = 0; d < N && i < 0; d++) for (const j of [Math.round(pos) - d, Math.round(pos) + d]) if (i < 0 && j >= 0 && j < N && !s.im[j]) i = j;
+        if (i < 0) return;
+        const im = s.im[i] = new Image();
+        s.busy++;
+        im.onload = () => { im.ok = true; s.n++; s.busy--; if (k === key()) { draw(); progress(); } pump(); };
+        im.onerror = () => { s.bad++; s.busy--; if (k === key()) progress(); pump(); };
+        im.src = `views/${k}${String(i * STEP).padStart(3, '0')}.jpg`;
+      }
+    };
+    pump();
+    return s;
+  }
+  function progress() {
+    const s = sets[key()];
+    $('loading').hidden = s.n === N;
+    $('loading').textContent = s.bad ? 'Some views did not load. Reload the page to try again.' : `Loading views ${s.n} of ${N}`;
+  }
+  function draw() {
+    const s = sets[key()], i = Math.min(N - 1, Math.floor(pos)), f = pos - i, ok = j => s.im[j]?.ok;
+    let a = i;
+    for (let d = 0; d < N && !ok(a); d++) a = ok(i - d) ? i - d : i + d;
+    if (!ok(a)) { if (last) ctx.drawImage(last, 0, 0, canvas.width, canvas.height); return; }
+    last = s.im[a];
+    ctx.globalAlpha = 1; ctx.drawImage(last, 0, 0, canvas.width, canvas.height);
+    if (f > 0.01 && a === i && ok(i + 1)) { ctx.globalAlpha = f; ctx.drawImage(s.im[i + 1], 0, 0, canvas.width, canvas.height); ctx.globalAlpha = 1; }
+  }
+  const camera = p => { const a = (FIRST + STEP * p) * Math.PI / 180; return [CENTRE[0] + RADIUS * Math.sin(a), CENTRE[1] + RADIUS * Math.cos(a)]; };
+  function ui() {
+    const deg = FIRST + STEP * Math.round(pos), text = deg === 0 ? 'Straight on' : deg === 90 ? 'Along the bench' : `${deg}° round`;
+    $('badge').textContent = text; $('angle').value = Math.round(pos); $('angle').setAttribute('aria-valuetext', text);
+    canvas.setAttribute('aria-label', `The bench with the ${TABLES[table].name}, ${folk ? 'two people seated' : 'nobody seated'}, ${text.toLowerCase()}`);
+    const c = camera(pos).map(v => v.toFixed(1)), dot = $('dot'), sight = $('sight');
+    dot.setAttribute('cx', c[0]); dot.setAttribute('cy', c[1]); sight.setAttribute('x1', c[0]); sight.setAttribute('y1', c[1]);
+  }
+  function set(p) { pos = Math.max(0, Math.min(N - 1, p)); draw(); ui(); }
+  function glide(to) {
+    cancelAnimationFrame(anim); to = Math.max(0, Math.min(N - 1, to));
+    if (reduce) return set(to);
+    const from = pos, t0 = performance.now(), ms = Math.min(600, 120 + 60 * Math.abs(to - from));
+    const step = now => { const k = Math.min(1, Math.max(0, now - t0) / ms); set(from + (to - from) * (1 - (1 - k) ** 3)); if (k < 1) anim = requestAnimationFrame(step); };
+    step(t0);
+  }
+  function halt() { sweeping = false; $('sweep').setAttribute('aria-pressed', 'false'); cancelAnimationFrame(anim); }
+  function sweep() {
+    if (!sweeping) return;
+    let n = pos + dir * 0.05;
+    if (n >= N - 1) { n = N - 1; dir = -1; } else if (n <= 0) { n = 0; dir = 1; }
+    set(n); anim = requestAnimationFrame(sweep);
+  }
+  const shape = (t, x) => { const [a, b, c, d] = TABLES[t].top; return `<rect x="${a}" y="${c}" width="${b - a}" height="${d - c}" rx="${(d - c) / 2}" ${x}/>`; };
+  function plan() {
+    const t = TABLES[table], [x0, x1, y0, y1] = t.top, B = BENCH, mx = t.out[0] + 5, arc = [...Array(N).keys()].map(i => camera(i).map(v => v.toFixed(1)).join(' ')).join('L');
+    const wood = 'fill="#8a5a3c"', green = 'fill="#5f7d61" stroke="#161f19" stroke-width=".6"';
+    $('plan').innerHTML = `
+      <path d="M0 138V0H156" fill="none" stroke="#ece8da" stroke-width="2"/><path d="M0 44V98" stroke="#8fb6d9" stroke-width="2.4"/>
+      <rect x="${B.off}" y="${B.off}" width="${B.depth}" height="${B.short}" rx="2" ${green}/><rect x="${B.off + B.depth}" y="${B.off}" width="${B.long - B.depth}" height="${B.depth}" rx="2" ${green}/>
+      ${t.chairs.map(([x, y, a]) => `<rect x="-8.7" y="-8.8" width="17.5" height="17.7" rx="2" transform="translate(${x} ${y}) rotate(${-a})" fill="#6b4630"/>`).join('')}
+      ${shape(table, wood)}
+      ${Object.keys(TABLES).filter(k => k !== table).map(k => shape(k, 'fill="none" stroke="#a4ae9f" stroke-width=".6" stroke-dasharray="2 1.6"')).join('')}
+      <path d="M${arc}" fill="none" stroke="#a4ae9f" stroke-width=".7" stroke-dasharray="1.6 2"/>
+      <line id="sight" x2="${CENTRE[0]}" y2="${CENTRE[1]}" stroke="#e8c23f" stroke-width=".7" opacity=".5"/><circle id="dot" r="4" fill="#e8c23f"/>
+      <path d="M${mx} 1.5V${y1}M${mx - 2} 1.5h4M${mx - 2} ${y1}h4" stroke="#e8c23f" stroke-width=".9" fill="none"/>
+      <text x="${mx + 4}" y="22">${Math.round(y1)} in from</text><text x="${mx + 4}" y="30.5">the wall</text>
+      <text class="in" x="${(x0 + x1) / 2}" y="${(y0 + y1) / 2 + 2}" text-anchor="middle">${t.size}</text>`;
+  }
+  function bars() {
+    for (const [axis, far, bench] of [[1, 3, BENCH.off + BENCH.short], [0, 1, BENCH.off + BENCH.long]]) {
+      const max = Math.max(...Object.values(TABLES).map(t => t.top[far]));
+      $('bars' + axis).innerHTML = Object.entries(TABLES).map(([k, t]) => {
+        const past = Math.round(t.top[far] - bench);
+        return `<div class="bar${k === table ? ' on' : ''}"><div><span>${t.label}</span><b>${past > 0 ? past + ' in past' : -past + ' in short of it'}</b></div>
+          <i style="--b:${Math.min(bench, t.top[far]) / max * 100}%;--t:${t.top[far] / max * 100}%"></i></div>`;
+      }).join('');
+    }
+    const t = TABLES[table];
+    $('note').textContent = `With the two chairs where they stand here, this table takes up ${Math.round(t.out[1])} in out from the wall and ${Math.round(t.out[0])} in along it.`;
+  }
+  function buttons() {
+    const fill = (id, list) => { const g = $(id); while (g.children.length > 1) g.lastChild.remove(); for (const [text, on, go] of list) { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.setAttribute('aria-pressed', on); b.onclick = () => { go(); show(id, text); }; g.append(b); } };
+    fill('tables', Object.entries(TABLES).map(([k, t]) => [t.label, k === table, () => { table = k; }]));
+    fill('people', [['Seated', folk, () => { folk = true; }], ['Hidden', !folk, () => { folk = false; }]]);
+  }
+  function show(id, text) {
+    load(key()); buttons(); plan(); bars(); progress(); draw(); ui();
+    if (id) [...$(id).querySelectorAll('button')].find(b => b.textContent === text)?.focus();
+  }
+
+  let x0 = null, p0 = 0;                             // pulling the picture to the right walks you to the left
+  canvas.addEventListener('pointerdown', e => { halt(); x0 = e.clientX; p0 = pos; canvas.setPointerCapture(e.pointerId); canvas.classList.add('dragging'); });
+  canvas.addEventListener('pointermove', e => { if (x0 !== null) set(p0 - (e.clientX - x0) / (canvas.clientWidth / (N * 0.9))); });
+  const drop = () => { if (x0 === null) return; x0 = null; canvas.classList.remove('dragging'); glide(Math.round(pos)); };
+  canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
+  $('angle').addEventListener('input', e => { halt(); set(Number(e.target.value)); });
+  $('sweep').addEventListener('click', () => { const on = !sweeping; halt(); if (on) { sweeping = true; $('sweep').setAttribute('aria-pressed', 'true'); sweep(); } else glide(Math.round(pos)); });
+  document.addEventListener('keydown', e => {
+    if (e.target === $('angle') || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    e.preventDefault(); halt(); glide(Math.round(pos) + (e.key === 'ArrowRight' ? 1 : -1));
+  });
+  show();
+}
+</script>
+</body>
+</html>

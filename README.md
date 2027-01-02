@@ -174,6 +174,12 @@ chairs. Six tables go with the benches and with nothing else.
   table in once they have sat down, and it prints how near his knees and shoes
   come to the base. `render/person.py` makes the two figures with MPFB, whose
   files are not in the repository; its first lines say what to fetch.
+- Table 21 is table 18 closed, a 42 in round on the same brown stem. It is as deep closed as open: the leaf only adds width.
+- `corner/` is the corner bench as a drag-to-rotate page with the Lippa, the closed oval and the open oval to switch
+  between, and the two people to show or hide. `scene_seated.py --turn <folder>` renders its views, an arc from straight
+  on (0°) to just past the line of the bench (96°) in steps of 6°, as `p000.jpg` to `p096.jpg` with the people and
+  `e000.jpg` to `e096.jpg` without. They go in `corner/views/<table number>/` and are not committed. The distances in
+  `corner/data.js` are the `plan:` lines that the script prints, with `--pull 7.5`.
 - The 24 stills are published as four files, `app/render/nook-<bench>.jpg`,
   each with that bench's six tables one under the other (1440 x 900 each).
   The Room drafts tab shows them under "With a corner bench", with one switch
