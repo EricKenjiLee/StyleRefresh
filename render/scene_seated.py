@@ -138,7 +138,11 @@ def sets():
         height, rd = int(width * 10 / 16), scene.render
         bpy.context.view_layer.update()              # or the camera is still where it was made
         boxes = [patch(objs, width, height) for objs in CHAIRS.values()]
-        x0, y0, x1, y1 = rects[name] = [f(b[i] for b in boxes) for i, f in enumerate((min, min, max, max))]
+        if os.path.exists(path):                     # another run may be filling the same folder
+            with open(path) as f:
+                rects.update(json.load(f))
+        # A patch that pictures were rendered with is kept: worked out again, it can come out a few pixels taller.
+        x0, y0, x1, y1 = rects.setdefault(name, [f(b[i] for b in boxes) for i, f in enumerate((min, min, max, max))])
         for c in CHAIRS:
             dest = os.path.join(opt.sets, "%s-%d.png" % (name, c))
             if os.path.exists(dest) or (c == 1 and not whole):
