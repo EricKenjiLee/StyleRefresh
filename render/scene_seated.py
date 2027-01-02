@@ -48,7 +48,7 @@ def plate(x, y, z):
 def clearances(tw, td):
     """What matters here: how far the base stands in from the edge of the top, and how near the man's knees and shoes come."""
     dg = bpy.context.evaluated_depsgraph_get()
-    base = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(("tribe planks", "tribe plinth", "tulip"))]
+    base = [o for o in bpy.data.objects if o.type == "MESH" and not o.name.startswith("piper") and any(k in o.name for k in ("tribe planks", "tribe plinth", " post", " stem", " foot"))]
     legs = [o for o in bpy.data.objects if o.name.startswith("man ") and ("suit" in o.name or "shoe" in o.name)]
     from mathutils.bvhtree import BVHTree
     for o in legs:
@@ -63,6 +63,8 @@ def clearances(tw, td):
                     if hit[3] is not None and (best is None or hit[3] < best[0]):
                         side = (inv @ w - hit[0]).dot(hit[1])
                         best = (hit[3], w.z / IN, side)
+        if best is None:
+            continue
         print("clear: %s to the base %.1f in, %.0f in off the floor%s" % (o.name, best[0] / IN, best[1], "" if best[2] > 0 else " TOUCHING"))
 
 
