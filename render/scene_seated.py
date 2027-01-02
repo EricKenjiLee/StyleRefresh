@@ -23,6 +23,7 @@ ap.add_argument("--pull", type=float, default=0.0)
 ap.add_argument("--at", type=float, default=0.0)
 ap.add_argument("--view", default="room")
 ap.add_argument("--turn", default="", help="a folder: render the corner from an arc of angles instead, with and without the people")
+ap.add_argument("--states", default="pe", help="with --turn: p with the people, e without, pe both")
 ap.add_argument("--angles", default="0:96:6", help="with --turn: first:last:step in degrees, 0 straight on, 90 along the bench")
 opt, _ = ap.parse_known_args(sys.argv[1:])
 Dn.PULL = opt.pull * IN
@@ -78,7 +79,7 @@ def turn():
         for k, objs in goes.items():                 # out of the room altogether, or it would leave a black shadow where it stood
             for o in objs:
                 o.hide_render = behind[k]
-        for state in "pe":
+        for state in opt.states:
             dest = os.path.join(opt.turn, "%s%03d.jpg" % (state, a - first))
             if os.path.exists(dest):
                 continue

@@ -24,6 +24,7 @@ p { margin: 0; max-width: 65ch; }
 .lede, .ends, figcaption { color: var(--muted); }
 .switches { display: flex; flex-wrap: wrap; gap: 10px 28px; }
 .group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.group[hidden] { display: none; }
 .group > span { font-size: 14px; color: var(--muted); }
 button { font: 500 15px/1 var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; min-height: 44px; padding: 0 16px; cursor: pointer; }
 button:hover { border-color: var(--muted); }
@@ -97,7 +98,7 @@ figcaption { font-size: 14px; margin-top: 8px; }
 <script src="data.js"></script>
 <script>
 {
-  const { N, STEP, FIRST, CENTRE, RADIUS, BENCH, TABLES } = window.CORNER;
+  const { N, STEP, FIRST, CENTRE, RADIUS, BENCH, TABLES, EMPTY } = window.CORNER;
   const $ = id => document.getElementById(id), canvas = $('view'), ctx = canvas.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let table = 'lippa', folk = true, pos = 8, anim = 0, sweeping = false, dir = 1, last = null;
@@ -207,6 +208,7 @@ figcaption { font-size: 14px; margin-top: 8px; }
     if (e.target === $('angle') || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
     e.preventDefault(); halt(); glide(Math.round(pos) + (e.key === 'ArrowRight' ? 1 : -1));
   });
+  $('people').hidden = !EMPTY;                       // until the views without people are there
   show();
 }
 </script>

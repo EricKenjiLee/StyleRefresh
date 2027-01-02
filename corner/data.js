@@ -4,6 +4,7 @@
 window.CORNER = {
   N: 17, STEP: 6, FIRST: 0,                          // views/<dir>/p000.jpg to p096.jpg with the people, e000 to e096 without
   CENTRE: [53.5, 40.2], RADIUS: 135.8,               // the arc that the camera walks
+  EMPTY: true,                                       // are the views without people there?
   BENCH: { off: 0.7, depth: 21.7, long: 74.75, short: 56.75 },
   TABLES: {
     lippa: { dir: '9', label: 'Lippa, 48 in round', name: 'Lippa round table', size: '48 in', top: [29.7, 77.7, 22.2, 70.2], chairs: [[50.3, 74.1, -183], [81.0, 53.0, -108]], out: [93.7, 85.2] },
